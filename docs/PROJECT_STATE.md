@@ -53,3 +53,4 @@ Five representative routes, five booking horizons, deterministic demo data, and 
 - The frontend production build succeeds.
 - The local API returns 31 index points from 2,325 labeled demo observations.
 - Desktop and mobile dashboard previews were inspected.
+- GitHub Actions run `36539188335` completed successfully after restoring the 842-record archive; it checked 25/25 cells with live fares and zero source/parser failures. This run reused same-day observations and did not query the fare source.
