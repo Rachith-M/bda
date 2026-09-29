@@ -1,0 +1,130 @@
+# Airfare Price Index for India
+
+SIH26056 prototype for collecting comparable domestic airfare observations and publishing a daily research index. Demo observations are always labeled. An optional zero-cost Google Flights collector can gather current public search quotes for a small research sample.
+
+## Components
+
+- `app/`: Python source contract, validation, SQLite observation store, index calculation, and FastAPI service.
+- `frontend/`: custom React and TypeScript dashboard.
+- `docs/`: architecture, source, data, and index decisions.
+- `configs/`: initial route and source configuration.
+
+## Run locally
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m app.seed_demo
+.venv\Scripts\python -m uvicorn app.api:app --reload
+```
+
+The API is then available at `http://127.0.0.1:8000/docs`.
+
+To append one day's demo collection later, run `.venv\Scripts\python -m app.collect`. This is a one-shot command that can be scheduled daily.
+
+To import legitimately obtained fares, fill the columns in `data/observation-template.csv` and run:
+
+```powershell
+.venv\Scripts\python -m app.import_csv path\to\fares.csv --source-id your-source --mode live
+```
+
+The importer validates the whole file before inserting rows. A quote must include a time-zone-aware `observed_at`, a matching departure date and horizon, and a positive total fare when its status is `LIVE`.
+
+An optional [AeronPay flight-search](https://developers.aeronpay.in/reference/search-flight) adapter is available for authorized access. Set `AERONPAY_CLIENT_ID` and `AERONPAY_CLIENT_SECRET` in your environment, then start with one small request:
+
+```powershell
+.venv\Scripts\python -m app.collect --source aeronpay --route DEL-BOM --horizon 7
+```
+
+The adapter has been checked against the documented response shape, but no live request has been made without credentials. The provider's availability, coverage, quota, and terms must be confirmed before scheduling collection.
+
+### Free web collection pilot
+
+The `google-flights` adapter uses the open source [`flights` Python package](https://github.com/punitarani/fli) to read public Google Flights search results. It requires no fare API key or paid plan. Install the optional dependency and collect one route and booking horizon:
+
+```powershell
+.venv\Scripts\python -m pip install -e ".[scrape]"
+$env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
+.venv\Scripts\python -m app.collect --source google-flights --route DEL-BOM --horizon 7
+.venv\Scripts\python -m uvicorn app.api:app --reload
+```
+
+Start the frontend as usual to view the live research database. The `AIRFARE_DB_PATH` setting must be present in the API terminal too. A pilot on 29 September 2026 collected 56 DEL–BOM nonstop economy observations for departure on 6 October 2026. This is a search result sample, not a verified booking price. Google Flights exposes a displayed total here but does not provide a reliable base fare and tax split or fare-family label, so those components are left unknown. The first collected day establishes an index base of 100; daily changes appear only after later collection runs. Keep the route, horizon, passenger, cabin, and source settings consistent across days.
+
+The dashboard lists the airline codes observed on each route and lets you filter the fare and index by airline. "All observed airlines" pools the carriers returned by the selected search source; it is not a guarantee that every airline or flight was captured.
+
+The dashboard also includes a separate historical MoSPI airfare CPI panel. It shows 141 official monthly item-index observations from January 2014 to December 2025, on the 2012=100 base, with 1Y, 5Y, and full-history views. It is not prior history of this project's daily index and does not respond to route, airline, or booking-window filters. Its preserved API response can be refreshed with `.venv\Scripts\python -m app.fetch_mospi`; see [historical data notes](docs/HISTORICAL_DATA.md).
+
+For a future local PySpark analytics job, Temurin OpenJDK 25 LTS is installed at `C:\Users\RACHITH\Tools\Java\jdk-25.0.4.1+1`. A new Windows PowerShell window sets `JAVA_HOME` to this JDK and places it before the older Oracle Java launcher. Run `java -version` in a new PowerShell window to confirm Java 25. The project does not yet depend on PySpark; it can be added as a separate batch analytics layer after the observation export is defined.
+
+To collect the complete configured set of five routes × five booking horizons on a day, run:
+
+```powershell
+$env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
+.venv\Scripts\python -m app.collect --source google-flights --all
+```
+
+This mode skips cells already quoted that day, waits four seconds between searches, reports each cell, and stops after two consecutive source or parser failures. On 29 September 2026 it completed all 25 cells, yielding 842 valid fare observations including the earlier 56-quote pilot. Run the same command on future days to build a genuine history; earlier observation dates cannot be recreated by searching today.
+
+The package depends on Google's public page format and can break or receive an access challenge. Keep the daily request count and failures visible; review Google's terms and access requirements before using the collector beyond a research pilot. The data is stored locally and is separate from `airfare.sqlite3`, which contains the demo history.
+
+The frontend launcher uses the `npm.cmd` available on `PATH`. This machine currently resolves Node v26.10.0. Run:
+
+```powershell
+.\frontend\run.ps1 install
+.\frontend\run.ps1 dev
+```
+
+Open `http://localhost:5173`. The dashboard reads the API at `http://127.0.0.1:8000` by default. Set `VITE_API_BASE_URL` to change that address.
+
+## Collect daily without keeping your PC on
+
+The [daily GitHub Actions workflow](.github/workflows/daily-fares.yml) can run the
+25 configured searches at **08:47 IST** on a GitHub-hosted Linux runner. It writes
+one compressed, dated canonical observation archive to a **private** repository.
+Your PC can be off; the hosted runner and repository hold the new daily data.
+The workflow refuses to run in a public repository.
+
+To activate it, put this project on the default branch of a private GitHub
+repository with Actions enabled. Start `Daily airfare collection` once with
+**Run workflow** in the Actions tab, then inspect the run log and the committed
+`data/live-archive/YYYY-MM-DD.jsonl.gz`. No API key is needed for the current
+experimental Google Flights collector. The workflow has not yet run on GitHub;
+its hosted network access and collection reliability remain to be measured.
+
+The 29 September local pilot was archived to
+`data/live-archive/2026-09-29.jsonl.gz`. Because the archive directory is ignored
+locally to prevent accidental public uploads, add that file with `git add -f`
+only after the repository is private. To bring hosted observations back to this
+computer, pull the private repository and run:
+
+```powershell
+$env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
+.venv\Scripts\python -m app.archive import
+```
+
+Import is idempotent. The dashboard can then read the updated local database.
+GitHub schedules are best effort; check the Actions page for missed or failed
+runs. The workflow marks a day incomplete unless every configured route and
+booking horizon has at least one live fare, and it reports source/parser
+failures. A missed day cannot be recreated later by searching current fares.
+
+## Data integrity
+
+### Historical reference data
+
+A free, publisher-reported 5 February 2022 Aertrip scrape can be downloaded and
+imported as a **separate reference dataset**:
+
+```powershell
+curl.exe -L -f -o data\aertrip-2022-source.csv https://raw.githubusercontent.com/dhairya903/Flights-Dataset/master/data.csv
+.venv\Scripts\python -m app.import_historical_aertrip data\aertrip-2022-source.csv
+```
+
+This creates `data/historical-reference.sqlite3` with 2,906 valid fare rows and
+one preserved rejected source row. The publisher gives only the collection date,
+so this is one historical snapshot, not a daily price history. It is excluded
+from the live index and dashboard. See [historical data notes](docs/HISTORICAL_DATA.md).
+
+Demo records carry `source_id=demo-simulator` and `is_demo=true`. Google Flights observations carry `source_id=google-flights` and `is_demo=false`. The index API reports its data mode. Each source still needs an access and coverage assessment before a larger collection campaign. Local SQLite files are excluded from version control.
+
