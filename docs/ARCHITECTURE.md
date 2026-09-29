@@ -15,6 +15,9 @@ SQLite store, runs the existing Google Flights adapter, and exports dated gzip
 JSON Lines files containing canonical observations. The private repository is
 the durable archive. `app.archive import` restores those observations into a
 local SQLite store without changing the index pipeline.
+The hosted runner restores committed archives into its temporary store before
+collecting, so a same-day rerun keeps existing observations and skips route and
+horizon cells that already have a live quote.
 The daily archive check requires at least one live quote in each configured
 route and booking-horizon cell and reports explicit source/parser failures.
 

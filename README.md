@@ -84,6 +84,8 @@ The [daily GitHub Actions workflow](.github/workflows/daily-fares.yml) can run t
 one compressed, dated canonical observation archive to a **private** repository.
 Your PC can be off; the hosted runner and repository hold the new daily data.
 The workflow refuses to run in a public repository.
+It restores committed archives before collecting, so reruns skip cells with
+same-day live quotes instead of replacing previously collected observations.
 
 To activate it, put this project on the default branch of a private GitHub
 repository with Actions enabled. Start `Daily airfare collection` once with
@@ -127,4 +129,3 @@ so this is one historical snapshot, not a daily price history. It is excluded
 from the live index and dashboard. See [historical data notes](docs/HISTORICAL_DATA.md).
 
 Demo records carry `source_id=demo-simulator` and `is_demo=true`. Google Flights observations carry `source_id=google-flights` and `is_demo=false`. The index API reports its data mode. Each source still needs an access and coverage assessment before a larger collection campaign. Local SQLite files are excluded from version control.
-
