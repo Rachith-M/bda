@@ -87,18 +87,19 @@ The workflow refuses to run in a public repository.
 It restores committed archives before collecting, so reruns skip cells with
 same-day live quotes instead of replacing previously collected observations.
 
-To activate it, put this project on the default branch of a private GitHub
-repository with Actions enabled. Start `Daily airfare collection` once with
-**Run workflow** in the Actions tab, then inspect the run log and the committed
-`data/live-archive/YYYY-MM-DD.jsonl.gz`. No API key is needed for the current
-experimental Google Flights collector. The workflow has not yet run on GitHub;
-its hosted network access and collection reliability remain to be measured.
+The workflow is active in the private `Rachith-M/bda` repository. Its first
+[hosted run](https://github.com/Rachith-M/bda/actions/runs/36539188335) on
+29 September 2026 restored the pilot archive and reported 25/25 live-fare cells.
+That run skipped collection because all cells were already covered for the day.
+The first scheduled collection of new fares will establish whether the source
+works reliably from GitHub's network. No API key is needed for the current
+experimental Google Flights collector.
 
-The 29 September local pilot was archived to
-`data/live-archive/2026-09-29.jsonl.gz`. Because the archive directory is ignored
-locally to prevent accidental public uploads, add that file with `git add -f`
-only after the repository is private. To bring hosted observations back to this
-computer, pull the private repository and run:
+The 29 September local pilot is committed as
+`data/live-archive/2026-09-29.jsonl.gz` in the private repository. Because the
+archive directory is ignored locally to prevent accidental public uploads,
+later files are committed by the hosted workflow with `git add -f`. To bring
+hosted observations back to this computer, pull the private repository and run:
 
 ```powershell
 $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
