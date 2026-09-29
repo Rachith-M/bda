@@ -1,0 +1,36 @@
+export type RouteRow = {
+  route: string;
+  origin: string;
+  destination: string;
+  origin_name: string;
+  destination_name: string;
+  origin_xy: [number, number];
+  destination_xy: [number, number];
+  fare: number | null;
+  index: number | null;
+  available: boolean;
+  airlines: string[];
+};
+
+export type DashboardData = {
+  data_mode: "demo" | "live" | "mixed" | "empty";
+  reference_date: string | null;
+  latest_date: string | null;
+  horizon: number;
+  route: string;
+  airline: string;
+  available_airlines: string[];
+  source_ids: string[];
+  summary: {
+    index: number | null;
+    change_points: number | null;
+    observations: number;
+    valid_quotes: number;
+    coverage: number;
+    total_routes: number;
+  };
+  trend: Array<{ date: string; index: number; coverage: number; total_routes: number }>;
+  routes: RouteRow[];
+  horizons: Array<{ horizon: number; fare: number | null }>;
+  statuses: Record<string, number>;
+};

@@ -1,0 +1,8 @@
+routes:
+  - {origin: DEL, destination: BOM, origin_name: Delhi, destination_name: Mumbai, origin_xy: [53, 29], destination_xy: [37, 57]}
+  - {origin: DEL, destination: BLR, origin_name: Delhi, destination_name: Bengaluru, origin_xy: [53, 29], destination_xy: [54, 77]}
+  - {origin: BOM, destination: BLR, origin_name: Mumbai, destination_name: Bengaluru, origin_xy: [37, 57], destination_xy: [54, 77]}
+  - {origin: DEL, destination: CCU, origin_name: Delhi, destination_name: Kolkata, origin_xy: [53, 29], destination_xy: [78, 52]}
+  - {origin: BLR, destination: HYD, origin_name: Bengaluru, destination_name: Hyderabad, origin_xy: [54, 77], destination_xy: [55, 63]}
+horizons: [1, 7, 15, 30, 45]
+route_weights: equal_demo

@@ -1,0 +1,16 @@
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+with (ROOT / "configs" / "routes.yaml").open(encoding="utf-8") as config_file:
+    route_config = yaml.safe_load(config_file)
+HORIZONS = tuple(route_config["horizons"])
+ROUTES = tuple(route_config["routes"])
+
+
+def db_path() -> Path:
+    configured = Path(os.getenv("AIRFARE_DB_PATH", "airfare.sqlite3"))
+    return configured if configured.is_absolute() else ROOT / configured

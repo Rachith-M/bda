@@ -1,0 +1,17 @@
+sources:
+  demo-simulator:
+    kind: demo
+    enabled: true
+    parser_version: demo-1
+  aeronpay:
+    kind: authorized_api
+    enabled: false
+    parser_version: aeronpay-1
+    credentials: [AERONPAY_CLIENT_ID, AERONPAY_CLIENT_SECRET]
+  google-flights:
+    kind: public_web_search
+    enabled: true
+    parser_version: google-flights-2
+    credentials: []
+    collection: manual_full_grid_or_single_cell
+    full_grid_interval_seconds: 4

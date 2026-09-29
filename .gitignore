@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.sqlite3
+frontend/node_modules/
+frontend/dist/
+.preview/
+data/aertrip-2022-source.csv
+data/fare-history-*.json
+data/fare-history-*.csv
+data/live-archive/
