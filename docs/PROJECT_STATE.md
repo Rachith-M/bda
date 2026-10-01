@@ -20,6 +20,8 @@ Foundation, local demo, and an initial free web-collection pilot.
 - The frontend launcher now resolves `npm.cmd` from `PATH` and uses the current system Node installation (v26.10.0 in this shell).
 - An independently labeled historical chart displays 141 monthly MoSPI All India Combined airfare item CPI records from January 2014 through December 2025 (2012=100). The preserved official API response is served separately from the live research index, with 1Y, 5Y, and full-history views. Three months absent from the response remain gaps.
 - Temurin OpenJDK 25.0.4.1 LTS was installed under the user's `Tools/Java` directory. The user-level `JAVA_HOME` points to it, and the Windows PowerShell all-hosts profile places its `bin` first so `java` resolves to Java 25 in new PowerShell sessions.
+- An optional PySpark 4.2 batch job now validates dated canonical archives and writes partitioned observation, daily median-fare, and status-count Parquet datasets without altering archives. The dashboard now distinguishes the latest collection attempt from the latest computable index date and displays failures that follow the last priced day.
+- The private hosted collector committed a 30 September 2026 archive. It has been imported into the local live store, adding 839 observations; its archive check reports live fares in all 25 configured cells and no source/parser failures. The local store now contains two observed dates.
 
 ## In progress
 
@@ -31,7 +33,7 @@ Foundation, local demo, and an initial free web-collection pilot.
 - A credentialed live-source network check and coverage assessment.
 - Any provider credential or formal source permission, if needed for sustained collection.
 - Verified DGCA route weights and external benchmark comparison.
-- Long-running collection and a real 30-day observation history.
+- Long-running collection and a real 30-day observation history. PySpark 4.2 is installed locally, but Windows Parquet writing is blocked by the missing Hadoop `winutils.exe`; the weekly private Linux Actions job is the working batch path once the workflow is synced and run.
 - A multi-day, India-specific historical quote archive with exact observation timestamps and comparable booking horizons.
 
 ## Current prototype scope
@@ -54,3 +56,4 @@ Five representative routes, five booking horizons, deterministic demo data, and 
 - The local API returns 31 index points from 2,325 labeled demo observations.
 - Desktop and mobile dashboard previews were inspected.
 - GitHub Actions run `36539188335` completed successfully after restoring the 842-record archive; it checked 25/25 cells with live fares and zero source/parser failures. This run reused same-day observations and did not query the fare source.
+

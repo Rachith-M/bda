@@ -52,3 +52,12 @@ and parser failures rather than silently declaring a day complete.
 ## ADR-011 — Official historical airfare benchmark
 
 Show MoSPI's All India Combined airfare item CPI as an external monthly benchmark, not as prior values or the baseline of the project's daily research index. Preserve the official API response, its source URL, item identity, and 2012 base year. Do not fill unpublished months or connect a future 2024-base series to the 2012-base series without an explicit linking method. Route, airline, and booking-horizon filters apply only to the research index.
+
+## ADR-012 — Spark batch analytics over preserved archives
+
+Use PySpark as an optional, reproducible batch analytics layer over the private dated canonical archives. Validate archive records before reading them with an explicit Spark schema. Produce partitioned Parquet observations, daily fare summaries, and collection-status summaries without changing source archives or the production index method. Refuse to overwrite a prior analytics output directory.
+
+## ADR-013 — Collection recency in the dashboard
+
+Report the latest collection attempt separately from the latest computable index date. If a newer attempt yields no comparable index point, keep the last measured index visible and show the failed attempt and statuses explicitly.
+

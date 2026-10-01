@@ -7,3 +7,5 @@
 
 .airline-tags{display:flex;gap:5px;flex-wrap:wrap;min-width:110px}.airline-tags span{display:inline-flex;align-items:center;padding:5px 7px;border:1px solid #35505e;background:#143044;color:#a4eee5;font:600 10px 'DM Mono',monospace;letter-spacing:.4px}.route-table{min-width:980px}.filters{flex-wrap:wrap}
 
+.collection-warning{margin-top:18px;padding:15px 18px;border:1px solid #b26f47;background:#392922;color:#ffd5b7;font:12px/1.6 "DM Mono",monospace}
+

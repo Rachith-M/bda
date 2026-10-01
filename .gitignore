@@ -11,3 +11,5 @@ data/aertrip-2022-source.csv
 data/fare-history-*.json
 data/fare-history-*.csv
 data/live-archive/
+data/spark-analytics/
+
