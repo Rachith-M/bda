@@ -55,7 +55,20 @@ The dashboard lists the airline codes observed on each route and lets you filter
 
 The dashboard also includes a separate historical MoSPI airfare CPI panel. It shows 141 official monthly item-index observations from January 2014 to December 2025, on the 2012=100 base, with 1Y, 5Y, and full-history views. It is not prior history of this project's daily index and does not respond to route, airline, or booking-window filters. Its preserved API response can be refreshed with `.venv\Scripts\python -m app.fetch_mospi`; see [historical data notes](docs/HISTORICAL_DATA.md).
 
-For a future local PySpark analytics job, Temurin OpenJDK 25 LTS is installed at `C:\Users\RACHITH\Tools\Java\jdk-25.0.4.1+1`. A new Windows PowerShell window sets `JAVA_HOME` to this JDK and places it before the older Oracle Java launcher. Run `java -version` in a new PowerShell window to confirm Java 25. The project does not yet depend on PySpark; it can be added as a separate batch analytics layer after the observation export is defined.
+Temurin OpenJDK 25 LTS is installed at `C:\Users\RACHITH\Tools\Java\jdk-25.0.4.1+1`. A new Windows PowerShell window sets `JAVA_HOME` to this JDK and places it before the older Oracle Java launcher. Run `java -version` in a new PowerShell window to confirm Java 25.
+
+### Batch analytics with PySpark
+
+PySpark 4.2 is an optional analytics layer over the preserved daily archives. After downloading the private archive files to `data/live-archive`, run:
+
+```powershell
+.venv\Scripts\python -m pip install -e ".[analytics]"
+.venv\Scripts\python -m app.spark_analytics --output-dir data/spark-analytics
+```
+
+The job validates each canonical archive and writes `observations/` (partitioned by observation date and booking horizon), `daily_fares/` (quote, source, and airline counts with median INR fare), and `status_counts/` Parquet datasets. It refuses to overwrite an existing output directory; choose a new `--output-dir` for a later run. The output is derived analysis and is excluded from version control. It does not fill missed collection days or replace the dashboard's matched-cell index calculation.
+
+On Windows, Spark Parquet writing also requires a compatible Hadoop `winutils.exe`. The private [archive analytics workflow](.github/workflows/archive-analytics.yml) runs the same job on Linux each Sunday and can be started manually from GitHub Actions. It uploads a 14-day Parquet artifact; dated source archives remain in the private repository.
 
 To collect the complete configured set of five routes × five booking horizons on a day, run:
 
@@ -130,3 +143,4 @@ so this is one historical snapshot, not a daily price history. It is excluded
 from the live index and dashboard. See [historical data notes](docs/HISTORICAL_DATA.md).
 
 Demo records carry `source_id=demo-simulator` and `is_demo=true`. Google Flights observations carry `source_id=google-flights` and `is_demo=false`. The index API reports its data mode. Each source still needs an access and coverage assessment before a larger collection campaign. Local SQLite files are excluded from version control.
+
