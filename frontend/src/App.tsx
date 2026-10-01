@@ -116,6 +116,8 @@ export default function App() {
 
         <div className="data-banner"><span className="banner-symbol">✦</span><strong>{data?.data_mode === "live" ? "LIVE SEARCH OBSERVATIONS" : "DEMO DATA — SIMULATED FARES"}</strong><span>{data?.data_mode === "live" ? `Source: ${data.source_ids.join(", ")}. Quotes are grouped by the airlines shown below.` : "Prototype index for research and demonstration. No demo fare was collected from an airline."}</span></div>
 
+        {data?.latest_collection_has_no_index && <div className="collection-warning" role="status">Collection on {dateText(data.collection_date)} produced no comparable index point. The latest priced index is from {dateText(data.latest_date)}. Statuses: {Object.entries(data.collection_statuses).map(([status, count]) => `${status} ${count}`).join(", ")}.</div>}
+
         <section className="control-bar" aria-label="Index filters">
           <div className="control-heading"><span className="section-number">02 / INDEX MONITOR</span><h2>Airfare pulse<span className="accent-dot">.</span></h2></div>
           <div className="filters">
@@ -186,3 +188,4 @@ export default function App() {
     </div>
   </div>;
 }
+
