@@ -1,6 +1,9 @@
 name: Archived airfare analytics
 
 on:
+  push:
+    paths:
+      - '.github/workflows/archive-analytics.yml'
   workflow_dispatch:
   schedule:
     # Weekly batch after the daily collection window (Sunday, 10:10 IST).
