@@ -1,0 +1,36 @@
+name: Archived airfare analytics
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly batch after the daily collection window (Sunday, 10:10 IST).
+    - cron: '40 4 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  analytics:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Spark analytics dependency
+        run: python -m pip install '.[analytics]'
+      - name: Build analytics from dated archives
+        run: python -m app.spark_analytics --output-dir data/spark-analytics
+      - name: Preserve derived Parquet datasets
+        uses: actions/upload-artifact@v4
+        with:
+          name: airfare-parquet-${{ github.run_id }}
+          path: data/spark-analytics/
+          retention-days: 14
+
