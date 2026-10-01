@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Foundation, local demo, and an initial free web-collection pilot.
+Operational five-route collection pilot with a two-day live index and optional batch analytics.
 
 ## Completed
 
@@ -22,6 +22,7 @@ Foundation, local demo, and an initial free web-collection pilot.
 - Temurin OpenJDK 25.0.4.1 LTS was installed under the user's `Tools/Java` directory. The user-level `JAVA_HOME` points to it, and the Windows PowerShell all-hosts profile places its `bin` first so `java` resolves to Java 25 in new PowerShell sessions.
 - An optional PySpark 4.2 batch job now validates dated canonical archives and writes partitioned observation, daily median-fare, and status-count Parquet datasets without altering archives. The dashboard now distinguishes the latest collection attempt from the latest computable index date and displays failures that follow the last priced day.
 - The private hosted collector committed a 30 September 2026 archive. It has been imported into the local live store, adding 839 observations; its archive check reports live fares in all 25 configured cells and no source/parser failures. The local store now contains two observed dates.
+- The local all-route T+7 matched index is 100.0 on 29 September and 108.5 on 30 September, with 5/5 configured routes represented on both days. This is a two-day research signal from one metasearch source, not a nationwide price trend.
 
 ## In progress
 
@@ -33,7 +34,7 @@ Foundation, local demo, and an initial free web-collection pilot.
 - A credentialed live-source network check and coverage assessment.
 - Any provider credential or formal source permission, if needed for sustained collection.
 - Verified DGCA route weights and external benchmark comparison.
-- Long-running collection and a real 30-day observation history. PySpark 4.2 is installed locally, but Windows Parquet writing is blocked by the missing Hadoop `winutils.exe`; the weekly private Linux Actions job is the working batch path once the workflow is synced and run.
+- Long-running collection and a real 30-day observation history. PySpark 4.2 is installed locally, but Windows Parquet writing is blocked by the missing Hadoop `winutils.exe`; the private Linux Actions job has been merged and its first run has not yet been verified.
 - A multi-day, India-specific historical quote archive with exact observation timestamps and comparable booking horizons.
 
 ## Current prototype scope
