@@ -16,6 +16,9 @@ export type DashboardData = {
   data_mode: "demo" | "live" | "mixed" | "empty";
   reference_date: string | null;
   latest_date: string | null;
+  collection_date: string | null;
+  latest_collection_has_no_index: boolean;
+  collection_statuses: Record<string, number>;
   horizon: number;
   route: string;
   airline: string;
@@ -34,3 +37,4 @@ export type DashboardData = {
   horizons: Array<{ horizon: number; fare: number | null }>;
   statuses: Record<string, number>;
 };
+
