@@ -91,6 +91,19 @@ def build_dashboard(
     if any(not item.is_demo for item in observations):
         observations = [item for item in observations if not item.is_demo]
     selected_routes = configured_routes if route == "ALL" else [route]
+    collection_days = [
+        item.observed_at.date() for item in observations
+        if item.horizon_days == horizon
+        and f"{item.origin}-{item.destination}" in selected_routes
+    ]
+    collection_day = max(collection_days, default=None)
+    collection_observations = [
+        item for item in observations
+        if collection_day is not None and item.observed_at.date() == collection_day
+        and item.horizon_days == horizon
+        and f"{item.origin}-{item.destination}" in selected_routes
+    ]
+    collection_statuses = Counter(item.status.value for item in collection_observations)
     available_airlines = sorted({
         item.airline for item in observations
         if item.status == ObservationStatus.LIVE and item.horizon_days == horizon
@@ -165,6 +178,9 @@ def build_dashboard(
         "data_mode": mode,
         "reference_date": days[0].isoformat() if days else None,
         "latest_date": latest_day.isoformat() if latest_day else None,
+        "collection_date": collection_day.isoformat() if collection_day else None,
+        "latest_collection_has_no_index": collection_day is not None and collection_day != latest_day,
+        "collection_statuses": dict(collection_statuses),
         "horizon": horizon,
         "route": route,
         "airline": airline,
@@ -183,3 +199,4 @@ def build_dashboard(
         "horizons": horizon_rows,
         "statuses": dict(statuses),
     }
+
