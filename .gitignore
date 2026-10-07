@@ -3,7 +3,15 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+.env.*
+!.env.example
 *.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.log
+*.egg-info/
+*.tsbuildinfo
+.run/
 frontend/node_modules/
 frontend/dist/
 .preview/
@@ -12,4 +20,3 @@ data/fare-history-*.json
 data/fare-history-*.csv
 data/live-archive/
 data/spark-analytics/
-

@@ -30,3 +30,166 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 
 `configs/routes.yaml` controls the initial route and horizon sample. `python -m app.collect` runs one demo batch for those combinations; `python -m app.seed_demo` creates a labeled historical demonstration series.
 
+## Frontend workspace
+
+The React workspace has hash-addressable Overview, Route explorer, Historical benchmark, Data quality and Methodology views. Route, airline and horizon filters persist in query parameters. ECharts views are lazy-loaded. Shared fetch, date and CSV helpers live in `frontend/src/lib.ts`; source-specific data remains behind the existing API. Native dialogs provide focus management for quote inspection and quick navigation. Calendar gaps remain null rather than interpolated.
+
+The shared interface tokens and responsive component styles live in
+`frontend/src/design-system.css`. `BookingWindows.tsx` and `ResearchViews.tsx`
+separate horizon comparisons, quality reporting and methodology from the app
+shell. The same route table adapts into labeled mobile rows. Mobile navigation
+uses the shared native dialog, with explicit keyboard focus cycling. Offline,
+network, timeout and render failures have recovery UI. See
+[the frontend design system](FRONTEND_DESIGN_SYSTEM.md) for presentation rules.
+
+`AtlasExperience.tsx` presents the primary research index and current route
+inspector inside the network composition. `Overview.tsx` provides the exact
+trajectory, supporting metrics, independent booking-window comparisons and
+route records below. Both network views share the same reference-derived India
+outline from `indiaContours.ts` and `atlasGeometry.ts`.
+
+`AtlasRenderer.ts` owns one dynamically loaded Three.js renderer across all five
+views. `LiquidSurface.ts` builds a continuously subdivided physical membrane,
+masked to the complete reference outline, with matching deformed coastal edges.
+A shared GPU clock drives its normals, surface waves and fine contours. Suspended
+route curves use current `RouteRow` data; highlights illustrate connections and
+never claim to track aircraft. Layer exploration separates a contour beneath the
+surface. Responsive camera fitting measures the entire outline, fits dimensions,
+and uses an off-center perspective projection to place it in a safe content
+region. The inverse projection remains valid for pointer selection.
+
+The previous aircraft, hex tiles and 3D fare columns are removed. Booking-window
+comparisons use flat, accurately scaled bars; missing fares have no quantitative
+mark. Atlas / Connections / Depth buttons select camera compositions without an
+extended sticky scroll section. The 2D map and keyboard route buttons provide
+independent access, including after WebGL failure.
+
+`SpatialWorld.ts` supplies the published-history corridor, coverage observatory
+and ring-based process scene in the same renderer. History follows the selected
+published interval and preserves missing-month gaps. Coverage nodes indicate
+observed route fare availability, separately from matched index coverage. The
+process sculpture and surface motion are illustrative.
+
+`motion.ts` shares device reduced motion and session pause across WebGL, CSS,
+ECharts and Web Animations. `MotionSystem.tsx` coordinates viewport reveals,
+navigation, coverage/bar entrances, accordion transitions and table reordering.
+`CinematicUI.tsx` supplies kinetic headings and real-data route connections;
+`liquid.css` defines their coherent composition. `FlightVisual.tsx` is retained
+for the simplified non-WebGL presentation, with visibility and pause gating.
+Inactive GPU groups skip animation work; document/viewport visibility suspend
+rendering. Viewing-mode changes release geometry, materials, mask textures,
+environment resources, observers and listeners. Filters retain the canvas while
+hiding mismatched scope values and restore route focus without overriding a
+user's later focus choice.
+
+`transitions.ts` progressively enhances navigation and quote inspection with
+native View Transitions. Snapshots do not delay fetching or replace native
+dialog focus/Escape handling. Unsupported browsers use ordinary updates. The
+backend, observation store, API contracts and index methodology are unchanged.
+
+The material refinement in ADR-022 preserves this composition. Physical studio
+reflections, GPU-etched surface contours, moving coastal light and route shaders
+share the existing scene clock. Island/coastal outlines are batched into four
+draws; masked surface flecks use one point buffer. `ribbonGeometry.ts` creates
+smooth metal bands for the existing coverage, process and history scenes.
+`LightStudy.tsx` adds decorative projected ribbon sculptures inside existing
+benchmark, collection-outcome and formula panels using Canvas 2D, without another
+GPU context. Its 30fps clock suspends outside the viewport and while hidden;
+pause preserves its time, and reduced motion renders a static composition.
+`premium.css` supplies optical detail and shared pointer lighting while retaining
+the existing navigation, section order, chart marks, filters and dialogs.
+
+ADR-023 connects those elements through optical materials and motion. The GPU
+environment is now a procedural dark photographic studio with strip reflections.
+The India membrane forms from geographic mask particles without changing the
+contours. `routeRibbon.ts` builds a thin physical foil along the real connection
+curves and the separately labeled conceptual process curve. Coverage adds a
+transmissive lens and latitude guides; the common floor uses a caustic shader.
+Fitting includes the surface's lower coastal edges as well as separated layers.
+Route-light trails use one dynamic point buffer across actual connection curves,
+replacing seven individual meshes per route. Shared geometry and materials are
+disposed when route topology changes; no additional GPU context is introduced.
+
+`LightStudy.tsx` projects shaded ribbon faces with normal-based lighting; heading
+threads use the same geometry vocabulary. `useSiteMotion` measures segmented
+control highlights through resize/class-state observers, retaining ordinary
+selected buttons under reduced motion. `transitions.ts` distinguishes navigation
+from ticket inspection so page-heading choreography does not move the background
+while opening a quote. Controls remain immediate and all data paths unchanged.
+
+ADR-024 applies the Stratosphere identity across the same composition.
+`stratosphere.css` overrides the effective semantic palette and instrument
+surfaces with midnight navy, titanium and warm airport light, including SVG
+fallbacks and quote dialogs. `Atmosphere.ts` draws atmospheric strata and a
+horizon rim in screen space using one plane in the existing renderer. Its
+uniforms use the existing clock, smoothed pointer, entry state and chapter;
+it inherits pause/reduced-motion and document/viewport suspension. Static grain
+avoids downloads and frame-to-frame noise. The background does not encode
+weather or other research values.
+
+`LiquidSurface.ts` retains the reference mask and vertices, adding filtered
+brushing, anisotropic metal and warm washes around calibrated configured airport
+locations. Beacon sprites share one generated radial texture; route topology
+changes dispose sprite materials, and renderer disposal releases the texture
+and atmospheric geometry/material. Supporting Canvas studies use related
+optical bands and thin airflow threads. Existing data, API and index paths
+remain unchanged; no graphics dependency or additional GPU context is added.
+
+The connection refinement in ADR-025 reuses the same geography in `RouteStudy.tsx`
+for route cards and observation tickets. Each SVG has independent gradient IDs,
+layered reference coastlines and its actual calibrated endpoint path; unavailable
+fares omit the traveling highlight. Visibility, site pause and reduced motion
+gate the animation. `RouteFocus.ts` batches two optical endpoint apertures into
+one GPU draw in the persistent renderer. Its smoothed focus strength also drives
+the membrane's endpoint lighting. Pending/empty route scopes clear focus without
+retaining stale endpoints; all resources use the renderer's disposal traversal.
+Browser suites can use `frontend/scripts/fixture-api.py`, which serves the existing
+demo adapter in a disposable temporary store, leaving research databases untouched.
+
+ADR-026 coordinates the existing GPU resources through the shared opening clock.
+`LiquidSurface.ts` traces coastal layers and supplies a surface-reveal reflection;
+`AtlasRenderer.ts` stages calibrated markers/curves and fits a camera cue derived
+from the selected route. Hover does not steer the camera, and explicit orbit/reset
+release the selection cue. `AtlasExperience.tsx` supplies cancellable heading and
+inspector entrances without counting or interpolating research values.
+
+`SceneTransition.ts` captures the previously rendered GPU composition into one
+reused framebuffer texture after rendering and before buffer discard. A temporary
+screen-space shader reveals the next chapter; rapid navigation captures the
+current composite. Resize and renderer disposal release the texture. Normal
+navigation in `transitions.ts` commits immediately so this scene stays live;
+native ticket snapshots remain, with ownership-aware source-name cleanup.
+No additional renderer, render loop or API path is created.
+
+ADR-027 adds `NightDeparture.ts` inside that renderer: a procedural perspective
+floor, 80 instanced lamp quads and a reusable light-thread strip. Its vertex shader
+blends runway coordinates into a calibrated route projected through the current
+camera and world matrix. Responsive full-coast fitting remains the sole camera
+owner. The active-time opening clock coordinates runway lift, geographic reveal
+and airport/route handoff, while the ordinary floor/particle study fades back in.
+All three opening meshes stop drawing after completion and reuse their buffers
+on Replay. Renderer disposal releases their geometries/materials. This sequence
+is explicit Replay only following ADR-028; the map initializes complete.
+
+ADR-028 adds `DepartureLoader.tsx` and CSS as a separate fullscreen bootstrap
+surface. It renders before the lazy GPU module is available. `App` owns initial
+data-request and scene readiness; `AtlasExperience.onSettled` accounts for rendered
+3D, saved 2D and failed WebGL fallback. The loader uses actual readiness, exiting
+on success, request error, Enter workspace/Escape or a 12-second upper bound.
+There is no minimum delay or extra GPU context. The covered shell stays inert and
+aria-hidden until exit, with main focus restoration and body scroll cleanup.
+Later requests and navigation do not reopen bootstrap. APIs remain unchanged.
+
+ADR-029 replaces that CSS study with `DepartureCinema.ts`, a procedural perspective
+Canvas 2D film. Cached light/haze and four feathered cloud sprites provide depth;
+the shared India Path2D and only configured API routes resolve into the signature.
+The 9.4-second active film clock is separate from actual readiness. Local pause,
+hidden-document events and resize preserve it; reduced/site-paused motion or
+unavailable Canvas bypass the hold. Draws are capped at 60fps/1.5 DPR and React
+updates at chapter boundaries. The dashboard GPU initializes its static frame,
+then settles while covered; uncovering restores its original pause preference.
+Disposal cancels RAF, subscriptions and buffers.
+Ready content awaits the requested film and an 850ms curtain; Enter/Escape and
+errors bypass. Pending services have a 22-second upper bound, while the existing
+20-second request timeout reveals retry controls. Intentional pause after ready
+has no deadline. No dependency, extra WebGL context, API or research-store change.

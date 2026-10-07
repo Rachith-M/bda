@@ -1,0 +1,62 @@
+/* One continuous scene with data in the same composition. */
+.spatial-experience { --scene-ink:var(--accent); scroll-margin-top:80px; }
+.spatial-history { --scene-ink:var(--warning); }
+.spatial-experience .atlas-viewport { height:clamp(530px,42vw,630px); border-radius:8px 8px 0 0; background:#0c1110; }
+.spatial-experience .atlas-editorial { z-index:2; top:38px; left:36px; width:34%; }
+.spatial-experience .atlas-editorial h2 { font-size:clamp(40px,4vw,62px); font-weight:400; line-height:1.02; letter-spacing:-.055em; }
+.spatial-experience .atlas-editorial p { max-width:270px; }
+.spatial-experience .atlas-airports>span { border:0; padding:4px 6px; background:#101915d9; color:var(--text); font-size:11px; }
+.spatial-experience .atlas-editorial,.spatial-experience .atlas-scene-controls,.spatial-experience .atlas-bottomline,.spatial-experience .atlas-loading,.journey-navigation,.spatial-scene-note { z-index:2; }
+.atlas-index { margin-top:28px; }
+.atlas-index>span { font:11px var(--font-mono); letter-spacing:.7px; color:var(--text-secondary); }
+.atlas-index>strong { display:block; font:400 clamp(72px,8vw,108px)/1.08 var(--font-display); letter-spacing:-.065em; margin:9px 0; font-variant-numeric:tabular-nums; color:var(--text); }
+.atlas-index>p { font:12px/1.8 var(--font-body); color:var(--accent)!important; }
+.atlas-index>p>span { display:block; font:11px/1.7 var(--font-mono); color:var(--text-secondary); margin-top:6px; }
+.journey-navigation { position:absolute; bottom:75px; left:36px; display:flex; gap:20px; }
+.journey-navigation button { position:relative; display:flex; align-items:center; gap:8px; border:0; background:transparent; color:var(--text-secondary); min-height:44px; font-size:12px; padding:0 0 8px; }
+.journey-navigation button>span { font:10px var(--font-mono); color:var(--text-muted); }
+.journey-navigation button>i { position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--border); transition:background 180ms; }
+.journey-navigation button[aria-pressed=true] { color:var(--text); }.journey-navigation button[aria-pressed=true]>i { background:var(--accent); }
+.spatial-experience .atlas-connection { display:grid; grid-template-columns:1fr auto; gap:8px; left:auto; right:28px; bottom:78px; top:auto; max-width:290px; min-width:220px; border:0; border-left:1px solid var(--border); border-radius:0; padding:12px 0 12px 18px; box-shadow:none; background:#0c1110ed; animation:none; }
+.spatial-experience .atlas-connection>span { grid-column:1/-1; font:400 22px var(--font-display); color:var(--text); display:flex; align-items:center; gap:9px; }
+.spatial-experience .atlas-connection>strong { font:400 29px var(--font-display); letter-spacing:-1px; color:var(--text); }.spatial-experience .atlas-connection>small { font:11px var(--font-mono); color:var(--text-secondary); }
+.spatial-scene-note { position:absolute; right:28px; bottom:74px; max-width:275px; text-align:right; }
+.spatial-scene-note>span { font:11px var(--font-mono); color:var(--scene-ink); }
+.spatial-scene-note>p { color:var(--text-secondary); font-size:12px; line-height:1.7; margin-top:12px; }
+.spatial-routes .spatial-scene-note { display:none; }
+.spatial-static { position:relative; min-height:260px; padding:40px 30px; overflow:hidden; background:var(--surface); }.spatial-static .flight-visual { position:absolute; left:50%; top:0; width:50%; height:100%; }.spatial-static h2,.spatial-static p { position:relative; max-width:48%; }.spatial-static h2 { font-size:32px; }.spatial-static p { color:var(--text-secondary); margin-top:16px; }
+.spatial-experience:not(.spatial-overview):not(.spatial-routes) .atlas-loading-schematic { display:none; }
+/* Browser-native snapshots make a route card expand into its actual observation ticket. */
+::view-transition-group(route-identity) { animation-duration:620ms; animation-timing-function:cubic-bezier(.2,.8,.15,1); }
+::view-transition-old(route-identity) { animation:route-out 260ms ease-out both; }
+::view-transition-new(route-identity) { animation:route-in 500ms 80ms ease-out both; }
+::view-transition-old(root) { animation:page-out 220ms ease-out both; }
+::view-transition-new(root) { animation:page-in 420ms cubic-bezier(.16,1,.3,1) both; }
+::view-transition { pointer-events:none; }
+@keyframes route-out { to { opacity:0; filter:blur(2px); } }
+@keyframes route-in { from { opacity:0; filter:blur(2px); } to { opacity:1; filter:blur(0); } }
+@keyframes page-out { to { opacity:0; transform:translateY(-7px); } }
+@keyframes page-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.route-ticket { view-transition-name:route-identity; }
+.ticket-flight { position:relative; }
+.ticket-flight::before,.ticket-flight::after { content:""; position:absolute; width:80px; height:40px; border:1px solid #a8cdff38; border-radius:50%; transform:rotate(-22deg); pointer-events:none; }
+.ticket-flight::after { transform:rotate(22deg); width:60px; height:56px; }
+
+
+@media(max-width:1000px) { .spatial-experience .atlas-editorial { width:40%; left:28px; }.journey-navigation { left:28px; gap:16px; }.spatial-experience .atlas-editorial h2 { font-size:43px; }.atlas-index>strong { font-size:78px; } }
+@media(max-width:700px) {
+ .spatial-experience .atlas-viewport { height:780px; min-height:0; }.spatial-experience .atlas-editorial { top:22px; left:22px; right:20px; width:auto; }.spatial-experience .atlas-editorial h2 { font-size:33px; margin:14px 0; max-width:350px; }.spatial-experience .atlas-editorial h2>span { display:block; }.spatial-experience .atlas-editorial>p { display:none; }
+ .spatial-overview .atlas-index { position:absolute; top:398px; left:0; margin-top:0; width:260px; }.atlas-index>strong { font-size:70px; }.atlas-index>p { display:block!important; }
+ .spatial-experience .atlas-scene-controls { top:125px; right:18px; }.spatial-experience .atlas-scene-controls button { min-height:40px; min-width:40px; }
+ .spatial-experience .atlas-connection { left:22px; right:22px; bottom:76px; max-width:none; min-width:0; padding:12px 0; border-left:0; border-top:1px solid var(--border); }.spatial-experience .atlas-connection>span { font-size:20px; }.spatial-experience .atlas-connection>strong { font-size:27px; }.spatial-experience .atlas-connection>small:last-child { position:static; grid-column:2; align-self:center; }
+ .journey-navigation { left:18px; right:115px; bottom:20px; gap:12px; justify-content:space-between; }.journey-navigation button { font-size:11px; gap:4px; }.journey-navigation button>span { display:none; }
+ .spatial-experience .atlas-bottomline { bottom:22px; left:auto; right:18px; }.atlas-bottomline>span { display:none; }
+ .spatial-experience .atlas-count { display:none; }.spatial-scene-note { left:22px; right:22px; bottom:90px; max-width:none; text-align:left; }.spatial-static h2,.spatial-static p { max-width:65%; }
+ .spatial-experience:not(.spatial-overview):not(.spatial-routes) .atlas-viewport { height:580px; }.spatial-experience .atlas-airports>.spatial-label { font-size:10px; }.spatial-experience .atlas-connection>small { font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) { .journey-navigation button>i { transition:none; }::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none; } }
+html[data-motion=paused]::view-transition-group(*),html[data-motion=paused]::view-transition-old(*),html[data-motion=paused]::view-transition-new(*) { animation-duration:0s; }
+@media print { .journey-navigation,.spatial-scene-note,.atlas-connection { display:none; }.spatial-experience .atlas-viewport { height:200px; }.atlas-index { display:none; } }
+
+.spatial-experience .atlas-connection>small:first-child { grid-column:1/-1; }
+.spatial-experience .atlas-connection>small:last-child { grid-column:2; align-self:center; }

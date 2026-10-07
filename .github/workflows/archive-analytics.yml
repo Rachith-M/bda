@@ -36,4 +36,3 @@ jobs:
           name: airfare-parquet-${{ github.run_id }}
           path: data/spark-analytics/
           retention-days: 14
-

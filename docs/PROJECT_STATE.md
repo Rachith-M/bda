@@ -6,6 +6,265 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 6 October 2026 fullscreen opening rebuilt as a cinematic departure film (ADR-029)
+  following the request for a longer, more complex sequence. Five shots share
+  9.4 seconds of active time: ignition, accelerating perspective runway, ascent
+  through feathered cloud layers, illuminated reference India and a staggered
+  signature. A curved atmospheric limb, long-exposure thread, reflective light
+  sprites, optical rings and only configured API connections provide the detail.
+  Ready content waits for the requested film, then enters through an 850ms curtain.
+  Actual data/scene readiness remains separate from the film timeline. Enter/ESC
+  bypass, errors reveal retry controls and pending services have a 22-second limit;
+  existing requests time out at 20s. Reduced/site-paused motion and unavailable
+  Canvas bypass the hold. Local pause, hidden-document events and resize preserve
+  active time. No aircraft model, data fabrication, dependency or second WebGL
+  context. The covered dashboard initializes, then pauses its GPU until handoff,
+  restoring the user's preference without saving a new pause setting. Film frames
+  are capped at 60fps/1.5 DPR, with fractional timing retained on high-refresh
+  displays, cached sprites and chapter-only React updates. The exact final frame
+  is forced even when the frame cap would skip it; this fixes a hang discovered
+  by the full GPU regression. Disposal cancels RAF/listeners and releases buffers.
+  Production build and all ten frontend checks passed against the isolated fixture
+  preview/API: cinema, loader, browser/accessibility, motion, choreography,
+  departure, visual, connections, spatial and geometry. Final pacing changes were
+  rechecked by cinema/loader. Film checks verify distinct actual pixels for all five
+  stages, exact terminal time, pause/resize/simulated hidden events, mobile framing,
+  unavailable Canvas and GPU pause/resume. Desktop/mobile stages were captured and
+  reviewed; cloud sprite edges and outline/caption separation were refined.
+  Geometry overlap remains 99.21%, with Gujarat/northeast and 14 islands intact.
+  Main bundle is approximately 330 kB (102.8 kB gzip), CSS 116 kB (22.0 kB gzip);
+  the existing lazy Three/ECharts size advisories remain. Normal localhost:5173
+  and the original API are healthy with 2,325 observations. Physical-device frame
+  rates, hosted Core Web Vitals and manual screen-reader conformance remain
+  unmeasured; the rendering cap is not a measured physical-device FPS guarantee.
+
+- 6 October 2026 opening scope corrected to a dedicated fullscreen loading screen
+  (ADR-028). CSS perspective runway lights, an SVG flight thread and the Aerostat
+  wordmark render before the lazy GPU module. Readiness labels track the initial
+  dashboard request and scene initialization without synthetic progress or a
+  minimum hold. A 420ms fade reveals the completed dashboard; automatic in-page
+  choreography is disabled and the prior study remains explicit Replay only.
+  Enter workspace/Escape, request errors and a 12-second upper bound provide exits.
+  The covered shell is inert/aria-hidden, dashboard shortcuts are suspended,
+  scrolling is restored and focus transfers after React removes the inert state.
+  Local/site pause, reduced motion and saved 2D/WebGL fallback are supported.
+  Loader lamps use a narrower mobile runway so lights remain in frame. Refresh,
+  filters and navigation never reopen bootstrap. No renderer, dependency, API,
+  geography, observation or index change. Production build and five browser suites
+  passed: new loader plus browser/accessibility, motion, choreography and departure.
+  Checks used the disposable fixture API/preview; desktop/mobile loader captures
+  were reviewed. The loader check covers independent data/graphics readiness,
+  WCAG audit, inert background/shortcuts, focus/ESC/continue, pause, 320-1440px fit,
+  reduced motion, errors and stalled-service release. A replay phase probe now
+  excludes the initial settled frame before sampling the explicit sequence.
+  Main bundle is approximately 321 kB (99.3 kB gzip), CSS 114 kB (21.7 kB gzip);
+  existing lazy Three/ECharts size advisories remain. Normal localhost:5173 and
+  the original API are healthy with 2,325 observations. Physical-device performance
+  and manual screen-reader conformance remain unmeasured.
+
+- 6 October 2026 Night departure (ADR-027) completed in the existing introductory
+  stage. A procedural perspective runway with 80 instanced white-core lights leads
+  into a luminous thread that morphs onto an available configured route, followed
+  by the complete India surface and airport/connection handoff. One 3.2-second
+  active-time clock coordinates the sequence. The existing camera fit remains its
+  sole owner; shader projection keeps the thread aligned with the actual route and
+  world matrix. Ordinary floor/particle lighting blends back in as India resolves.
+  The layout, five views, controls, immediate research values, API and index remain
+  unchanged. No graphics dependency, renderer/context or bloom pipeline was added.
+  The opening runs once per tab session on Overview with Skip/Replay; other direct
+  links start complete. Skip restores focus when its focused button is removed.
+  Selection, orbit, layers, navigation, viewing mode and resize provide immediate
+  exits. Pause preserves active time, reduced motion starts/settles static, and
+  offscreen/hidden rendering stays suspended. Missing/delayed quotes create no
+  invented route thread and never delay completion; storage failure is supported.
+  Production build and all eight checks passed against the isolated fixture
+  API/preview: browser/accessibility, motion, geometry, spatial, visual, connections,
+  choreography and new departure. Tests cover actual runway pixels, calibrated
+  routes, per-session refresh, every Skip phase, keyboard focus, stable replay GPU
+  resources, mobile targets, unavailable data/storage and late responses.
+  Desktop/mobile captures and the final handoff were reviewed; scoped opening
+  controls also passed automated WCAG checks, with no browser/shader errors.
+  Captures await the first new runway frame after Replay and fitted viewport after
+  resize, avoiding stale-clock/resize races. The captured scene retained 43 GPU
+  geometries and four textures across its phases; opening meshes stop drawing on
+  completion. Reference silhouette overlap remains 99.21%. Normal localhost:5173
+  is healthy against the original API with 1,681 observations. Production chunks
+  are approximately 317 kB main (98.3 kB gzip), 629 kB lazy GPU (161.6 kB gzip),
+  502 kB lazy charts (170.9 kB gzip) and 107 kB CSS (20.2 kB gzip). Existing lazy-size
+  advisories remain. Physical-device frame rates, hosted Core Web Vitals and manual
+  screen-reader conformance remain unmeasured.
+
+- 6 October 2026 cinematic choreography (ADR-026) completed within the existing
+  Stratosphere layout. The opening traces coastal layers, forms the metal surface
+  under a traveling reflection, introduces calibrated airport lights and draws
+  connections through one shared GPU clock. Controls bypass the entrance, pause
+  preserves its stage, replay restores Atlas, and reduced motion starts complete.
+  Hover keeps the camera stable; selected connections coordinate a fitted camera
+  cue, endpoint light, route emphasis and the real fare inspector. Manual orbit
+  releases the cue. Unavailable fares have no foil or traveling signal.
+  Navigation commits useful content immediately and reveals the next GPU chapter
+  through a reusable framebuffer texture, retaining the existing renderer. Rapid
+  navigation captures the current composite; resize/disposal release the texture.
+  Ticket transition cleanup now tracks source ownership. No new dependency, GPU
+  context, layout replacement, API contract, index or observation change.
+  Production build and all seven checks passed: browser/accessibility, motion,
+  geometry, spatial, visual, connections and new choreography. Browser checks used
+  the separate disposable fixture API/preview; actual desktop/mobile GPU captures
+  were reviewed. Complete selected-route fitting is checked at 320-1440px and
+  general coast fitting at 320-1920px. Reference overlap remains 99.21%. The normal
+  localhost:5173 site responds successfully and the original API remains healthy
+  with 1,681 observations. An accordion probe's fixed 400ms wait was sensitive to
+  software rendering; it now checks the 300ms animation duration and awaits actual
+  completion with a bounded timeout. Production chunks are approximately 316 kB
+  main (98.1 kB gzip), 622 kB lazy GPU (159.5 kB gzip), 502 kB lazy charts (170.9 kB
+  gzip) and 106 kB CSS (20.1 kB gzip). Existing lazy-size advisories remain;
+  physical-device frame rates, hosted Core Web Vitals and manual screen-reader
+  conformance remain unmeasured.
+
+- 6 October 2026 connection refinement (ADR-025) completed within the existing
+  Stratosphere layout. Route cards now use layered miniatures of the same complete
+  India reference outline, with actual calibrated connection endpoints and
+  separate SVG gradient IDs. The selected miniature continues into the real
+  quote dialog; unavailable fares omit the traveling signal. Cards/tickets share
+  offscreen suspension, site pause and reduced motion. Hover and keyboard focus
+  reveal two optical airport apertures in one batched GPU draw and blend warm
+  endpoint lighting into the existing membrane shader. Pending/empty scopes clear
+  stale focus; geometry, camera fitting, API contracts and research values remain
+  unchanged. No graphics dependency or additional GPU context was added.
+  Production build plus browser/accessibility, motion, geometry, spatial, visual
+  and new connection checks passed against an isolated disposable demo database
+  on separate API/preview ports. Normal localhost:5173 still uses the original
+  research API, with 1,681 observations. Geometry overlap remains 99.21%.
+  Pixel verification compares a stationary paused scene with/without route focus.
+  An initial capture scrolled away from the hovered route and correctly cleared
+  focus; keeping scene and route strip visible resolved the probe. Dialog tests
+  now await actual close/transition completion rather than fixed timing. The
+  general browser test uses an available fixture carrier instead of assuming 6E.
+  `frontend/scripts/fixture-api.py` documents a repeatable temporary-store workflow.
+  Production chunks are approximately 315 kB main (97.9 kB gzip), 618 kB lazy GPU
+  (158.3 kB gzip), 502 kB lazy charts (170.9 kB gzip), and 106 kB CSS (20.1 kB gzip).
+  Existing lazy-size advisories remain; physical-device frame rates, hosted Core
+  Web Vitals and manual screen-reader conformance remain unmeasured.
+
+- 6 October 2026 Stratosphere visual identity (ADR-024) completed with Nocturnal
+  India lighting. Existing layout, navigation, five pages, controls, actual
+  analytical marks and API behavior are preserved. Midnight navy instrument
+  surfaces, titanium/silver accents and amber airport light now extend across
+  scenes, supporting panels, charts, dialogs and SVG/simple fallbacks. One
+  atmospheric plane supplies horizon/airflow lighting inside the existing GPU
+  renderer. The unchanged reference-shaped India membrane uses anisotropic
+  metal, filtered brushing and gentler waves, with warm illumination and shared
+  texture beacons at configured airport coordinates. Coverage optics, process
+  connector, history, route foil and projected supporting bands share the same
+  material/light direction. Heading threads use flowing air curves. No graphics
+  dependency, additional GPU context, backend/index or observation changes.
+  Production build and read-only browser/accessibility, motion, geometry,
+  spatial and visual checks passed. New pixel checks verify actual scene change
+  during play/resume and a frozen image during site pause. A strict PNG-byte
+  comparison initially failed on a single edge pixel differing by one channel
+  level; decoded comparison with one-level capture tolerance passed, with scene
+  frame/geometry unchanged. Desktop/mobile scenes and supporting panels were
+  inspected; a focused reduced-motion check verified method label placement.
+  The reference silhouette retains 99.21% overlap and the API has 1,681 records.
+  Production chunks are approximately 314 kB main (98 kB gzip), 615 kB lazy
+  graphics (157.4 kB gzip), 502 kB lazy chart renderer (171 kB gzip) and 104 kB
+  CSS (19.5 kB gzip). Lazy bundle advisories remain. Physical-device frame rates,
+  hosted Core Web Vitals and manual screen-reader conformance are unmeasured.
+
+- 6 October 2026 completed optical-material visual pass (ADR-023), retaining the
+  existing pages, layout, navigation and research functionality. The reference
+  India membrane assembles from geographically masked particles under a dark
+  photographic studio environment. Physical route foil, traveling light,
+  etched surface contours and reflective depth share one persistent GPU canvas.
+  Coverage uses a transmissive lens with metal bands and fine latitude guides;
+  methodology reuses the foil geometry along its conceptual process connector.
+  Supporting ribbon studies, desktop heading threads and measured selection
+  highlights connect the interface to the scene. Quote transitions keep the
+  page stationary. Site pause, reduced motion, offscreen/hidden suspension and
+  accessible static controls remain supported. Route-light trails now use one
+  dynamic point buffer instead of seven separate meshes per connection; coastal
+  layers remain batched into four draws. No graphics dependency, API contract,
+  backend/index behavior or observation changes. Production build and read-only
+  browser/accessibility, geometry, spatial, motion and visual checks passed,
+  including sequential reruns for the final performance/transition changes.
+  Independent reference overlap remains 99.21%; the API has 1,681 observations.
+  Production chunks are approximately 314 kB main (98 kB gzip), 605 kB lazy
+  graphics (155 kB gzip) and 502 kB lazy chart renderer (171 kB gzip). Lazy size
+  advisories remain. Headless software-WebGL checks do not establish real-device
+  frame rates, hosted Core Web Vitals or manual screen-reader conformance.
+
+- 6 October 2026 material and motion refinement, preserving the existing page
+  structure after the user's clarification. The India surface has studio metal
+  reflections, animated etched contours, coastal light, masked flecks and
+  pointer-responsive illumination. Connections and Depth have distinct fitted
+  camera perspectives; complete contour layers and islands stay within the
+  reserved scene region. Existing coverage, process and archival scenes use
+  sculpted metal bands. Braided route cards, satin controls and projected ribbon
+  art extend the visual treatment into existing supporting panels. No new
+  graphics dependency or GPU context, backend/API/index change or observation
+  mutation. Supporting Canvas 2D art uses a 30fps/1.25 pixel-ratio cap and preserves
+  its time on pause; offscreen/hidden suspension and static reduced motion are
+  verified. Batched geographic outlines use four draws rather than sixty.
+  Build, browser/accessibility, motion, geometry, spatial and new visual-lifecycle
+  checks passed. Sequential browser reruns resolved screenshot/timeout failures
+  seen when software-WebGL checks ran concurrently. Reference silhouette overlap
+  remains 99.21%; API health reports 1,681 observations. Production chunks are
+  approximately 311 kB main (97 kB gzip), 607 kB lazy graphics (155.5 kB gzip),
+  and 502 kB lazy chart renderer (171 kB gzip). Lazy size advisories remain;
+  physical-device smoothness and hosted Core Web Vitals are unmeasured.
+
+- 6 October 2026 liquid atlas revision following user feedback: the running
+  frontend replaces aircraft, hex tiles, 3D fare sculptures and isometric bars
+  with a continuous reflective India membrane and suspended route strands.
+  The actual scoped index and current connection share the main composition;
+  Atlas / Connections / Depth control perspective and contour separation.
+  Repeated oversized introductions and duplicate wire illustrations are removed.
+  All five views share the graphite/sage system and persistent GPU canvas.
+  Responsive projection fits the complete reference outline; mobile index and
+  connection details use separate rows. Flat booking bars preserve actual
+  medians and null prices. No backend, API, index or datastore changes.
+  TypeScript/build, read-only browser/accessibility, motion, geometry and spatial
+  checks passed. Spatial checks cover surface depth, real values, mobile
+  separation and actual rendered material contrast; distance fog is removed
+  so responsive camera fitting cannot make the map disappear on phones. Physical-device smoothness and hosted Core Web Vitals remain
+  unmeasured; lazy graphics/chart bundle advisories remain.
+
+- 6 October 2026 spatial frontend pass: one persistent Three.js canvas now serves
+  all five views. The overview has a native-scroll network/aircraft/fare journey;
+  other views have an aircraft study, published-history corridor, route-availability
+  observatory and conceptual process gates. GPU shaders animate particle morphs,
+  airflow highlights and floor lighting. Fare columns encode existing horizon
+  medians; missing prices remain absent. History uses the selected published
+  interval with calendar gaps. Native route-ticket transitions preserve real
+  observations, focus and Escape. Static chapters and simple views remain usable
+  under reduced motion or WebGL failure. No backend or datastore changes.
+  Production build, geometry, browser/accessibility, motion and spatial checks passed;
+  the contour retains 99.21% overlap with the supplied reference. Spatial checks
+  independently compare actual column extents with API median-fare ratios,
+  exercise absent-price geometry, verify published interval updates and native
+  route-ticket snapshots, and fit all five fare columns at 320–430px. Desktop and
+  mobile captures were inspected. The API remains healthy with 1,681 records.
+  Physical-device frame rates and hosted Core Web Vitals remain unmeasured; lazy
+  Three.js/ECharts chunks retain size advisories (614/502 kB, 158/171 kB gzip).
+
+- The visual composition has been substantially redesigned after the initial
+  conservative pass: the fixed forest sidebar is replaced by a horizontal
+  masthead; the overview has one ink-colored index/trajectory stage, an ice-blue
+  schematic with current-fare previews, vertical horizon comparisons and
+  numbered analytical sections. All five views use the new cobalt/ink system.
+  The first observed value, gaps, API filters and research-store contents remain
+  unchanged.
+
+- Frontend elevated with a shared semantic design system, readable font
+  fallbacks, more prominent snapshot scope, restrained surfaces, consistent
+  controls, sticky desktop table headers and labeled mobile route rows.
+  Mobile navigation now uses a keyboard-managed native dialog; skip links and
+  command-palette arrow keys work across views. Offline, network, timeout and
+  render failures offer recovery. Booking, quality and methodology components
+  are separated from the app shell. No backend contracts or observations change.
+
+- Frontend rebuilt as the Aerostat research workspace: responsive forest/lime design, five navigable views, interactive route schematic, quote inspection dialogs, searchable/sortable routes, scoped CSV downloads, keyboard quick navigation, custom historical intervals, exact values tables, explicit loading/empty/failure states, and reduced-motion support. Browser integration checks cover filters, exports, focus restoration, historical gaps and 320?1440px layouts.
+
 - Project architecture and data rules documented.
 - Canonical observation, demo adapter, local store, index, API, and custom dashboard created.
 - CSV importer added for validated external observations.
@@ -34,7 +293,7 @@ Operational five-route collection pilot with a two-day live index and optional b
 - A credentialed live-source network check and coverage assessment.
 - Any provider credential or formal source permission, if needed for sustained collection.
 - Verified DGCA route weights and external benchmark comparison.
-- Long-running collection and a real 30-day observation history. PySpark 4.2 is installed locally, but Windows Parquet writing is blocked by the missing Hadoop `winutils.exe`; the private Linux Actions job has been merged and its first run has not yet been verified.
+- Long-running collection and a real 30-day observation history. PySpark 4.2 is installed locally, but Windows Parquet writing is blocked by the missing Hadoop `winutils.exe`; the private Linux Actions job passed on 1 and 4 October 2026; local Windows writing remains blocked.
 - A multi-day, India-specific historical quote archive with exact observation timestamps and comparable booking horizons.
 
 ## Current prototype scope
@@ -52,9 +311,58 @@ Five representative routes, five booking horizons, deterministic demo data, and 
 
 ## Verification
 
+- 5 October 2026 cinematic overhaul: all views now have kinetic headings and
+  pointer-responsive procedural wire sculptures. Route portals use real rows
+  and open quote inspection; booking columns retain real fare heights. Quality,
+  history and methodology have distinct animated instruments. SVG and WebGL
+  now share contours traced from the supplied India reference (mainland plus
+  14 islands), frontend airport calibration and complete camera fitting.
+  Independent pixel-fixture overlap is 99.21%. Build, geometry, browser and
+  motion checks passed, including WCAG scans, 320–1920px layouts, canvas/site
+  pause, portal dialogs, filtering, context loss and reduced motion. Physical
+  GPU/device smoothness and hosted Core Web Vitals remain unmeasured. Lazy
+  Three.js/ECharts size advisories remain. No observation/API/index changes.
+
+- 5 October 2026 workflow investigation: the daily runs on 1 and 5 October
+  failed only the strict coverage check, after successfully saving archives.
+  The latest run saved 788 records but had 23/25 LIVE cells (DEL–CCU T+7 and
+  BLR–HYD T+30 MISSING). Daily runs on 2–4 October and archive analytics on
+  4 October passed. See WORKFLOW_DIAGNOSIS.md. No source retry or alert-policy
+  change was made during the investigation.
+
+- 5 October 2026 dark theme and shared motion: all five views now use dark
+  semantic surfaces, controls, dialogs, chart colors and 3D lighting. Shared
+  motion includes sliding navigation, viewport reveals, coverage/bar drawing,
+  row reordering, dialogs and accordions, with a site-wide pause and device
+  reduced-motion support. Gujarat/Kutch's schematic coast is shared by SVG
+  and WebGL, filled continuously and fitted within 320–1920px viewports.
+  The 3D scene persists through filters without stale fares/indices and
+  restores keyboard route focus. TypeScript/build and read-only browser/motion
+  suites passed, including automated WCAG checks and controlled request delays.
+  The lazy Three.js/ECharts size advisories remain; physical-GPU smoothness,
+  screen-reader testing and hosted Core Web Vitals remain unmeasured.
+
+- 5 October 2026 motion implementation: the overview now includes an actual
+  Three.js WebGL2 scene with 234 instanced beveled map tiles, staged assembly,
+  animated route arcs and symbolic flight markers, orbit interaction and
+  reversible layer separation. Real WebGL browser checks passed for replay,
+  pause/RAF suspension, orbit/reset, context loss, keyboard fallback, reduced
+  motion and 320–1920px overflow checks. Scene screenshots were inspected.
+  Data contracts, observations and statistical methodology are unchanged.
+  The dynamically loaded scene adds a roughly 150kB gzip chunk; physical GPU,
+  hosted performance and screen-reader checks remain outstanding.
+
+- 5 October 2026 frontend verification: TypeScript/production build passed;
+  read-only browser checks passed for filters, sorting, scoped CSV exports,
+  quote inspection, historical gaps, 320–1440px layouts, automated WCAG A/AA
+  checks, dialog focus cycling/restoration, skip links, command keys, offline,
+  partial data and refresh/error recovery. All seven backend regression tests
+  passed using an isolated temporary test directory. Desktop and mobile
+  screenshots were inspected. The existing ECharts bundle-size advisory remains;
+  hosted Core Web Vitals and physical-device/screen-reader testing are unmeasured.
+
 - Seven foundation, import, index, and adapter checks pass.
 - The frontend production build succeeds.
 - The local API returns 31 index points from 2,325 labeled demo observations.
 - Desktop and mobile dashboard previews were inspected.
 - GitHub Actions run `36539188335` completed successfully after restoring the 842-record archive; it checked 25/25 cells with live fares and zero source/parser failures. This run reused same-day observations and did not query the fare source.
-

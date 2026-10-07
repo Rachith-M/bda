@@ -199,4 +199,3 @@ def build_dashboard(
         "horizons": horizon_rows,
         "statuses": dict(statuses),
     }
-

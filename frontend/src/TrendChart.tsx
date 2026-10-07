@@ -3,79 +3,42 @@ import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
-import "./trend-chart.css";
-
+import { dateLabel } from "./lib";
+import type { DashboardData } from "./types";
+import { useMotionEnabled } from "./motion";
 echarts.use([LineChart, GridComponent, MarkLineComponent, TooltipComponent, SVGRenderer]);
 
-type Point = { date: string; index: number };
-
-export default function TrendChart({ points }: { points: Point[] }) {
+export default function TrendChart({ points, tone = "light" }: { points: DashboardData["trend"]; tone?: "light" | "dark" }) {
   const element = useRef<HTMLDivElement>(null);
-
+  const motionEnabled = useMotionEnabled();
   useEffect(() => {
     if (points.length < 2 || !element.current) return;
     const chart = echarts.init(element.current, undefined, { renderer: "svg" });
-    const min = points.length ? Math.floor(Math.min(...points.map(p => p.index)) - 2) : 90;
-    const max = points.length ? Math.ceil(Math.max(...points.map(p => p.index)) + 2) : 110;
+    const lookup = new Map(points.map(p => [p.date, p]));
+    const dates: string[] = [];
+    const cursor = new Date(`${points[0].date}T12:00:00Z`), end = points[points.length-1].date;
+    while (cursor.toISOString().slice(0,10) <= end && dates.length < 10000) { dates.push(cursor.toISOString().slice(0,10)); cursor.setUTCDate(cursor.getUTCDate()+1); }
+    const low = Math.min(100,...points.map(p => p.index)), high = Math.max(100,...points.map(p => p.index));
+    const padding = Math.max(2,(high-low)*.25);
+    const dark = tone === "dark";
+    const text = dark ? "#b7c3d3" : "#59677b";
     chart.setOption({
-      animationDuration: 700,
-      grid: { left: 34, right: 12, top: 18, bottom: 27 },
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: "#111b2b",
-        borderColor: "#2c5064",
-        textStyle: { color: "#f0f7fb", fontFamily: "DM Sans" },
-        formatter: (items: unknown) => {
-          const first = (items as Array<{ axisValue: string; value: number }>)[0];
-          return first ? `${first.axisValue}<br/><strong>APIx ${Number(first.value).toFixed(1)}</strong>` : "";
-        },
-      },
-      xAxis: {
-        type: "category", boundaryGap: false, data: points.map(p => p.date.slice(5)),
-        axisLine: { lineStyle: { color: "#263446" } }, axisTick: { show: false },
-        axisLabel: { color: "#778ca0", fontFamily: "DM Mono", interval: Math.max(0, Math.floor(points.length / 6) - 1) },
-      },
-      yAxis: {
-        type: "value", min, max, splitNumber: 4,
-        splitLine: { lineStyle: { color: "#1a2a3c", type: "dashed" } },
-        axisLabel: { color: "#778ca0", fontFamily: "DM Mono" },
-      },
-      series: [{
-        name: "Airfare index", type: "line", smooth: 0.38, showSymbol: false,
-        data: points.map(p => p.index), lineStyle: { color: "#75ebdd", width: 3 },
-        itemStyle: { color: "#75ebdd" },
-        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: "rgba(67, 216, 201, .30)" },
-          { offset: 1, color: "rgba(67, 216, 201, .005)" },
-        ]) },
-        markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#41516a", type: "dashed" }, data: [{ yAxis: 100 }] },
+      animation: motionEnabled, animationDuration: 700, animationDurationUpdate: 350, animationEasing: "cubicOut",
+      grid: { left: 42, right: 20, top: 32, bottom: 34 },
+      tooltip: { trigger: "axis", renderMode: "richText", backgroundColor: "#18263a", borderWidth: 0, padding: 12, textStyle: { color: "#f3f1e9", fontFamily: "DM Sans, Segoe UI, sans-serif", fontSize: 12 },
+        formatter: (items: unknown) => { const item = (items as { axisValue: string }[])[0]; const p = item && lookup.get(item.axisValue); return item ? `${dateLabel(item.axisValue)}\n${p ? `Index ${p.index.toFixed(1)} · ${p.coverage}/${p.total_routes} routes` : "No observation on this date"}` : ""; } },
+      xAxis: { type: "category", boundaryGap: false, data: dates, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: text, fontFamily: "DM Mono, Consolas, monospace", fontSize: 10, hideOverlap: true, margin: 18, formatter: (v: string) => new Date(`${v}T12:00:00Z`).toLocaleDateString("en-IN", { day:"2-digit",month:"short",timeZone:"UTC" }) } },
+      yAxis: { type: "value", min: Math.floor(low-padding), max: Math.ceil(high+padding), splitNumber: 4, axisLabel: { color: text, fontFamily: "DM Mono, Consolas, monospace", fontSize: 10 }, splitLine: { lineStyle: { color: dark ? "#344359" : "#e0e6ef", type:"dashed" } } },
+      series: [{ type: "line", name: "Research airfare index", smooth: false, connectNulls: false, symbolSize: 8, showSymbol: points.length < 12,
+        data: dates.map(d => lookup.get(d)?.index ?? null), lineStyle: { color: dark ? "#d8e4ef" : "#315bd6", width: 2.5 }, itemStyle: { color:dark ? "#f4efe3" : "#315bd6",borderColor:dark ? "#101927" : "#fff",borderWidth:2 },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:dark ? "rgba(167,188,216,.18)" : "rgba(49,91,214,.14)"},{offset:1,color:"rgba(167,188,216,0)"}]) },
+        markLine: { silent:true,symbol:"none",lineStyle:{color:dark ? "#8098b6" : "#a3b2ca",type:"dashed",width:1},label:{formatter:"BASE 100",position:"insideEndTop",fontFamily:"DM Mono, Consolas, monospace",fontSize:8,color:text},data:[{yAxis:100}] },
       }],
     });
-    const observer = new ResizeObserver(() => chart.resize());
-    observer.observe(element.current);
+    const observer = new ResizeObserver(() => chart.resize()); observer.observe(element.current);
     return () => { observer.disconnect(); chart.dispose(); };
-  }, [points]);
-
-  if (points.length === 1) {
-    return <div className="trend-chart trend-chart-single" role="img" aria-label={`Index baseline ${points[0].index.toFixed(1)} on ${points[0].date}; one observed day`}>
-      <div className="trend-single-reference">
-        <span className="trend-single-value">APIx {points[0].index.toFixed(1)}</span>
-        <span className="trend-single-line" />
-        <span className="trend-single-dot" />
-        <time className="trend-single-date" dateTime={points[0].date}>{points[0].date}</time>
-      </div>
-      <p className="trend-single-note">REFERENCE LINE · ONE OBSERVED DAY. THE TRAJECTORY EXTENDS WHEN THE NEXT DAY IS COLLECTED.</p>
-    </div>;
-  }
-
-  if (points.length === 0) {
-    return <div className="trend-chart trend-chart-empty" role="status">
-      <div className="trend-empty-copy">
-        <strong>No index observations yet</strong>
-        <p>Collect a valid fare snapshot to establish the index baseline.</p>
-      </div>
-    </div>;
-  }
-
-  return <div ref={element} className="trend-chart" role="img" aria-label="Airfare index trend over time" />;
+  }, [points, tone, motionEnabled]);
+  if (!points.length) return <div key="empty" className="chart-empty"><span className="chart-empty-orbit"/><strong>No measured index yet</strong><p>A valid collection establishes the reference point.</p></div>;
+  if (points.length === 1) return <div key="single" className="single-point" role="img" aria-label={`One observed index point: ${points[0].index} on ${points[0].date}`}><div className="single-value">{points[0].index.toFixed(1)}<span>OBSERVED INDEX</span></div><div className="single-rule"><i/></div><time>{dateLabel(points[0].date)}</time><p>One observed day in this range. Expand the range or return after another collection.</p></div>;
+  return <div key="chart" ref={element} className="trend-chart" role="img" aria-label={`Research airfare index, ${points.length} observed days, from ${points[0].index} to ${points[points.length-1].index}. Use the values table below for exact data.`}/>;
 }

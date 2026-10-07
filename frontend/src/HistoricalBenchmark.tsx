@@ -1,117 +1,59 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
-import { GridComponent, TooltipComponent } from "echarts/components";
+import { DataZoomComponent, GridComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
-import "./historical-benchmark.css";
+import Icon from "./Icon";
+import { useMotionEnabled } from "./motion";
+import { dateLabel, downloadCsv, getJson, monthlySeries, number, type MonthlyPoint } from "./lib";
+echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, SVGRenderer]);
+import type { SpatialPoint } from "./SpatialWorld";
+type Benchmark = { source: string; source_url: string; item: string; base_year: string; frequency: string; points: MonthlyPoint[] };
 
-echarts.use([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
-
-type Point = { date: string; index: number; status: string | null };
-type Benchmark = {
-  source: string;
-  source_url: string;
-  item: string;
-  base_year: string;
-  frequency: string;
-  points: Point[];
-};
-type Range = "1Y" | "5Y" | "ALL";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-const displayDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
-
-function monthlySeries(points: Point[], count: number | null): Array<[string, number | null]> {
-  if (!points.length) return [];
-  const first = count === null ? points[0].date : points[Math.max(0, points.length - count)].date;
-  const values = new Map(points.map(point => [point.date, point.index]));
-  const current = new Date(`${first}T00:00:00Z`);
-  const last = points[points.length - 1].date;
-  const result: Array<[string, number | null]> = [];
-  while (current.toISOString().slice(0, 10) <= last) {
-    const date = current.toISOString().slice(0, 10);
-    result.push([date, values.get(date) ?? null]);
-    current.setUTCMonth(current.getUTCMonth() + 1);
-  }
-  return result;
-}
-
-export default function HistoricalBenchmark() {
-  const [benchmark, setBenchmark] = useState<Benchmark | null>(null);
-  const [range, setRange] = useState<Range>("ALL");
-  const [error, setError] = useState(false);
-  const element = useRef<HTMLDivElement>(null);
-
+export default function HistoricalBenchmark({onSceneData}:{onSceneData?:(points:SpatialPoint[])=>void}) {
+  const motionEnabled = useMotionEnabled();
+  const [benchmark, setBenchmark] = useState<Benchmark|null>(null);
+  const [from, setFrom] = useState(""); const [to, setTo] = useState("");
+  const [error, setError] = useState(""); const [retry, setRetry] = useState(0);
+  const [preset, setPreset] = useState("ALL"); const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(`${API_BASE}/api/benchmark/mospi-airfare`, { signal: controller.signal })
-      .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json() as Promise<Benchmark>; })
-      .then(data => { setBenchmark(data); setError(false); })
-      .catch(reason => { if (reason.name !== "AbortError") setError(true); });
+    const controller = new AbortController(); setError("");
+    getJson<Benchmark>("/api/benchmark/mospi-airfare",controller.signal).then(b => { if (controller.signal.aborted) return; if (!b.points.length) throw new Error("No historical observations are available."); setBenchmark(b); setFrom(b.points[0].date.slice(0,7)); setTo(b.points[b.points.length-1].date.slice(0,7)); setPreset("ALL"); }).catch(e => { if (!controller.signal.aborted) setError(e.message || "Unable to load the historical benchmark."); });
     return () => controller.abort();
-  }, []);
-
-  const series = useMemo(() => monthlySeries(benchmark?.points || [], range === "1Y" ? 12 : range === "5Y" ? 60 : null), [benchmark, range]);
-  const visible = series.filter(([, value]) => value !== null);
-  const first = visible[0];
-  const last = visible[visible.length - 1];
-  const change = first && last ? ((last[1]! / first[1]!) - 1) * 100 : null;
-
+  }, [retry]);
+  const series = useMemo(() => monthlySeries(benchmark?.points || [],from,to),[benchmark,from,to]);
+  const visible = useMemo(() => series.filter((p): p is {date:string;index:number} => p.index !== null),[series]);
+  useEffect(()=>{onSceneData?.(error?[]:visible);},[visible,error,onSceneData]);
+  const first = visible[0], last = visible[visible.length-1];
+  const change = first && last ? (last.index/first.index-1)*100 : null;
+  const missing = series.length-visible.length;
+  function selectRange(range: string) {
+    if (!benchmark) return; const latest = benchmark.points[benchmark.points.length-1].date;
+    const start = new Date(`${latest}T12:00:00Z`); start.setUTCMonth(start.getUTCMonth()-(range === "1Y" ? 11 : 59));
+    setFrom(range === "ALL" ? benchmark.points[0].date.slice(0,7) : start.toISOString().slice(0,7)); setTo(latest.slice(0,7)); setPreset(range);
+  }
   useEffect(() => {
-    if (!element.current || !series.length) return;
-    const chart = echarts.init(element.current, undefined, { renderer: "svg" });
-    const values = visible.map(([, value]) => value as number);
-    const lower = Math.floor(Math.min(...values) / 10) * 10 - 5;
-    const upper = Math.ceil(Math.max(...values) / 10) * 10 + 5;
-    chart.setOption({
-      animationDuration: 650,
-      grid: { left: 52, right: 20, top: 20, bottom: 38 },
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: "#111b2b", borderColor: "#596067",
-        textStyle: { color: "#f0f7fb", fontFamily: "DM Sans" },
-        formatter: (items: unknown) => {
-          const item = (items as Array<{ axisValue: string; value: number | string | null }>)[0];
-          if (!item) return "";
-          const date = item.axisValue;
-          const value = Number(item.value);
-          return `${displayDate(date)}<br/><strong>${item.value === null || !Number.isFinite(value) ? "No published index" : `MoSPI ${value.toFixed(1)}`}</strong>`;
-        },
-      },
-      xAxis: {
-        type: "category", boundaryGap: false, data: series.map(([date]) => date),
-        axisLine: { lineStyle: { color: "#354456" } }, axisTick: { show: false },
-        axisLabel: { color: "#8b9ba9", fontFamily: "DM Mono", interval: Math.max(0, Math.floor(series.length / 7) - 1), formatter: (value: string) => displayDate(value) },
-      },
-      yAxis: {
-        type: "value", min: lower, max: upper, splitNumber: 4,
-        splitLine: { lineStyle: { color: "#243247", type: "dashed" } },
-        axisLabel: { color: "#8b9ba9", fontFamily: "DM Mono" },
-      },
-      series: [{
-        name: "MoSPI airfare CPI", type: "line", smooth: 0.2, showSymbol: false, connectNulls: false,
-        data: series.map(([, value]) => value),
-        lineStyle: { color: "#efb978", width: 2.5 }, itemStyle: { color: "#efb978" },
-        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: "rgba(239,185,120,.26)" }, { offset: 1, color: "rgba(239,185,120,.005)" },
-        ]) },
-      }],
+    if (!element.current || !visible.length) return;
+    const chart = echarts.init(element.current,undefined,{renderer:"svg"}); const lookup = new Map(series.map(p => [p.date,p.index]));
+    chart.setOption({ animation: motionEnabled, animationDuration:750, animationDurationUpdate:350, animationEasing:"cubicOut",
+      grid:{left:44,right:20,top:22,bottom:75},
+      tooltip:{trigger:"axis",renderMode:"richText",backgroundColor:"#142238",borderWidth:0,padding:12,textStyle:{color:"#fff",fontFamily:"DM Sans, Segoe UI, sans-serif",fontSize:12},formatter:(items:unknown)=>{const p=(items as {axisValue:string}[])[0];const value=p&&lookup.get(p.axisValue);return p?`${dateLabel(p.axisValue,true)}\n${value==null?"Absent from source response":`MoSPI airfare CPI · ${value.toFixed(1)}`}`:"";}},
+      xAxis:{type:"category",boundaryGap:false,data:series.map(p=>p.date),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:"#a6b4c7",fontFamily:"DM Mono, Consolas, monospace",fontSize:11,hideOverlap:true,formatter:(v:string)=>dateLabel(v,true)}},
+      yAxis:{type:"value",min:Math.floor(Math.min(...visible.map(p=>p.index))/10)*10-5,max:Math.ceil(Math.max(...visible.map(p=>p.index))/10)*10+5,splitNumber:4,axisLabel:{color:"#a6b4c7",fontFamily:"DM Mono, Consolas, monospace",fontSize:11},splitLine:{lineStyle:{color:"#2b384a",type:"dashed"}}},
+      dataZoom:[{type:"slider",bottom:8,height:24,borderColor:"#2b384a",fillerColor:"rgba(213,163,107,.15)",handleStyle:{color:"#d5a36b",borderColor:"#d5a36b"},dataBackground:{lineStyle:{color:"#8e755b"},areaStyle:{color:"#28221c"}},selectedDataBackground:{lineStyle:{color:"#d5a36b"},areaStyle:{color:"#493727"}},textStyle:{color:"#a6b4c7",fontSize:9},brushSelect:false}],
+      series:[{name:"Official airfare CPI",type:"line",smooth:false,showSymbol:visible.length<15,symbolSize:5,connectNulls:false,data:series.map(p=>p.index),lineStyle:{color:"#edbf84",width:2.5,shadowBlur:9,shadowColor:"rgba(237,191,132,.3)"},itemStyle:{color:"#edbf84"},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:"rgba(213,163,107,.16)"},{offset:1,color:"rgba(188,147,94,.01)"}])}}],
     });
-    const observer = new ResizeObserver(() => chart.resize());
-    observer.observe(element.current);
-    return () => { observer.disconnect(); chart.dispose(); };
-  }, [series]);
-
-  return <section className="historical-section" id="history">
-    <div className="historical-topline"><span>OFFICIAL BENCHMARK / 003</span><span>INDIA · MONTHLY</span></div>
-    <div className="historical-header">
-      <div><h2>A longer view<span className="accent-dot">.</span></h2><p>India’s published airfare CPI, shown separately from our daily route index.</p></div>
-      <div className="historical-range" role="group" aria-label="Historical chart range">{(["1Y", "5Y", "ALL"] as Range[]).map(option => <button key={option} type="button" className={range === option ? "active" : ""} aria-pressed={range === option} onClick={() => setRange(option)}>{option}</button>)}</div>
-    </div>
-    {error ? <div className="historical-state">Official benchmark is unavailable. The live airfare index remains separate.</div> : !benchmark ? <div className="historical-state">Loading official monthly history…</div> : <>
-      <div className="historical-stats"><div><span>LATEST PUBLISHED</span><strong>{last ? Number(last[1]).toFixed(1) : "—"}</strong><small>{last ? displayDate(last[0]) : ""}</small></div><div><span>VISIBLE CHANGE</span><strong className={change !== null && change < 0 ? "negative" : ""}>{change === null ? "—" : `${change >= 0 ? "+" : ""}${change.toFixed(1)}%`}</strong><small>{first && last ? `${displayDate(first[0])} to ${displayDate(last[0])}` : ""}</small></div><div><span>OBSERVED MONTHS</span><strong>{visible.length}</strong><small>2012 = 100 · All India</small></div></div>
-      <div ref={element} className="historical-chart" role="img" aria-label={`MoSPI airfare CPI from ${first?.[0]} to ${last?.[0]}; 2012 base year`} />
-      <div className="historical-foot"><span>Source: <a href="https://cpi.mospi.gov.in/" target="_blank" rel="noreferrer">MoSPI CPI</a> · Air fare (normal), economy class (adult) · Base 2012=100</span><span>Missing months are gaps · This series does not supply our index baseline</span></div>
+    const observer=new ResizeObserver(()=>chart.resize()); observer.observe(element.current);return()=>{observer.disconnect();chart.dispose();};
+  },[series,visible,motionEnabled]);
+  return <section className="surface historical-panel" aria-label="Official historical airfare benchmark">
+    <div className="benchmark-banner"><span><Icon name="book" size={16}/> OFFICIAL EXTERNAL BENCHMARK</span><span>MoSPI · 2012 = 100</span></div>
+    <div className="panel-heading"><div><span className="eyebrow">MOSPI · ALL INDIA COMBINED</span><h2>Official airfare CPI.</h2><p>India’s monthly airfare CPI. A separate lens on the history of air travel prices.</p></div><button className="button button-quiet" disabled={!series.length} onClick={()=>downloadCsv(`mospi-airfare-${from}-${to}.csv`,[["month","index","availability","base_year"],...series.map(p=>[p.date,p.index,p.index===null?"MISSING_FROM_RESPONSE":"PUBLISHED",benchmark?.base_year])])}><Icon name="download" size={16}/>Export history</button></div>
+    {error ? <div className="empty-state" role="alert"><Icon name="history" size={32}/><h3>History is temporarily unavailable</h3><p>{error}</p><button className="button button-dark" onClick={()=>setRetry(v=>v+1)}>Try again<Icon name="refresh" size={16}/></button></div> : !benchmark ? <div className="history-skeleton" role="status"><span className="skeleton"/><span className="skeleton"/>Loading the official series…</div> : <>
+      <div className="history-toolbar"><div className="segmented" role="group" aria-label="Historical range">{["1Y","5Y","ALL"].map(range=><button key={range} className={preset===range?"active":""} aria-pressed={preset===range} onClick={()=>selectRange(range)}>{range === "ALL" ? "All history" : range}</button>)}</div><div className="date-controls"><label>From<input aria-label="Historical start month" type="month" value={from} min={benchmark.points[0].date.slice(0,7)} max={benchmark.points[benchmark.points.length-1].date.slice(0,7)} onChange={e=>{setFrom(e.target.value);setPreset("CUSTOM");}}/></label><span>—</span><label>To<input aria-label="Historical end month" type="month" value={to} min={benchmark.points[0].date.slice(0,7)} max={benchmark.points[benchmark.points.length-1].date.slice(0,7)} onChange={e=>{setTo(e.target.value);setPreset("CUSTOM");}}/></label></div></div>
+      {!from || !to || from>to ? <div className="inline-error" role="alert">Choose a start month on or before the end month.</div> : <><div className="history-stats"><div><span>Last in selected range</span><strong>{number(last?.index)}</strong><small>{last ? dateLabel(last.date,true) : "No available month"}</small></div><div><span>Change across range</span><strong>{change===null?"—":`${change>=0?"+":""}${number(change)}%`}</strong><small>First to last available month</small></div><div><span>Available months</span><strong>{visible.length}<em> / {series.length}</em></strong><small>{missing ? `${missing} absent from source` : "Complete selected interval"}</small></div></div>
+      {visible.length ? <div key="chart" ref={element} className="historical-chart" role="img" aria-label={`Official monthly airfare CPI from ${first.date} to ${last.date}; ${missing} absent months are gaps`}/> : <div key="empty" className="chart-empty"><Icon name="history" size={30}/><strong>No values in this interval</strong><p>These months are absent from the preserved MoSPI airfare response. Try expanding the dates.</p></div>}
+      <div className="history-chronology" aria-label="Years represented in the selected published values">{[...new Set(visible.map(p=>p.date.slice(0,4)))].map(year=><span key={year}><i/>{year}</span>)}</div><details className="chart-values"><summary>View monthly values <Icon name="chevron" size={14}/></summary><div className="values-scroll"><table><thead><tr><th>Month</th><th>MoSPI airfare CPI</th><th>Availability</th></tr></thead><tbody>{series.map(p=><tr key={p.date}><td>{dateLabel(p.date,true)}</td><td>{number(p.index)}</td><td>{p.index===null?"Absent from response":"Available"}</td></tr>)}</tbody></table></div></details></>}
+      <div className="benchmark-note"><Icon name="info" size={17}/><p>This monthly series uses a 2012 base. Route, airline and booking-window filters apply to the daily research index. Missing months remain gaps.</p><a href="https://cpi.mospi.gov.in/" target="_blank" rel="noreferrer">View source<Icon name="up" size={14}/></a></div>
     </>}
   </section>;
 }

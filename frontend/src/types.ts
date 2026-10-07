@@ -37,4 +37,3 @@ export type DashboardData = {
   horizons: Array<{ horizon: number; fare: number | null }>;
   statuses: Record<string, number>;
 };
-

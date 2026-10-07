@@ -1,0 +1,116 @@
+/* Stratosphere: midnight atmosphere, titanium instruments, warm airport light. */
+:root {
+  --background:#080d18; --dark:#080d18; --surface:#101927;
+  --surface-raised:#182435; --surface-selected:#26354a; --surface-signal:#101a2a;
+  --text:#f3f1e9; --text-secondary:#b7c3d3; --text-muted:#a0aec0;
+  --border:#344359; --accent:#d8e4ef; --accent-hover:#f4efe3;
+  --accent-solid:#405978; --accent-border:#8098b6; --lime:#d8e4ef;
+  --information:#bfd6f2; --success:#a2ddc4; --success-soft:#172e30;
+  --warning:#efc58d; --warning-soft:#302820; --error:#ffb3ad;
+  --chart-track:#2c3e55; --metal-light:#d8e4ef; --metal-mid:#8aabc9;
+  --edge-light:#8ca1bb; --airport-light:#efc58d;
+}
+body { background:var(--background); }
+.app-shell .topbar { background:#0c1421; border-bottom-color:#344359; box-shadow:0 1px 0 #dde9ff06; }
+.app-shell .brand { color:#f6f3ec; }
+.brand-slash,.navigation-ink { color:var(--airport-light); }
+.navigation-ink { background:linear-gradient(90deg,#8d7355,#efc58d,#8d7355); }
+.app-shell .cinematic-heading { background:radial-gradient(ellipse at 67% 0,#243d5f27,transparent 60%); }
+.app-shell .cinematic-heading h1 { color:#f4f1e9; text-shadow:none; }
+.heading-optics { opacity:.4; }
+.app-shell .eyebrow { letter-spacing:1.5px; }
+.app-shell .filter-strip { background:linear-gradient(90deg,#1829430b,transparent); }
+.app-shell .surface,.app-shell .signal-panel,.app-shell .insight-panel,.app-shell .method-hero {
+  background-color:var(--surface);
+  background-image:linear-gradient(145deg,#8eb1db0a,transparent 45%,#efc58d03);
+  box-shadow:inset 0 1px 0 #dbe8fa0b;
+}
+.app-shell .signal-panel .metric-grid,.app-shell .table-toolbar { background:#101b2b; }
+.app-shell .metric-card { box-shadow:inset 0 1px 0 #dbe8fa08; }
+.app-shell .button-dark { color:#f8f5ee; background:linear-gradient(130deg,#4b6483,#2b405c); border-color:#8398b2; box-shadow:inset 0 1px 0 #e7f0ff23; }
+.app-shell .button-dark:hover:not(:disabled) { background:linear-gradient(130deg,#587594,#374e6d); }
+.app-shell .button-white { background:linear-gradient(135deg,#1c2a3d,#111b2b); border-color:var(--border); }
+.app-shell .segmented { background:#18263a; }
+.app-shell .segmented button.active { background:linear-gradient(125deg,#e1e9f1,#b5c8de); color:#102036; box-shadow:inset 0 1px 0 #fff8; }
+.segmented[data-selection-ready=true]::before { background:linear-gradient(125deg,#e4ebf3,#b6c9dc); }
+.app-shell .segmented[data-selection-ready=true] button.active { background:transparent; }
+.app-shell .change-pill { color:#bfe9d6; background:#172d30; border-color:#3d6562; }
+.app-shell .snapshot-strip .status-dot { background:var(--success); }
+.app-shell .booking-column-track { background:linear-gradient(180deg,#253950,#172537); }
+.app-shell .booking-column-track>span { background:linear-gradient(90deg,#748eac,#c5d5e6 55%,#8eabc7); }
+.app-shell .booking-column.active .booking-column-track>span { background:linear-gradient(90deg,#a7957c,#efc58d 55%,#c5b49e); }
+.app-shell .booking-column.active { border-color:#a6947a; box-shadow:inset 0 1px 0 #efc58d1b; }
+.app-shell .insight-panel { background-color:#1a1c24; border-color:#615445; }
+.app-shell .historical-panel { border-color:#615445; }
+.app-shell .historical-panel .panel-heading { color:#e9d7bc; }
+.app-shell .route-portal { background:linear-gradient(140deg,#1c2a3c,#111a29 65%); border-color:#3a4b60; box-shadow:inset 0 1px 0 #dbe8fa10; }
+.app-shell .route-portal:hover { border-color:#ac9678; }
+.route-portal::before { background:radial-gradient(180px circle at var(--pointer-x,50%) var(--pointer-y,40%),#d6b58819,transparent 80%); }
+.portal-strand { color:#d1dbe8; }
+.portal-strand path.strand-weave { stroke:#a2b5cf; opacity:.22; }
+.portal-strand .strand-flow { stroke:var(--airport-light); }
+.portal-strand circle { fill:var(--airport-light); }
+.app-shell .route-table tbody tr:hover td { background:#1a2a40; }
+.app-shell .quality-outcome-art>span,.app-shell .formula-art>span,.app-shell .formula-art>small { background:#101927d9; }
+.app-shell .formula-art>strong { color:#edf0f5; text-shadow:0 2px 12px #080d18; }
+.app-shell .formula-art .light-study { opacity:.32; }
+.app-shell .method-step { background:linear-gradient(145deg,#18304a0c,#d4e3f008); }
+.method-step::after { background:linear-gradient(90deg,transparent,#efc58d,transparent); }
+.app-shell .dialog { background:linear-gradient(140deg,#1d2c40,#101927 60%); border-color:#7c91ac; }
+.app-shell .dialog .route-ticket { background:linear-gradient(125deg,#23364e,#162438); }
+.app-shell .quote { background:#142136; }
+.app-shell .atlas-viewport { background:#080d18; border-color:#43536a; }
+.spatial-experience .atlas-viewport::after { background:linear-gradient(120deg,#609adb04,transparent 45%,#e7bb7803); box-shadow:inset 0 0 80px #02071429; }
+.spatial-experience .atlas-scene-controls { background:linear-gradient(140deg,#1c2a3de8,#111a2ae8); border-color:#52627a; }
+.spatial-experience .atlas-airports>span { color:#f0e5d3; background:#102036e8; border-color:#b2997338; }
+.spatial-experience .atlas-connection { border-left-color:#b09a77; background:linear-gradient(90deg,#0a1324f5,#0a1324c2); }
+.atlas-index>strong { background:linear-gradient(140deg,#f7f3e8 25%,#becfe3); background-clip:text; }
+.app-shell .atlas-route-bar { background:#101b2b; border-color:var(--border); }
+.app-shell .atlas-route-bar button { background-image:linear-gradient(130deg,#a5c5e509,transparent); border-color:var(--border); }
+.app-shell .atlas-route-bar button:hover { background-color:#233349; }
+.app-shell .atlas-route-bar button[aria-pressed=true] { color:#f2d0a1; background:#233349; }
+.app-shell .atlas-bottomline button { background:#101b2b; border-color:#586982; }
+.app-shell .atlas-loading { background:#0c1726eb; }
+.app-shell .atlas-fallback-toolbar,.app-shell .network-panel { background:#0d1728; color:var(--text); border-color:var(--border); }
+.app-shell .network-map { background:radial-gradient(ellipse at 65% 35%,#223a55,#0d1728 75%); }
+.app-shell .network-heading,.app-shell .network-footer { background:#101b2b; border-color:var(--border); }
+.app-shell .network-route-preview { background:#14243c; color:var(--text); border-color:#a28b68; }
+.app-shell .spatial-experience .atlas-connection { background:linear-gradient(90deg,#0a1324ed,#0a132494); }
+.app-shell .map-coordinate,.app-shell .map-cross { color:#a3b4cd; }
+.app-shell .network-tag { color:#ecd6b5; border-color:#7c705f; }
+.app-shell .network-summary { color:#d6e1ef; }
+.india-map .route-current { stroke:#efc58d; }
+.india-map .map-route.selected .route-arc,.india-map .map-route:hover .route-arc { stroke:#efc58d; }
+.signal-panel::after,.insight-panel::after,.method-hero::after,.quality-grid>section::after { background:radial-gradient(420px circle at var(--pointer-x,80%) var(--pointer-y,10%),#a9c9f00c,transparent 75%); }
+.app-shell .workspace-footer { color:var(--text-muted); }
+/* Connection studies: calibrated geography, etched layers and illuminated paths. */
+.route-study { position:relative; display:block; width:100%; height:130px; margin:10px 0 14px; isolation:isolate; }
+.route-study::before { content:""; position:absolute; inset:5% 0; background:radial-gradient(ellipse at 50% 60%,#6a95bd16,transparent 65%); pointer-events:none; }
+.route-study>svg { display:block; width:100%; height:100%; overflow:visible; transform:perspective(600px) rotateX(24deg) rotateZ(-12deg); transition:transform 650ms var(--motion-ease); }
+.study-depth path { fill:#0d1727; stroke:#667f9a; stroke-width:.35; opacity:.6; }
+.study-land { stroke:#9cb5d0; stroke-width:.35; }
+.study-connection,.study-signal { fill:none; stroke-width:.9; stroke-linecap:round; }
+.study-connection { opacity:.8; }
+.study-signal { stroke:#fff0d3; stroke-width:1.3; stroke-dasharray:7 93; animation:study-flightpath 5s linear infinite; animation-delay:var(--portal-phase,0s); }
+.study-aperture { fill:none; stroke:var(--airport-light); stroke-width:.45; stroke-dasharray:3 2; transform-box:fill-box; transform-origin:center; animation:study-aperture 24s linear infinite; }
+.study-airport { fill:#fff0d3; stroke:#edbd83; stroke-width:.3; }
+.study-rule { position:absolute; left:0; right:0; bottom:5px; height:1px; background:linear-gradient(90deg,#627b9533,transparent); }
+.study-caption { position:absolute; left:0; bottom:11px; font:8px var(--font-mono); color:var(--text-muted); letter-spacing:.6px; }
+.route-portal:hover .route-study>svg,.route-portal:focus-visible .route-study>svg { transform:perspective(600px) rotateX(12deg) rotateZ(-4deg) translateY(-3px); }
+.route-study[data-available=false] .study-connection { stroke:#8291a5; stroke-dasharray:2 3; opacity:.6; }
+.route-study[data-available=false] .study-airport { fill:#9bacbf; stroke:#9bacbf; }
+.route-study[data-available=false] .study-aperture { stroke:#9bacbf; animation:none; }
+.ticket-flight { min-width:0; }
+.ticket-flight::before,.ticket-flight::after { display:none; }
+.ticket-flight .route-study { width:150px; max-width:100%; height:106px; margin:-8px 0 0; }
+.ticket-flight .study-caption,.ticket-flight .study-rule { display:none; }
+.spatial-experience .atlas-airports>span[data-focused=true] { color:#ffdfaf; border-color:#efc58d80; background:#152134; box-shadow:0 0 0 1px #d7ae7833; }
+[data-cinema-visible=false] .study-signal,[data-cinema-visible=false] .study-aperture { animation-play-state:paused; }
+@keyframes study-flightpath { to { stroke-dashoffset:-100; } }
+@keyframes study-aperture { to { transform:rotate(360deg); } }
+@media(max-width:760px) { .route-study { height:115px; }.ticket-flight .route-study { width:85px; height:84px; } }
+@media(hover:none) { .route-portal:hover .route-study>svg { transform:perspective(600px) rotateX(24deg) rotateZ(-12deg); } }
+@media(prefers-reduced-motion:reduce) { .route-study>svg { transition:none; }.study-signal,.study-aperture { animation:none; } }
+@media print { .route-study { display:none; } }
+@media(max-width:700px) { .spatial-experience .atlas-connection { border-top-color:#b09a77; } }
+@media print { :root { --background:#fff; --surface:#fff; --text:#17202c; --text-secondary:#334256; }.app-shell .surface,.app-shell .signal-panel,.app-shell .insight-panel,.app-shell .method-hero { background:#fff; box-shadow:none; }.app-shell .atlas-index>strong { background:none; -webkit-text-fill-color:currentColor; } }

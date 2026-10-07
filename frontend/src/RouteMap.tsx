@@ -1,46 +1,28 @@
+import { useId, useState } from "react";
+import Icon from "./Icon";
+import { AIRPORT_POSITIONS, INDIA_PATH, INDIA_VIEWBOX, airportPosition } from "./atlasGeometry";
+import { money } from "./lib";
 import type { RouteRow } from "./types";
-
-const airports: Record<string, { x: number; y: number; label: string }> = {
-  DEL: { x: 53, y: 29, label: "DEL" },
-  BOM: { x: 37, y: 57, label: "BOM" },
-  BLR: { x: 54, y: 77, label: "BLR" },
-  CCU: { x: 78, y: 52, label: "CCU" },
-  HYD: { x: 55, y: 63, label: "HYD" },
-};
-
-export default function RouteMap({ routes, selected }: { routes: RouteRow[]; selected: string }) {
-  const active = selected === "ALL" ? routes : routes.filter(r => r.route === selected);
-  return (
-    <div className="map-stage">
-      <div className="map-orbit orbit-one" />
-      <div className="map-orbit orbit-two" />
-      <div className="map-radar" />
-      <svg className="india-map" viewBox="0 0 100 100" aria-label="Illustrative network of Indian flight routes" role="img">
-        <defs>
-          <linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#1b5368"/><stop offset="1" stopColor="#0b2b3d"/></linearGradient>
-          <filter id="glow"><feGaussianBlur stdDeviation="1.3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <path className="land-outline" d="M47 8 L53 11 L59 8 L65 15 L68 20 L75 20 L79 26 L75 34 L83 38 L88 44 L84 51 L79 53 L77 59 L73 57 L69 61 L63 60 L61 67 L60 74 L56 82 L53 91 L49 86 L45 80 L42 72 L39 67 L35 62 L31 59 L33 52 L29 47 L33 42 L30 36 L34 32 L33 26 L39 23 L41 16 Z" />
-        <path className="land-shine" d="M47 8 L53 11 L59 8 L65 15 L68 20 L75 20 L79 26 L75 34 L83 38 L88 44 L84 51 L79 53" />
-        {active.map((r, i) => {
-          const [x1, y1] = r.origin_xy;
-          const [x2, y2] = r.destination_xy;
-          const mx = (x1 + x2) / 2;
-          const my = (y1 + y2) / 2 - 6 - i * 1.4;
-          return <g key={r.route}>
-            <path className="flight-path-halo" d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} />
-            <path className="flight-path" d={`M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`} style={{ animationDelay: `${i * 180}ms` }} />
-          </g>;
-        })}
-        {Object.values(airports).map(a => <g key={a.label} className="airport">
-          <circle className="airport-pulse" cx={a.x} cy={a.y} r="2.4" />
-          <circle className="airport-core" cx={a.x} cy={a.y} r=".8" />
-          <text x={a.x + 2} y={a.y - 1.4}>{a.label}</text>
-        </g>)}
-      </svg>
-      <div className="map-corner top-left">23° 04′ N<br/>77° 12′ E</div>
-      <div className="map-corner bottom-right">INDIAN AIRSPACE<br/>ROUTE NETWORK / 005</div>
-      <span className="map-label">DOMESTIC FLIGHT NETWORK</span>
-    </div>
-  );
+const airports = Object.entries(AIRPORT_POSITIONS).map(([code,[x,y]]) => ({code,x,y,dx:code === "BOM" ? -10 : 3,dy:1}));
+const land = INDIA_PATH;
+export default function RouteMap({ routes, selected, onSelect }: { routes: RouteRow[]; selected: string; onSelect: (route: string) => void }) {
+  const id = useId().replaceAll(":", "");
+  const [hoveredRoute, setHovered] = useState<string | null>(null);
+  const hovered = routes.find(route => route.route === hoveredRoute);
+  const available = routes.filter(r => r.available).length;
+  return <section className="network-panel" aria-label="Domestic route network">
+    <div className="network-heading"><div><span className="eyebrow">DOMESTIC ROUTE SAMPLE</span><h2>The observed network.</h2></div><span className="network-tag"><span className="status-dot"/>INDIA</span></div>
+    <div className="network-map"><div className="map-cross cross-one">+</div><div className="map-cross cross-two">+</div>
+      <svg viewBox={INDIA_VIEWBOX} className="india-map" aria-label="Schematic map of the configured Indian domestic routes">
+        <defs><pattern id={`${id}-dots`} width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".22" fill="#6e93bd"/></pattern><linearGradient id={`${id}-land`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#405773"/><stop offset="1" stopColor="#27394f"/></linearGradient><radialGradient id={`${id}-glow`}><stop stopColor="#7093ca" stopOpacity=".14"/><stop offset="1" stopColor="#7093ca" stopOpacity="0"/></radialGradient></defs>
+        <circle cx="54" cy="49" r="44" fill={`url(#${id}-glow)`}/>{[20, 32, 44].map(r => <circle key={r} cx="54" cy="49" r={r} fill="none" stroke="#6589b8" strokeOpacity=".09" strokeWidth=".25"/>)}
+        <path d={land} transform="translate(0 1.2)" fill="#1d2e45" stroke="#7196bf" strokeWidth=".35"/>
+        <path d={land} fill={`url(#${id}-land)`} stroke="#a2b6cf" strokeOpacity=".4" strokeWidth=".35"/><path d={land} fill={`url(#${id}-dots)`} opacity=".6"/>
+        {routes.map(r => { const [x1,y1] = airportPosition(r.origin,r.origin_xy); const [x2,y2] = airportPosition(r.destination,r.destination_xy); const path = `M${x1} ${y1} Q${(x1+x2)/2+6} ${(y1+y2)/2-8} ${x2} ${y2}`; return <g key={r.route} data-route={r.route} className={`map-route ${selected === r.route ? "selected" : ""} ${r.available ? "available" : "unavailable"}`} tabIndex={0} role="button" aria-pressed={selected === r.route} aria-label={`Select ${r.origin_name} to ${r.destination_name}${r.available ? "" : ", no fare observed"}`} onMouseEnter={() => setHovered(r.route)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(r.route)} onBlur={() => setHovered(null)} onClick={() => onSelect(selected === r.route ? "ALL" : r.route)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(selected === r.route ? "ALL" : r.route); } }}><title>{r.origin} → {r.destination} · {r.available ? "Fare observed" : "No quote"}</title><path className="route-hitbox" d={path}/><path className="route-arc" d={path}/>{r.available && <path className="route-current" d={path} aria-hidden="true"/>}</g>; })}
+        {airports.map(a => <g key={a.code} className="airport"><circle cx={a.x} cy={a.y} r="2.2" fill="#efc58d" fillOpacity=".1"/><circle cx={a.x} cy={a.y} r=".85" fill="#efc58d" stroke="#0c1729" strokeWidth=".3"/><text x={a.x+a.dx} y={a.y+a.dy} fill="#e9dbca" fontSize="2.8" fontFamily="DM Mono, Consolas, monospace">{a.code}</text></g>)}
+        <path d="M22 83v-6m-1.5 2 1.5-2 1.5 2" stroke="#9cb4d2" fill="none" strokeWidth=".3"/><text x="20.9" y="75" fill="#9cb4d2" fontSize="2.5" fontFamily="DM Mono, Consolas, monospace">N</text>
+      </svg><div className="map-coordinate">DOMESTIC<br/><span>NETWORK SCHEMATIC</span></div><div className="network-summary"><strong>{String(available).padStart(2,"0")}</strong><span>routes with<br/>observed fares</span><Icon name="globe" size={28}/></div>
+      {hovered && <div className="network-route-preview" aria-live="polite"><span>{hovered.origin}<Icon name="arrow" size={13}/>{hovered.destination}</span><strong>{money(hovered.fare)}</strong><small>{hovered.available ? "Observed median fare" : "No fare observed"}</small></div>}
+    </div><div className="network-footer"><span><i/>Click a route to focus</span><span>{routes.length} configured connections</span></div>
+  </section>;
 }
