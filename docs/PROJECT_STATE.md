@@ -6,6 +6,24 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 9 October 2026 startup continuity correction (ADR-035). Preserve the aviation
+  film and existing analytical interface. Remove the unrelated iris/light loop,
+  flying workspace snapshot and staggered signature entrance. Captions and
+  wordmark use the film's active-time clock and fixed anchor; the atlas stays
+  visible through the ending, then one 650ms opacity dissolve reveals the
+  stationary workspace. No GPU readback/temporary picture remains. Existing
+  actual readiness, pause/hidden state, skip, reduced motion and retry/fallback
+  behavior remain. The expanded film regression covers a short 1271x587 window,
+  delayed readiness after film completion, shared text/pixel pause and stationary
+  intermediate dissolve. Research and findings are in
+  `STARTUP_MOTION_REVIEW_2026-10-09.md`. Sound remains deferred; APIs, observation
+  storage, calibrated geography and analytical layouts remain unchanged.
+  TypeScript/production build and six targeted suites passed: cinema, loader,
+  departure, choreography, observatory and motion. These include automated
+  WCAG/keyboard checks, 320-1920px fitting and context-loss recovery. Desktop,
+  mobile and short-window captures and the live startup were inspected. Existing
+  lazy chunk advisories and physical-device/Web Vitals limits remain.
+
 - 9 October 2026 physical observatory studies (ADR-034), following the Oryzo
   reference. Added explicit, reversible route portraits with original airport
   anchors, route cycling without changing API scope, machined material details,

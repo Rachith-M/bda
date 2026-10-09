@@ -17,10 +17,17 @@ const snap=(page,name)=>page.screenshot({path:new URL('cinema-'+name+'.png',imag
 const pixels=page=>page.locator('.departure-cinema').evaluate(c=>c.toDataURL());
 try{
  const page=await make({width:1440,height:1000});await page.goto(base);
- const hashes=[];
+ const hashes=[];let captionTop;
  for(const [phase,t] of [['ignition',.45],['acceleration',1.9],['ascent',4.4],['atlas',6.85],['signature',8.9]]){
   await waitTime(page,t);await pause(page);await page.waitForTimeout(150);
   assert.equal(await page.locator('.departure-loader').getAttribute('data-stage'),phase);
+  if(phase!=='signature'){
+   const top=(await page.locator('.departure-cinema-caption').boundingBox()).y;
+   captionTop??=top;assert.equal(top,captionTop,'Caption anchor stays fixed across shots');
+  }else assert.equal((await page.locator('.departure-loader-signature').boundingBox()).y,captionTop,'Wordmark inherits the caption anchor');
+  const typography=()=>page.evaluate(()=>['.departure-cinema-caption','.departure-loader-signature'].map(s=>{const e=document.querySelector(s),style=getComputedStyle(e);return {opacity:style.opacity,transform:style.transform,animations:e.getAnimations({subtree:true}).length};}));
+  const frozenType=await typography();await page.waitForTimeout(180);assert.deepEqual(await typography(),frozenType,'Typography freezes on the same active-time clock as film pixels');
+  assert(frozenType.every(s=>s.transform==='none'&&s.animations===0),'Caption and wordmark have no competing motion timelines');
   const frozen=await pixels(page);await page.waitForTimeout(200);assert.equal(await pixels(page),frozen,'Pause freezes actual scene pixels');
   hashes.push(createHash('sha256').update(frozen).digest('hex'));
   if(phase==='signature')await page.waitForTimeout(900);
@@ -56,5 +63,18 @@ try{
  assert.equal(await gpu.locator('.atlas-host').getAttribute('data-frame'),gpuFrame,'Covered dashboard GPU settles while the film owns the screen');
  await gpu.getByRole('button',{name:'Enter workspace',exact:true}).click();await gpu.locator('.departure-loader').waitFor({state:'detached'});await gpu.waitForTimeout(300);
  assert(Number(await gpu.locator('.atlas-host').getAttribute('data-frame'))>Number(gpuFrame),'Dashboard animation resumes on handoff');await gpu.context().close();
- assert.deepEqual(errors,[]);console.log('PASS: full five-stage film, distinct rendered pixels, pause/resize/hidden lifecycle, 9.4-second active clock, desktop/mobile captures, reduced-motion handoff, canvas disposal and unavailable-canvas recovery.');
+ // Short windows exposed the old snapshot flight into a below-fold canvas.
+ // Slow readiness must hold the terminal composition, never uncover a fake finish.
+ const held=await make({width:1271,height:587});let releaseData;const dataGate=new Promise(resolve=>{releaseData=resolve;});
+ await held.route('**/api/dashboard?**',async route=>{await dataGate;await route.continue();});
+ await held.goto(base);await waitTime(held,9.4);await held.waitForTimeout(200);
+ assert.equal(await held.locator('.departure-loader').getAttribute('data-leaving'),'false','Complete film waits for actual readiness');
+ assert.equal(await held.locator('.departure-loader').evaluate(e=>getComputedStyle(e).opacity),'1','Pending film remains opaque');
+ const wordmark=await held.locator('.departure-loader-signature').boundingBox();assert(wordmark.y+wordmark.height<587*.3,'Short-screen lockup clears the atlas');
+ await snap(held,'short-terminal');const before=await held.locator('.app-shell').boundingBox();
+ await held.getByRole('button',{name:'Enter workspace',exact:true}).click();await held.waitForTimeout(180);
+ const dissolve=await held.locator('.departure-loader').evaluate(e=>{const s=getComputedStyle(e);return {opacity:Number(s.opacity),clip:s.clipPath,transform:s.transform};});
+ assert(dissolve.opacity>0&&dissolve.opacity<1&&dissolve.clip==='none'&&dissolve.transform==='none','Exit is one opacity dissolve, without clip/scale/translation');
+ await held.locator('.departure-loader').waitFor({state:'detached'});assert.deepEqual(await held.locator('.app-shell').boundingBox(),before,'Handoff does not reposition the workspace');releaseData();await held.context().close();
+ assert.deepEqual(errors,[]);console.log('PASS: five-stage film, shared typography/pixel clock, stable caption anchor, short-screen terminal hold, single stationary dissolve, pause/resize/hidden lifecycle, 9.4-second active clock, reduced-motion handoff and canvas recovery.');
 }finally{await browser.close();}

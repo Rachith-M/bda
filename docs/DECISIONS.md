@@ -1,5 +1,20 @@
 # Decisions
 
+## ADR-035 - Continuous startup choreography (9 October 2026)
+
+Keep the existing 9.4-second aviation film and all readiness, skip, pause,
+failure, fallback and reduced-motion behavior. Retire unrelated mechanical iris
+and decorative light-loop gestures. Keep the atlas visible through the terminal
+shot; captions and wordmark share a fixed anchor and the film's active clock.
+Use one 650ms opacity dissolve into the stationary workspace. The former moving
+GPU screenshot could drift mostly below the fold on short windows, and letter
+entrances/curtain motion competed with the scene. Remove that readback and its
+temporary image ownership module; retain covered GPU settling and original
+pause preference. No analytical layout, map geography, data or API changes.
+Verify shared typography pause, short-screen layout, readiness after film end,
+actual intermediate dissolve pixels, stable workspace bounds and existing
+loading/GPU regressions. See `STARTUP_MOTION_REVIEW_2026-10-09.md`.
+
 ## ADR-034 - Physical observatory inspection (9 October 2026)
 
 Adapt Oryzo's material craft and coherent scene transitions within the existing

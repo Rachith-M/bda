@@ -15,11 +15,13 @@ try {
  const response=page.waitForResponse(r=>r.url().includes('/api/dashboard?')&&r.status()===200);
  await page.goto(base);const data=await (await response).json();
  await page.locator('.atlas-experience[data-ready=true]').waitFor({timeout:60000});
- // The opening receives actual GPU pixels, not an independently reconstructed map.
- await page.waitForFunction(()=>document.querySelector('.departure-cinema')?.dataset.handoff==='workspace',{},{timeout:20000});
+ // The film holds its own stable terminal atlas; the ready workspace stays in
+ // its real layout rather than flying a screenshot toward a below-fold canvas.
+ const startupCanvas=await page.locator('.atlas-canvas').elementHandle();
  await page.waitForFunction(()=>Number(document.querySelector('.departure-cinema')?.dataset.cinemaTime)>=9.15);
  await page.screenshot({path:path('observatory-handoff.png')});
  await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});
+ assert(await startupCanvas.evaluate(c=>c===document.querySelector('.atlas-canvas')),'Startup retains the original settled GPU workspace');
  assert.equal(await page.locator('.atlas-host').getAttribute('data-optics'),'hdr-diffusion');
  await page.screenshot({path:path('observatory-india-desktop.png')});
  const canvas=await page.locator('.atlas-canvas').elementHandle();
@@ -109,5 +111,5 @@ try {
  assert.equal(await page.locator('.network-perspective').count(),0,'Fallback does not claim a globe is visible');
  await page.context().close();
  assert.deepEqual(errors,[],'No runtime or shader errors');
- console.log('PASS: real GPU handoff, shared-context globe, configured routes, pause/resource lifecycle, dated playback, truthful fares, linked method/coverage inspection and seven responsive widths.');
+ console.log('PASS: settled startup handoff, shared-context globe, configured routes, pause/resource lifecycle, dated playback, truthful fares, linked method/coverage inspection and seven responsive widths.');
 } finally { await browser.close(); }

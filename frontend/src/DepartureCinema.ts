@@ -1,12 +1,21 @@
-import { getHandoff } from "./SceneHandoff";
 import { INDIA_PATH, airportPosition } from "./atlasGeometry";
 import type { RouteRow } from "./types";
 
 export const CINEMA_DURATION = 9.4;
+export const CINEMA_EXIT_MS = 650;
 const FRAME_INTERVAL = 1000 / 60;
 export const cinemaStage = (t: number) => t < .9 ? "ignition" : t < 3.2 ? "acceleration" : t < 5.6 ? "ascent" : t < 7.6 ? "atlas" : "signature";
 const clamp = (x:number) => Math.max(0, Math.min(1,x));
 const ease = (a:number,b:number,t:number) => { const v=clamp((t-a)/(b-a));return v*v*(3-2*v); };
+/** Typography and imagery share the same paused/hidden active-time clock. */
+export function cinemaPresentation(t:number) {
+  const start=t<.9?0:t<3.2?.9:t<5.6?3.2:5.6;
+  const end=t<.9?.9:t<3.2?3.2:t<5.6?5.6:7.6;
+  return {
+    caption:t>=7.6?0:ease(start,start+.28,t)*(1-ease(end-.22,end,t)),
+    signature:ease(7.65,8.3,t),
+  };
+}
 const random = (i:number) => { const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v); };
 
 /** Perspective film rendered immediately, independent of the dashboard's lazy WebGL context. */
@@ -69,12 +78,9 @@ export function createDepartureCinema(canvas:HTMLCanvasElement, onFrame:(time:nu
     // Camera-space cloud volumes grow past the lens rather than sliding as a backdrop.
     const cloudOpacity=ease(2.7,4.2,t)*(1-ease(5.2,6.7,t));
     if(cloudOpacity>.001){for(let i=18;i>=0;i--){const depth=((i/19+(t-3)*.17)%1+1)%1;const zoom=1/(.13+depth);const side=random(i+42)*2-1;const x=cx+side*width*.27*zoom;const y=height*.48+(random(i+912)-.45)*height*.18*zoom;const size=width*.22*zoom;ctx.globalAlpha=cloudOpacity*.8*(1-ease(.82,1,1-depth));ctx.drawImage(clouds[i%4],x-size*.5,y-size*.25,size,size*.5);}ctx.globalAlpha=1;}
-    // A long-exposure light thread climbs with the camera, into the geographic study.
-    const thread=ease(3.1,4.2,t)*(1-ease(7.2,8.4,t));
-    if(thread>.001){ctx.save();ctx.globalAlpha=thread;ctx.strokeStyle="#e9d3a1";ctx.lineWidth=1;ctx.shadowColor="#e7be7c";ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(width*.18,height*1.08);ctx.bezierCurveTo(width*.77,height*.65,width*.13,height*.16,width*.62,height*.37);ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=thread*.2;ctx.translate(5,7);ctx.stroke();ctx.restore();}
     if(atlas>.001){
       const scale=Math.min(width*(width<700?.72:.34),height*.5)/102;
-      ctx.save();ctx.globalAlpha=atlas*(1-signature*.85);ctx.translate(cx,height*(.53-signature*.04));ctx.rotate((1-atlas)*-.22);ctx.transform(scale,scale*(1-atlas)*.12,0,scale*(.65+atlas*.35),-52*scale,-51*scale);
+      ctx.save();ctx.globalAlpha=atlas*(1-signature*.12);ctx.translate(cx,height*.53);ctx.rotate((1-atlas)*-.22);ctx.transform(scale,scale*(1-atlas)*.12,0,scale*(.65+atlas*.35),-52*scale,-51*scale);
       ctx.shadowColor="#9ab4c9";ctx.shadowBlur=18;ctx.strokeStyle="#b9cad7";ctx.lineWidth=.45;ctx.stroke(outline);ctx.shadowBlur=0;
       const foil=ctx.createLinearGradient(10,0,95,100);foil.addColorStop(0,"#91a4b324");foil.addColorStop(.45,"#0e203baa");foil.addColorStop(.7,"#7698b166");foil.addColorStop(1,"#10253c44");ctx.fillStyle=foil;ctx.fill(outline);
       ctx.save();ctx.clip(outline);ctx.lineWidth=.13;ctx.strokeStyle="#8dafcc55";
@@ -91,35 +97,8 @@ export function createDepartureCinema(canvas:HTMLCanvasElement, onFrame:(time:nu
       for(let i=0;i<60;i++){const a=i*Math.PI/30;ctx.beginPath();ctx.moveTo(Math.cos(a)*scale*76,Math.sin(a)*scale*62);ctx.lineTo(Math.cos(a)*scale*(i%5===0?79:77),Math.sin(a)*scale*(i%5===0?65:63));ctx.stroke();}ctx.restore();
     }
     // Optical veil and subtle vignette: no screen flash or strobing.
-    // Twelve machined iris blades uncover the runway; the readiness status remains real.
-    const iris=ease(0,1.35,t);
-    if(iris<1){
-      const outer=Math.hypot(width,height),inner=outer*(.012+iris*.7),angleOffset=(1-iris)*.19;
-      ctx.save();ctx.translate(cx,height*.46);ctx.rotate(angleOffset);
-      for(let i=0;i<12;i++){
-        const a=i/12*Math.PI*2,b=(i+1)/12*Math.PI*2;
-        const edge=a+.095*(1-iris),x=Math.cos(edge)*inner,y=Math.sin(edge)*inner;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(Math.cos((a+b)/2)*inner*.94,Math.sin((a+b)/2)*inner*.94,Math.cos(b+.095*(1-iris))*inner,Math.sin(b+.095*(1-iris))*inner);
-        ctx.lineTo(Math.cos(b+.15)*outer,Math.sin(b+.15)*outer);ctx.lineTo(Math.cos(a-.15)*outer,Math.sin(a-.15)*outer);ctx.closePath();
-        const brushed=ctx.createLinearGradient(x,y,Math.cos(a)*outer*.35,Math.sin(a)*outer*.35);
-        brushed.addColorStop(0,"#172536");brushed.addColorStop(.06,"#0d1825");brushed.addColorStop(1,"#030810");ctx.fillStyle=brushed;ctx.fill();
-        ctx.strokeStyle=`rgba(177,197,212,${(1-iris)*.18})`;ctx.lineWidth=.65;ctx.stroke();
-      }
-      ctx.strokeStyle=`rgba(237,205,159,${(1-iris)*.36})`;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,0,inner*1.035,0,Math.PI*2);ctx.stroke();
-      ctx.restore();
-    }
     const veil=ease(3.3,4.15,t)*(1-ease(4.15,4.9,t));ctx.fillStyle=`rgba(181,202,218,${veil*.055})`;ctx.fillRect(0,0,width,height);
     const vignette=ctx.createRadialGradient(cx,height*.46,height*.14,cx,height*.5,Math.max(width,height)*.72);vignette.addColorStop(0,"#01050b00");vignette.addColorStop(1,"#01050be6");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
-    const handoff=getHandoff(),blend=ease(8.45,9.4,t);
-    if(handoff&&blend>0){
-      const r=handoff.rect;
-      ctx.fillStyle=`rgba(8,13,24,${blend})`;ctx.fillRect(0,0,width,height);
-      ctx.globalAlpha=blend;
-      const x=cx+(r.left+r.width/2-cx)*blend,y=height*.5+(r.top+r.height/2-height*.5)*blend;
-      const scale=.86+.14*blend;
-      ctx.drawImage(handoff.image,x-r.width*scale/2,y-r.height*scale/2,r.width*scale,r.height*scale);ctx.globalAlpha=1;
-      canvas.dataset.handoff="workspace";
-    }
     canvas.dataset.cinemaTime=t.toFixed(3);canvas.dataset.cinemaStage=cinemaStage(t);canvas.dataset.cinemaFrame=String(++frame);onFrame(t);
   }
   function tick(now:number) {

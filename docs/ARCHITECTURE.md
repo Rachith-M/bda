@@ -219,7 +219,7 @@ unavailable Canvas bypass the hold. Draws are capped at 60fps/1.5 DPR and React
 updates at chapter boundaries. The dashboard GPU initializes its static frame,
 then settles while covered; uncovering restores its original pause preference.
 Disposal cancels RAF, subscriptions and buffers.
-Ready content awaits the requested film and an 850ms curtain; Enter/Escape and
+Ready content awaits the requested film and a 650ms opacity dissolve; Enter/Escape and
 errors bypass. Pending services have a 22-second upper bound, while the existing
 20-second request timeout reveals retry controls. Intentional pause after ready
 has no deadline. No dependency, extra WebGL context, API or research-store change.
@@ -233,10 +233,14 @@ geometry retains the same materials and the other desktop scenes retain diffusio
 chapter wipes without framebuffer feedback or repeated display transforms.
 The renderer's draw-call accounting includes the entire pass chain.
 
-`SceneHandoff.ts` owns one temporary Canvas 2D image of the covered GPU workspace.
-Capture occurs synchronously after rendering; the film projects it during its
-last shot. Uncovering and renderer disposal release the image using source
-ownership, so an old renderer cannot dispose a replacement's snapshot.
+ADR-035 retires the temporary GPU-to-film snapshot projection. The canvas can
+sit mostly below the fold on short windows; flying its image toward that location
+introduced an unrelated movement. The film now holds its reference-shaped atlas
+and dissolves into the stationary, already-settled workspace. No GPU readback or
+temporary workspace picture is allocated. Covered GPU pause remains controlled
+by `AtlasExperience`; it restores the original viewing preference on uncovering.
+`cinemaPresentation` drives caption/wordmark opacity from the film's active clock,
+including pause, hidden state and resize. Layout anchors remain constant.
 
 `GlobalNetwork.ts` shares the atlas world, camera, interaction loop and renderer.
 Its public-domain land mask and five verified airport positions are bundled in
