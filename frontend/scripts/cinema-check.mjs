@@ -25,13 +25,20 @@ try{
    const top=(await page.locator('.departure-cinema-caption').boundingBox()).y;
    captionTop??=top;assert.equal(top,captionTop,'Caption anchor stays fixed across shots');
   }else assert.equal((await page.locator('.departure-loader-signature').boundingBox()).y,captionTop,'Wordmark inherits the caption anchor');
-  const typography=()=>page.evaluate(()=>['.departure-cinema-caption','.departure-loader-signature'].map(s=>{const e=document.querySelector(s),style=getComputedStyle(e);return {opacity:style.opacity,transform:style.transform,animations:e.getAnimations({subtree:true}).length};}));
+  const typography=()=>page.evaluate(()=>['.departure-cinema-caption','.departure-loader-signature'].map(s=>{const e=document.querySelector(s),style=getComputedStyle(e);return {opacity:style.opacity,transform:style.transform,letters:[...e.querySelectorAll('h1 span')].map(letter=>{const s=getComputedStyle(letter);return {opacity:s.opacity,transform:s.transform};}),animations:e.getAnimations({subtree:true}).map(a=>a.playState)};}));
   const frozenType=await typography();await page.waitForTimeout(180);assert.deepEqual(await typography(),frozenType,'Typography freezes on the same active-time clock as film pixels');
-  assert(frozenType.every(s=>s.transform==='none'&&s.animations===0),'Caption and wordmark have no competing motion timelines');
+  assert(frozenType.every(s=>s.transform==='none'&&s.animations.every(state=>state==='paused')),'Wordmark timeline follows the film clock, without independent motion');
   const frozen=await pixels(page);await page.waitForTimeout(200);assert.equal(await pixels(page),frozen,'Pause freezes actual scene pixels');
   hashes.push(createHash('sha256').update(frozen).digest('hex'));
   if(phase==='signature')await page.waitForTimeout(900);
   await snap(page,phase);await resume(page);
+  if(phase==='atlas'){
+   await waitTime(page,8);await pause(page);
+   const poses=()=>page.locator('.departure-loader-signature h1 span').evaluateAll(letters=>letters.map(e=>{const s=getComputedStyle(e);return {opacity:Number(s.opacity),y:new DOMMatrixReadOnly(s.transform).m42};}));
+   const letters=await poses();assert(letters[0].y<letters.at(-1).y&&letters[0].opacity>letters.at(-1).opacity,'Aerostat letters rise and fade in with a real stagger');
+   await page.waitForTimeout(200);assert.deepEqual(await poses(),letters,'Pause freezes the wordmark mid-reveal');
+   await snap(page,'wordmark-reveal');await resume(page);
+  }
  }
  assert.equal(new Set(hashes).size,5,'Five stages have distinct actual rendered compositions');
  await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});

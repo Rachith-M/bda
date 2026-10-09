@@ -37,6 +37,14 @@ the film. Local/site pause, hidden-document suspension, resize, Escape/Enter,
 actual data/scene readiness, pending/error recovery and reduced motion remain.
 The rest of the website, including manual Replay scene, is unchanged.
 
+The user subsequently requested the Aerostat wordmark animation back. Its
+original rising/rotating letter entrance, 45ms stagger and easing are restored
+at the fixed anchor. The CSS timeline stays paused and its delay follows the
+active film clock, preserving mid-reveal pause/hidden behavior. The stationary
+atlas/dissolve and other corrections remain. Static/reduced motion settles the
+letters immediately. The film regression inspects actual staggered glyph poses
+and freezes them mid-reveal.
+
 ## Verification
 
 `check:cinema` now verifies shared text/pixel pause, fixed caption/wordmark anchors,
