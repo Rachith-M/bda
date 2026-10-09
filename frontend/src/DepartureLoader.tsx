@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMotionEnabled } from "./motion";
-import { createDepartureCinema, cinemaStage, CINEMA_DURATION } from "./DepartureCinema";
+import { createDepartureCinema, cinemaStage, cinemaPresentation, CINEMA_DURATION, CINEMA_EXIT_MS } from "./DepartureCinema";
 import type { RouteRow } from "./types";
 import Icon from "./Icon";
 import "./departure-loader.css";
@@ -32,6 +32,9 @@ export default function DepartureLoader({ dataReady, sceneReady, failed, routes,
       engine.current=createDepartureCinema(canvas.current, time => {
         const next=cinemaStage(time);if(currentStage.current!==next){currentStage.current=next;setStage(next);}
         screen.current?.style.setProperty("--film-progress",`${Math.min(100,time/CINEMA_DURATION*100)}%`);
+        const presentation=cinemaPresentation(time);
+        screen.current?.style.setProperty("--caption-opacity",String(presentation.caption));
+        screen.current?.style.setProperty("--signature-opacity",String(presentation.signature));
         if(time>=CINEMA_DURATION)setComplete(true);
       },()=>routeRef.current);
     } catch {setUnavailable(true);setComplete(true);}
@@ -49,7 +52,7 @@ export default function DepartureLoader({ dataReady, sceneReady, failed, routes,
   }, [dataReady,sceneReady]);
   useEffect(() => {
     if (!leaving) return;
-    const id = window.setTimeout(() => finish.current(), motion ? 850 : 0);
+    const id = window.setTimeout(() => finish.current(), motion ? CINEMA_EXIT_MS : 0);
     return () => window.clearTimeout(id);
   }, [leaving, motion]);
   useEffect(() => {
@@ -60,13 +63,13 @@ export default function DepartureLoader({ dataReady, sceneReady, failed, routes,
   }, []);
   const status = failed ? "Opening the workspace" : !dataReady ? "Connecting to observations" : !sceneReady ? "Preparing the spatial view" : "Workspace ready";
   const copy=captions[stage],index=stages.indexOf(stage);
-  return <div ref={screen} className="departure-loader" data-stage={stage} data-leaving={leaving} data-paused={!motion || paused} data-static={!motion || unavailable} onKeyDown={e => { if (e.key === "Escape") setLeaving(true); }} aria-label="Loading Aerostat">
+  return <div ref={screen} className="departure-loader" style={{"--film-exit":`${CINEMA_EXIT_MS}ms`} as CSSProperties} data-stage={stage} data-leaving={leaving} data-paused={!motion || paused} data-static={!motion || unavailable} onKeyDown={e => { if (e.key === "Escape") setLeaving(true); }} aria-label="Loading Aerostat">
     <canvas ref={canvas} className="departure-cinema" aria-hidden="true"/>
     <div className="departure-loader-grain" aria-hidden="true"/>
     <div className="departure-loader-frame" aria-hidden="true"><i/><i/><i/><i/></div>
     <div className="departure-loader-top"><span>AEROSTAT<span className="departure-loader-slash">/</span>INDIA</span><span>THE DEPARTURE SEQUENCE <i/> {String(index+1).padStart(2,"0")} / 05</span></div>
-    <div className="departure-cinema-caption" key={stage} aria-hidden="true"><span>{copy[0]}</span><p>{copy[1]}</p></div>
-    <div className="departure-loader-signature"><span className="departure-loader-kicker">A NEW PERSPECTIVE ON FLIGHT</span><h1 aria-label="Aerostat">{"aerostat/".split("").map((letter,i)=><span key={i} aria-hidden="true" style={{"--letter":i} as CSSProperties}>{letter}</span>)}</h1><p>India’s airfare observatory.</p><span className="departure-signature-rule"/></div>
+    <div className="departure-cinema-caption" aria-hidden="true"><span>{copy[0]}</span><p>{copy[1]}</p></div>
+    <div className="departure-loader-signature"><span className="departure-loader-kicker">A NEW PERSPECTIVE ON FLIGHT</span><h1 aria-label="Aerostat">{"aerostat/".split("").map((letter,i)=><span key={i} aria-hidden="true">{letter}</span>)}</h1><p>India’s airfare observatory.</p><span className="departure-signature-rule"/></div>
     <div className="departure-loader-bottom">
       <div className="departure-loader-readiness"><p role="status"><span className="departure-loader-beacon"/>{status}</p><div aria-hidden="true"><span data-ready={dataReady}>OBSERVATIONS {dataReady?"READY":"PENDING"}</span><i/><span data-ready={sceneReady}>SPATIAL VIEW {sceneReady?"READY":"PENDING"}</span></div></div>
       <div className="departure-loader-actions"><button disabled={!motion} onClick={() => setPaused(p => !p)} aria-label={paused ? "Resume loading animation" : "Pause loading animation"}><Icon name={paused ? "play" : "pause"} size={16}/></button><button className="departure-loader-skip" onClick={() => setLeaving(true)}>Enter workspace<Icon name="arrow" size={16}/></button></div>

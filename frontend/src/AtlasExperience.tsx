@@ -51,7 +51,6 @@ export default function AtlasExperience({ routes, selected, onSelect, pending = 
   useEffect(()=>{if(ready){controller.current?.globe(globalPerspective);}},[globalPerspective,ready]);
   useEffect(()=>{controller.current?.inspectCoverage(coverageFocus);},[coverageFocus,ready]);
   useEffect(()=>{controller.current?.inspectStep(methodStep);},[methodStep,ready]);
-  useEffect(()=>{controller.current?.cover(covered);},[covered,ready]);
   const [opening, setOpening] = useState(false);
   const skipButton = useRef<HTMLButtonElement>(null), resetButton = useRef<HTMLButtonElement>(null);
   const preview = routes.find(route => route.route === portraitRoute) || routes.find(route => route.route === hovered) || routes.find(route => route.route === selected) || routes[0];
@@ -82,7 +81,7 @@ export default function AtlasExperience({ routes, selected, onSelect, pending = 
     import("./AtlasRenderer").then(({ createAtlas }) => {
       if (disposed || !host.current || !labels.current) return;
       controller.current = createAtlas(host.current, labels.current, {
-        routes: current.current.routes, selected: current.current.selected, paused:paused || covered, covered, chapter: current.current.chapter, data: current.current.data, history: current.current.history,
+        routes: current.current.routes, selected: current.current.selected, paused:paused || covered, chapter: current.current.chapter, data: current.current.data, history: current.current.history,
         onHover: setHovered, onSelect: requestSelect,
         onReady: () => { if (!disposed) setReady(true); },
         onFailure: () => { if (!disposed) { setFailed(true); setMode("2d"); } },

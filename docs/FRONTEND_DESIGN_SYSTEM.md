@@ -11,7 +11,7 @@ across the route, archive, coverage and method compositions. The graduations are
 decorative fabrication marks, never fabricated data. Mobile archive inspection
 uses separate graphic, reading and note regions. All new buttons have 44px targets,
 semantic pressed/disabled states and existing visible focus styles. Camera motion
-and opening iris detail follow pause/reduced-motion preferences. Sound is deferred.
+and opening typography follow pause/reduced-motion preferences. Sound is deferred.
 
 
 ## Final composition review (9 October 2026)
@@ -58,7 +58,7 @@ scrubbing. Coverage and method buttons use native pressed-state semantics and
 link to the existing 3D subjects while preserving their written explanations.
 Local scene pause also pauses the inspection thread; site pause stops all motion.
 
-`check:observatory` adds real workspace-film handoff, configured globe routes,
+`check:observatory` adds retained workspace handoff, configured globe routes,
 single-context and GPU resource reuse, pause, dated playback, latest-fare honesty,
 method/coverage focus, mobile label separation and seven-width fitting checks.
 It uses the disposable fixture service, never the research store. Existing
@@ -238,12 +238,16 @@ Canvas perspective and cached soft light/cloud sprites create depth without an
 aircraft model or second WebGL context. The chapter rail measures the film only;
 separate readiness labels track the actual initial request and scene. The user
 requested a longer film, so a ready workspace waits for that duration before an
-850ms curtain/fade. Enter workspace/Escape bypass immediately. Errors and a
+650ms opacity dissolve. Enter workspace/Escape bypass immediately. Errors and a
 22-second pending-service ceiling reveal the ordinary recovery UI. Background
 inertness, main focus/scroll restoration and honest values remain. Reduced motion,
 saved site pause and unavailable Canvas bypass the duration with a static signature.
 Local pause/hidden-document suspension freeze active time; resize preserves the
 composition. No refresh, filter or navigation action reopens the film.
+ADR-035 coordinates captions and signature with that same active clock. Their
+anchor remains fixed across shots; the terminal wordmark sits above the atlas.
+The unrelated light loop, mechanical iris, staggered letter entrance and moving
+workspace picture are retired. Exit moves neither the film nor the workspace.
 
 The optional Replay scene uses a coordinated 3.2-second active-time Night departure:
 perspective runway lights, a lifting route thread, coastline/surface reveal and

@@ -4,6 +4,8 @@ The user added [Oryzo](https://oryzo.ai/) to the existing Igloo, Lusion, Resn,
 Getty, makemepulse, Active Theory and Immersive Garden references. Keep the
 accepted dark aviation observatory, five analytical views and real data access.
 Sound remains deferred. This is an extension of the interface, not a replacement.
+The subsequent startup review (ADR-035, `STARTUP_MOTION_REVIEW_2026-10-09.md`)
+supersedes the iris/loading details below. Its spatial inspection studies remain.
 
 ## Reference findings
 

@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { createOpticalPass } from "./OpticalPass";
-import { captureHandoff, releaseHandoff } from "./SceneHandoff";
 import { createGlobalNetwork } from "./GlobalNetwork";
 import { createRouteConnection } from "./RouteConnection";
 import { createAtmosphere } from "./Atmosphere";
@@ -15,7 +14,6 @@ import type { DashboardData, RouteRow } from "./types";
 import { createSpatialWorld, type WorldChapter, type SpatialPoint } from "./SpatialWorld";
 
 type Options = {
-  covered?: boolean;
   routes: RouteRow[];
   selected: string;
   paused: boolean;
@@ -45,7 +43,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
 
   const optical = createOpticalPass(renderer);
   renderer.info.autoReset=false;
-  let covered=!!options.covered, globalPerspective=false;
+  let globalPerspective=false;
   const scene = new THREE.Scene();
   const atmosphere = createAtmosphere(scene);
   const spatial = createSpatialWorld(scene);
@@ -413,7 +411,6 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     const diffuse=chapter!=="method";
     host.dataset.optics=optical.enabled()&&diffuse?"hdr-diffusion":"direct";
     updateLabels();spatial.labels(camera,host,labels);renderer.info.reset();optical.render(scene,camera,diffuse);
-    if(covered)captureHandoff(renderer.domElement);
     if(world.visible){projection.set(-.69,.082,1.035).applyMatrix4(world.matrixWorld).project(camera);host.dataset.surfaceSample=JSON.stringify({x:(projection.x*.5+.5)*host.clientWidth,y:(-projection.y*.5+.5)*host.clientHeight});}
     host.dataset.layerDepth=liquid.layerDepth().toFixed(3);host.dataset.chapter=chapter;host.dataset.journey=journey.toFixed(3);host.dataset.drawCalls=String(renderer.info.render.calls);
     host.dataset.gpuGeometries=String(renderer.info.memory.geometries);host.dataset.gpuTextures=String(renderer.info.memory.textures);
@@ -507,7 +504,6 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
         focal.set(clamp(projection.x*.5+.5,.1,.9),clamp(projection.y*.5+.5,.1,.9));
       }
       if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera,focal);else sceneTransition.finish();globalPerspective=value;host.dataset.perspective=value?"globe":"domestic";manualCamera=true;targetCameraCue.set(0,0,0);targetYaw=-.12;targetPitch=0;cameraDistance=0;highlight();wake(); },
-    cover(value:boolean) { covered=value;if(!value)releaseHandoff(renderer.domElement);else wake(); },
     inspectCoverage(value:"all"|"available"|"unavailable") { spatial.inspectCoverage(value);host.dataset.coverageFocus=value;wake(); },
     inspectStep(value:number) { spatial.inspectStep(value);host.dataset.methodStep=String(value);wake(); },
     inspectHistory(value:string|null) { spatial.inspectHistory(value);host.dataset.historyDate=value||"none";wake(); },
@@ -524,7 +520,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       stopped=true;cancelAnimationFrame(raf);resize.disconnect();intersection.disconnect();
       window.removeEventListener("scroll",scroll);window.removeEventListener(MOTION_EVENT,preference);document.removeEventListener("visibilitychange",visibility);reducedQuery.removeEventListener("change",preference);
       renderer.domElement.removeEventListener("pointermove",pointerMove);renderer.domElement.removeEventListener("pointerdown",pointerDown);renderer.domElement.removeEventListener("pointerup",pointerUp);renderer.domElement.removeEventListener("pointercancel",pointerCancel);renderer.domElement.removeEventListener("pointerleave",pointerLeave);renderer.domElement.removeEventListener("webglcontextlost",contextLost);
-      releaseHandoff(renderer.domElement);globe.dispose();optical.dispose();departure.dispose();sceneTransition.dispose();atmosphere.dispose();beaconTexture.dispose();liquid.dispose();disposeObject(scene);environment.dispose();renderer.dispose();renderer.domElement.remove();
+      globe.dispose();optical.dispose();departure.dispose();sceneTransition.dispose();atmosphere.dispose();beaconTexture.dispose();liquid.dispose();disposeObject(scene);environment.dispose();renderer.dispose();renderer.domElement.remove();
     },
   };
 }

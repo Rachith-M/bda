@@ -38,8 +38,8 @@ Methodology buttons highlight the corresponding conceptual pipeline station.
 
 Desktop stages use HDR bright-light diffusion and a shared cloud atmosphere;
 small stages and unsupported float color buffers retain direct rendering. The
-loading film's final shot now projects the actual covered GPU workspace into
-place, then releases its temporary 2D snapshot. Sound remains deferred.
+loading film holds its atlas composition, then dissolves into the stationary
+workspace. It allocates no GPU readback/screenshot projection. Sound stays deferred.
 
 The dark [design system](../docs/FRONTEND_DESIGN_SYSTEM.md) uses the Stratosphere
 identity: midnight navy, warm white, brushed titanium and amber airport light.
@@ -72,10 +72,10 @@ never animate through invented intermediate values.
 The fullscreen departure film appears on each page load while the initial data
 request and spatial scene initialize. Five stages share 9.4 seconds of active time:
 ignition, accelerating perspective runway lights, ascent through layered clouds,
-a reference-shaped India reveal and a staggered wordmark. Canvas starts immediately
+a reference-shaped India reveal and a clock-coordinated wordmark. Canvas starts immediately
 and uses cached procedural sprites, a 60fps ceiling and 1.5 pixel-ratio cap.
 The chapter rail measures the film; separate labels show real request/scene
-readiness. Ready content waits for the film, then enters through an 850ms curtain.
+readiness. Ready content waits for the film, then enters through a 650ms dissolve.
 Enter workspace/Escape bypass at any time. Request errors reveal retry controls;
 a 22-second ceiling releases stalled services (the API request times out at 20s).
 Reduced/site-paused motion or unavailable Canvas bypass the duration. Local pause,
@@ -196,7 +196,7 @@ motion, errors and slow-service release against the isolated fixture preview.
 clock/resize/hidden-document behavior, desktop/mobile framing, reduced motion,
 Canvas-unavailable recovery, disposal and the covered GPU pause/resume handoff.
 
-`check:observatory` verifies the real GPU-to-film projection, geographic globe,
+`check:observatory` verifies the retained GPU workspace across startup, geographic globe,
 shared context/resource reuse, perspective wipes, actual paused keyboard-focus
 pixels and geographic endpoints, configured routes, local pause, dated replay,
 honest latest fares, method/coverage inspection, narrow-screen label separation,
