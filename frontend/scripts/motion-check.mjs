@@ -9,7 +9,7 @@ const executablePath = process.env.BROWSER_PATH || [
   '/usr/bin/chromium', '/usr/bin/google-chrome',
 ].find(existsSync);
 assert(executablePath, 'Set BROWSER_PATH to an installed Chromium browser.');
-const base = process.env.APP_URL || 'http://localhost:5173';
+const base = process.env.APP_URL || 'http://localhost:5174';
 const output = new URL('../../.preview/', import.meta.url);
 await mkdir(output, { recursive: true });
 // Explicit software WebGL enables real rendering in GPU-less headless CI.

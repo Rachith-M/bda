@@ -11,7 +11,7 @@ const page=await browser.newPage({viewport:{width:1440,height:1400},reducedMotio
 const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|THREE|WebGL/i.test(m.text()))errors.push(m.text());});
 try{
  const response=page.waitForResponse(r=>r.url().includes('/api/dashboard?')&&r.status()===200);
- await page.goto(process.env.APP_URL||'http://localhost:5173');const dashboard=await (await response).json();
+ await page.goto(process.env.APP_URL||'http://localhost:5174');const dashboard=await (await response).json();
  assert(dashboard.routes.length>1,'The fixture must contain several configured connections');
  await page.locator('.atlas-experience[data-ready=true]').waitFor({timeout:60000});
  await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});

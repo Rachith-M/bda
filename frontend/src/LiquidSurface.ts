@@ -67,7 +67,7 @@ export function createLiquidSurface(world: THREE.Group) {
         ink+=(texture2D(uMask,vUv+vec2(.006,0.)).r+texture2D(uMask,vUv-vec2(.006,0.)).r+texture2D(uMask,vUv+vec2(0.,.006)).r+texture2D(uMask,vUv-vec2(0.,.006)).r)*.15;
         if(ink<.01)discard;gl_FragColor=vec4(vec3(.001,.002,.004),ink*.36);
       }`,
-  }));shadow.position.set(.08,-.48,.12);group.add(shadow);
+  }));shadow.position.set(.06,-.62,.09);group.add(shadow);
   const outlines = INDIA_LANDS.map(land => {const shape=new THREE.Shape();land.forEach((point,i)=>{const [x,z]=schematicPosition(point);if(i)shape.lineTo(x,-z);else shape.moveTo(x,-z);});shape.closePath();return shape;});
   const edgeGeometry=new THREE.ExtrudeGeometry(outlines,{depth:.24,bevelEnabled:true,bevelSize:.015,bevelThickness:.022,bevelSegments:3});edgeGeometry.rotateX(-Math.PI/2);
   const edgeMaterial=new THREE.MeshPhysicalMaterial({color:"#43536c",metalness:.92,roughness:.25,clearcoat:1,envMapIntensity:1.2,transparent:true});
@@ -118,6 +118,7 @@ export function createLiquidSurface(world: THREE.Group) {
       clock.value=time;formation.value=reveal;coastReveal.value=coast;revealScan.value=scan;strength.value=1;
       group.scale.setScalar(.96+.04*reveal);group.position.y=(1-reveal)*-.7;
       layers.position.y=-.95-separation*.8;
+      shadow.position.y=separation>.075?layers.position.y-.18:-.62;
       lineMaterial.opacity=.38*THREE.MathUtils.smoothstep(separation,.08,.45)*coast;
       layers.visible=lineMaterial.opacity>.001;flecks.visible=reveal>.001&&reveal<.98;
     },

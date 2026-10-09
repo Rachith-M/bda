@@ -6,6 +6,30 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 9 October 2026 crafted aviation instrument environment (ADR-036). Preserve
+  all five views, the dark identity, calibrated India outline and restored
+  Aerostat entrance. Added recessed graphite beds, beveled titanium edges,
+  engraved details, physical route mounts and bearing-aware close-up cameras.
+  Network framing includes the complete housing; separated contours clear the
+  lowered bed. Archive, coverage and methodology share filtered material craft.
+  Camera approaches and optical reveals share transition progress; broad studio
+  lighting follows the chapter. Existing route cards/register controls preview
+  the same calibrated connection and exact median without changing API scope.
+  Both charts reveal plotted SVG strokes while retaining exact values and gaps;
+  inspection/pause settles the full line. No sound, additional dependency,
+  external asset, backend, collection, geography or research-store changes.
+  TypeScript/production build and all 17 functional/GPU suites pass, including
+  new instrument pixel/disposal/linked-preview checks, eight-width framing,
+  original contour overlap, connection lighting, startup, WCAG, keyboard,
+  offline/error recovery and reduced motion. Scripts default to the isolated
+  5174/8001 fixture; the normal 5173/8000 services remain separate. A paused
+  portrait-return timeout passed its isolated rerun; failure diagnostics remain.
+  The production preview cadence harness also passes: eight scenes at desktop
+  and narrow widths sustain about 60 renders/s on native Intel Iris Xe, with no
+  sampled >34ms intervals or long tasks. Physical-phone/Web Vitals claims remain
+  unverified; existing lazy bundle advisories remain. Evidence and limits are in
+  `FRONTEND_PERFORMANCE_2026-10-09.md`.
+
 - 9 October 2026 Aerostat wordmark restoration, at the user's request. Restore
   the rising/rotating letter entrance, original easing and 45ms stagger at the
   fixed signature anchor. Its paused CSS timeline follows the film clock; all

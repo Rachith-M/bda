@@ -63,6 +63,8 @@ export default function App() {
   const [observationDate,setObservationDate]=useState<string|null>(null);
   const [coverageFocus,setCoverageFocus]=useState<"all"|"available"|"unavailable">("all");
   const [methodStep,setMethodStep]=useState(-1);
+  const [routePreview,setRoutePreview]=useState<string|null>(null);
+  useEffect(()=>setRoutePreview(null),[view,horizon,route,airline]);
   const [sceneHistory,setSceneHistory] = useState<SpatialPoint[]>([]);
   const [historyDate,setHistoryDate] = useState<string|null>(null);
   const [offline,setOffline] = useState(!navigator.onLine);
@@ -132,9 +134,9 @@ export default function App() {
         {visibleData?<div className="snapshot-strip" aria-label="Snapshot context"><span><span className="status-dot"/>{visibleData.data_mode === "demo" ? "SIMULATED SNAPSHOT" : "OBSERVATION SNAPSHOT"}</span><span><Icon name="clock" size={14}/><strong>{dateLabel(visibleData.latest_date)}</strong></span><span>{visibleData.source_ids.map(sourceName).join(", ")}</span><button onClick={() => navigate("quality")}>Data quality<Icon name="arrow" size={14}/></button></div>:<div className="snapshot-strip" role="status"><span>{loading?"UPDATING SCOPE":"SCOPE UNAVAILABLE"}</span><span>T+{horizon} / {route==="ALL"?"Route basket":route}</span></div>}
         {loading&&!visibleData&&<div style={{minHeight:overviewHeight.current||undefined}}><LoadingDashboard/></div>}
       </>}
-      <AtlasExperience routes={atlasRoutes} selected={route} onSelect={selectRoute} pending={loading&&!visibleData} chapter={view} data={visibleData} history={sceneHistory} historyDate={historyDate} onSettled={sceneSettled} covered={booting} observation={observation} methodStep={methodStep} onMethodStep={setMethodStep} coverageFocus={coverageFocus}/>
-      {visibleData&&visibleData.data_mode!=="empty"&&view==="overview"&&<div ref={overviewContent}><Overview data={visibleData} loading={loading} points={filteredTrend} selectedDate={observation?.date || null} onObservationSelect={setObservationDate} range={range} onRange={setRange} onRoute={selectRoute} onHorizon={selectHorizon} onNavigate={navigate}/></div>}
-      {visibleData&&visibleData.data_mode!=="empty"&&view==="routes"&&<div className="view-content"><div className="route-page-summary"><span><Icon name="route"/> {visibleData.routes.length} routes in view</span><span><Icon name="plane"/> {carriers.size} observed airlines</span><span><Icon name="clock"/> {dateLabel(visibleData.latest_date)}</span></div><RouteExplorer data={visibleData} onSelect={r=>{selectRoute(r);navigate("overview");}}/></div>}
+      <AtlasExperience externalHighlight={routePreview} routes={atlasRoutes} selected={route} onSelect={selectRoute} pending={loading&&!visibleData} chapter={view} data={visibleData} history={sceneHistory} historyDate={historyDate} onSettled={sceneSettled} covered={booting} observation={observation} methodStep={methodStep} onMethodStep={setMethodStep} coverageFocus={coverageFocus}/>
+      {visibleData&&visibleData.data_mode!=="empty"&&view==="overview"&&<div ref={overviewContent}><Overview data={visibleData} loading={loading} points={filteredTrend} selectedDate={observation?.date || null} onObservationSelect={setObservationDate} range={range} onRange={setRange} onRoute={selectRoute} onPreview={setRoutePreview} onHorizon={selectHorizon} onNavigate={navigate}/></div>}
+      {visibleData&&visibleData.data_mode!=="empty"&&view==="routes"&&<div className="view-content"><div className="route-page-summary"><span><Icon name="route"/> {visibleData.routes.length} routes in view</span><span><Icon name="plane"/> {carriers.size} observed airlines</span><span><Icon name="clock"/> {dateLabel(visibleData.latest_date)}</span></div><RouteExplorer data={visibleData} onPreview={setRoutePreview} onSelect={r=>{selectRoute(r);navigate("overview");}}/></div>}
       {visibleData&&visibleData.data_mode!=="empty"&&view==="quality"&&<Quality data={visibleData} focus={coverageFocus} onFocus={setCoverageFocus}/>}
       {view==="history"&&<Suspense fallback={<Loader/>}><HistoricalBenchmark key={refresh} onSceneData={setSceneHistory} selectedDate={historyDate} onInspect={setHistoryDate}/></Suspense>}
       {view==="method"&&<Methodology selectedStep={methodStep} onStep={setMethodStep}/>}

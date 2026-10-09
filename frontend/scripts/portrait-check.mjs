@@ -46,7 +46,8 @@ try {
   if(width===1440||width===390){await page.evaluate(()=>document.activeElement?.blur());await page.locator('.atlas-experience').screenshot({path:file(`portrait-${width}.png`)});}
  }
  const button=page.getByRole('button',{name:'Return to network',exact:true});await button.focus();await page.keyboard.press('Escape');
- await page.waitForFunction(()=>document.querySelector('.atlas-host')?.dataset.portraitBlend==='0.000');
+ try { await page.waitForFunction(()=>document.querySelector('.atlas-host')?.dataset.portraitBlend==='0.000'); }
+ catch(error){console.log('Portrait return diagnostic',await page.locator('.atlas-host').evaluate(h=>({state:{...h.dataset},rect:h.getBoundingClientRect().toJSON(),scrollY,hidden:document.hidden,active:document.activeElement?.outerHTML})));await page.screenshot({path:file('portrait-return-failure.png')});throw error;}
  assert(await page.getByRole('button',{name:'Inspect connection',exact:true}).evaluate(b=>b===document.activeElement),'Escape retains control focus');
  const bounds=JSON.parse(await page.locator('.atlas-host').getAttribute('data-map-bounds'));assert(bounds.left>=0&&bounds.right<=bounds.width,'Return restores complete India fitting');
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Inspect connection',exact:true}).click();

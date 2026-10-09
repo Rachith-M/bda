@@ -6,6 +6,7 @@ import { SVGRenderer } from "echarts/renderers";
 import { dateLabel } from "./lib";
 import type { DashboardData } from "./types";
 import { useMotionEnabled } from "./motion";
+import { traceMeasuredSeries } from "./chartTrace";
 echarts.use([LineChart, GridComponent, MarkLineComponent, TooltipComponent, SVGRenderer]);
 
 export default function TrendChart({ points, tone = "light", selectedDate=null }: { points: DashboardData["trend"]; tone?: "light" | "dark"; selectedDate?:string|null }) {
@@ -25,7 +26,7 @@ export default function TrendChart({ points, tone = "light", selectedDate=null }
     const dark = tone === "dark";
     const text = dark ? "#b7c3d3" : "#59677b";
     chart.setOption({
-      animation: motionEnabled, animationDuration: 700, animationDurationUpdate: 350, animationEasing: "cubicOut",
+      animation: false,
       grid: { left: 42, right: 20, top: 32, bottom: 34 },
       tooltip: { trigger: "axis", renderMode: "richText", backgroundColor: "#18263a", borderWidth: 0, padding: 12, textStyle: { color: "#f3f1e9", fontFamily: "DM Sans, Segoe UI, sans-serif", fontSize: 12 },
         formatter: (items: unknown) => { const item = (items as { axisValue: string }[])[0]; const p = item && lookup.get(item.axisValue); return item ? `${dateLabel(item.axisValue)}\n${p ? `Index ${p.index.toFixed(1)} · ${p.coverage}/${p.total_routes} routes` : "No observation on this date"}` : ""; } },
@@ -37,8 +38,9 @@ export default function TrendChart({ points, tone = "light", selectedDate=null }
         markLine: { silent:true,symbol:"none",lineStyle:{color:dark ? "#8098b6" : "#a3b2ca",type:"dashed",width:1},label:{formatter:"BASE 100",position:"insideEndTop",fontFamily:"DM Mono, Consolas, monospace",fontSize:8,color:text},data:[{yAxis:100}] },
       }],
     });
+    const releaseTrace=traceMeasuredSeries(element.current,dark?"#d8e4ef":"#315bd6",motionEnabled);
     const observer = new ResizeObserver(() => chart.resize()); observer.observe(element.current);
-    return () => { observer.disconnect(); chart.dispose();instance.current=null; };
+    return () => { releaseTrace();observer.disconnect(); chart.dispose();instance.current=null; };
   }, [points, tone, motionEnabled]);
   useEffect(()=>{instance.current?.setOption({series:[{markLine:{data:[{yAxis:100},...(selectedDate?[{xAxis:selectedDate,lineStyle:{color:"#efc58d",type:"solid",width:1},label:{show:false}}]:[])]}}]});},[selectedDate,points,tone,motionEnabled]);
   if (!points.length) return <div key="empty" className="chart-empty"><span className="chart-empty-orbit"/><strong>No measured index yet</strong><p>A valid collection establishes the reference point.</p></div>;

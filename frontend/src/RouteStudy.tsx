@@ -11,6 +11,10 @@ export default function RouteStudy({ route }: { route: RouteRow }) {
   return <span className="route-study" data-route-study={route.route} data-available={route.available} aria-hidden="true">
     <svg viewBox={INDIA_VIEWBOX}>
       <defs>
+        <pattern id={`${id}-finish`} width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+          <path d="M0 0H2.6" stroke="#cbd6e1" strokeWidth=".12" opacity=".12"/>
+        </pattern>
+        <clipPath id={`${id}-contour`}><path d={INDIA_PATH}/></clipPath>
         <linearGradient id={`${id}-land`} x1="0" y1="0" x2="1" y2="1">
           <stop stopColor="#7292b4"/><stop offset=".45" stopColor="#263f5b"/><stop offset="1" stopColor="#101e32"/>
         </linearGradient>
@@ -18,9 +22,15 @@ export default function RouteStudy({ route }: { route: RouteRow }) {
           <stop stopColor="#fff0d3"/><stop offset="1" stopColor="#d0a470"/>
         </linearGradient>
       </defs>
+      <g className="study-instrument">
+        <rect x="5" y="2" width="91" height="97" rx="4.5" fill="#090f1a" stroke="#526274" strokeWidth=".6"/>
+        <rect x="6.5" y="3.5" width="88" height="94" rx="3.5" fill="none" stroke="#98acbf" strokeWidth=".15"/>
+        {[9,92].flatMap(y=>[9,92].map(x=><circle key={`${x}-${y}`} cx={x} cy={y} r=".65" fill="#79899b"/>))}
+      </g>
       <g className="study-depth"><path d={INDIA_PATH} transform="translate(0 5)"/><path d={INDIA_PATH} transform="translate(0 2.5)"/></g>
       <g className="study-surface">
         <path className="study-land" d={INDIA_PATH} fill={`url(#${id}-land)`}/>
+        <rect x="0" y="0" width="100" height="104" clipPath={`url(#${id}-contour)`} fill={`url(#${id}-finish)`}/>
         <path className="study-connection" d={curve} stroke={`url(#${id}-route)`}/>
         {route.available && <path className="study-signal" d={curve} pathLength="100"/>}
         {[origin, destination].map((point, i) => <g key={i} transform={`translate(${point.join(" ")})`}>

@@ -11,7 +11,8 @@ export function createSceneTransition(renderer: THREE.WebGLRenderer, scene: THRE
         vec2 delta=(vUv-uCenter)*vec2(uAspect,1.);
         float radius=length(delta),reach=length(vec2(max(uCenter.x,1.-uCenter.x)*uAspect,max(uCenter.y,1.-uCenter.y)));
         field=mix(field,radius/max(.01,reach),uAperture);
-        float reveal=smoothstep(field-.12,field+.12,uProgress*1.24-.12);
+        float clock=uProgress*uProgress*(3.-2.*uProgress);
+        float reveal=smoothstep(field-.18,field+.18,clock*1.36-.18);
         vec3 previous=texture2D(uFrame,vUv).rgb;
         gl_FragColor=vec4(previous,1.-reveal);
 #include <tonemapping_fragment>
@@ -43,6 +44,7 @@ export function createSceneTransition(renderer: THREE.WebGLRenderer, scene: THRE
       return uniforms.uProgress.value;
     },
     finish(){uniforms.uProgress.value=1;curtain.visible=false;},
+    progress(){return uniforms.uProgress.value;},
     resize(){uniforms.uProgress.value=1;curtain.visible=false;release();},
     dispose(){release();curtain.geometry.dispose();material.dispose();scene.remove(curtain);},
   };

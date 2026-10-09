@@ -1,0 +1,41 @@
+/* Shared instrument detail, preserving the established analytical layout. */
+:root { --instrument-edge:#a9bacd; --instrument-recess:#0a111c; --instrument-ease:cubic-bezier(.22,1,.36,1); }
+.app-shell .route-portal {
+  background:linear-gradient(155deg,#253143 0%,#131d2c 28%,#0d1522 74%,#1c293b);
+  box-shadow:inset 0 1px 0 #e0ecf322,inset 0 -1px 0 #020711a3;
+}
+.portal-header { align-items:center; }
+.portal-header>svg { transition:transform 320ms var(--instrument-ease),color 200ms; }
+.route-portal:hover .portal-header>svg,.route-portal:focus-visible .portal-header>svg { transform:translate(2px,-2px); color:var(--warning); }
+.study-instrument { opacity:.8; }
+.route-portal .route-study { margin-top:16px; }
+.route-portal .study-land { stroke:#adbed0; }
+.route-portal .portal-fare { border-top:1px solid #a9bacd1f; padding-top:14px; }
+.route-portal .portal-cities { color:var(--text-secondary); }
+.app-shell .atlas-route-bar button { transition:background 180ms,color 180ms,box-shadow 180ms; }
+.app-shell .atlas-route-bar button:hover,.app-shell .atlas-route-bar button:focus-visible { box-shadow:inset 0 1px 0 #d3b88d66; }
+.route-table tbody tr:focus-within td { background:#213349; }
+.route-table tbody tr:hover .route-title,.route-table tbody tr:focus-within .route-title { color:var(--warning); }
+.route-table .route-title>span { display:inline-block; transition:transform 240ms var(--instrument-ease); }
+.route-table tbody tr:hover .route-title>span,.route-table tbody tr:focus-within .route-title>span { transform:translateX(3px); }
+.app-shell .trajectory-panel { position:relative; background:linear-gradient(160deg,#0a132166,transparent 65%); }
+.signal-chart-heading { padding-bottom:12px; border-bottom:1px solid #a9bacd16; }
+.trend-chart { background:linear-gradient(180deg,#12203433,transparent 60%); }
+.signal-chart-footer { padding-top:12px; border-top:1px solid #a9bacd16; }
+.app-shell .booking-column { transition:background 180ms,border-color 180ms,box-shadow 180ms; }
+.app-shell .booking-column:hover,.app-shell .booking-column:focus-visible { background:#1b2b3f; box-shadow:inset 0 1px 0 #bdcede40; }
+.app-shell .booking-column-track>span { box-shadow:inset 1px 0 0 #f0f5fc33; }
+.app-shell .booking-selected { animation:instrument-confirm 240ms var(--instrument-ease) both; }
+.metric-card .metric-label>svg { transition:color 180ms,transform 240ms var(--instrument-ease); }
+.metric-card:hover .metric-label>svg { color:var(--warning); transform:translateY(-2px); }
+.atlas-experience[data-portrait=true] .atlas-connection { box-shadow:inset 0 1px 0 #d8c29b20; }
+.atlas-airports>span { transition:border-color 180ms,color 180ms,background-color 180ms; }
+@keyframes instrument-confirm { from { opacity:0; transform:scale(.65); } to { opacity:1; transform:scale(1); } }
+html[data-motion=paused] .booking-selected { animation:none; }
+html[data-motion=paused] .route-title>span,html[data-motion=paused] .portal-header>svg,html[data-motion=paused] .atlas-airports>span { transition:none; }
+@media(prefers-reduced-motion:reduce) {
+  .booking-selected { animation:none!important; }
+  .route-title>span,.portal-header>svg,.atlas-airports>span,.metric-label>svg { transition:none!important; transform:none!important; }
+}
+@media(forced-colors:active) { .route-table tbody tr:focus-within .route-title { color:LinkText; }.study-instrument { display:none; } }
+@media print { .study-instrument { display:none; }.trajectory-panel,.trend-chart { background:none!important; } }

@@ -8,7 +8,7 @@ const page=await browser.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 try {
  await page.route('**/__atlas-stability',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body></body></html>'}));
- await page.goto((process.env.APP_URL||'http://localhost:5173')+'/__atlas-stability');
+ await page.goto((process.env.APP_URL||'http://localhost:5174')+'/__atlas-stability');
  const result=await page.evaluate(async()=>{
   const THREE=await import('/node_modules/.vite/deps/three.js');
   const {createLiquidSurface}=await import('/src/LiquidSurface.ts');

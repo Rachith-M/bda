@@ -216,6 +216,23 @@ map or simple introduction, with a retry. No fake observations are introduced.
 
 ## Verification and limits
 
+The instrument environment pass (ADR-036) adds a graphite recess, beveled
+titanium perimeter, captive screws and non-quantitative engraved ticks. Its
+complete bed fits with the unchanged geographic outline on normal network views;
+close-ups preserve actual airport endpoints. Archive, coverage and method share
+the same physical finish. Broad material bands use screen-derivative filtering;
+contact shadows use local shader footprints without an extra shadow-map pass.
+
+Keyboard/pointer preview in the route register and cards highlights the same
+connection and exact current median in the atlas. It makes no scope/data request.
+Chart entrances trace the existing measured stroke over 850ms without changing
+coordinates, connecting gaps or counting values. Pause, hidden/offscreen states,
+and pointer/keyboard inspection settle the trace. Site pause/reduced motion show
+complete charts. Supporting controls use the same machined edge, selection and
+press vocabulary; the restored wordmark and startup choreography stay intact.
+`check:instruments` checks linked inspection, exact values, housing GPU pixels,
+resource release, eight-width fitting and actual SVG trace/pause behavior.
+
 Connection studies use the shared reference outline and calibrated airports,
 including the island groups. Layered edges and titanium shading relate the SVG
 cards and tickets to the main scene. Their amber path identifies a configured

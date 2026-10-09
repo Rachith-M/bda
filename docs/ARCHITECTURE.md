@@ -32,6 +32,21 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 
 ## Frontend workspace
 
+`InstrumentEnvironment.ts` supplies locally authored recessed housings to the
+existing shared scene. The atlas camera fits its bed and calibrated outline;
+separated contours clear the lowered bed. `InstrumentMaterials.ts` applies
+screen-filtered physical finishes to these housings and optical mounts. All
+geometry/material/instancing ownership remains in the parent renderer's disposal
+traversal. No new texture asset or rendering context is required.
+
+App-owned route preview links pointer/keyboard interactions in `RouteExplorer`
+to `AtlasExperience` without changing URL/API scope. Preview clears on view or
+filter changes. `chartTrace.ts` reveals the plotted SVG series on first viewport
+entry and releases its observers/animations with the chart. It changes neither
+path coordinates nor displayed values; inspection and pause expose the complete
+line immediately. Camera reveal and broad chapter lighting follow existing
+scene-transition progress.
+
 `RoutePortrait.ts` optionally fits the existing India route curve and endpoint
 mounts into a responsive inspection composition. Local visual selection is
 independent of API filters. `AtlasExperience` owns portrait/archival approach

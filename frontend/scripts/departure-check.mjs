@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core';
 const executablePath=process.env.BROWSER_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync);
 assert(executablePath,'Set BROWSER_PATH to an installed Chromium browser.');
 const browser=await chromium.launch({executablePath,headless:true,args:['--enable-unsafe-swiftshader']});
-const base=process.env.APP_URL||'http://localhost:5173';
+const base=process.env.APP_URL||'http://localhost:5174';
 const errors=[];
 const observe=page=>{page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/i.test(m.text()))errors.push(m.text());});};
 const ready=page=>page.locator('.atlas-experience[data-ready=true]').waitFor({timeout:60000});

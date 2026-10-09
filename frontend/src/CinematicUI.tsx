@@ -19,8 +19,8 @@ export function KineticTitle({ children }: {children:string}) {
   return <h1 ref={root} aria-label={children}>{children.split(" ").map((word,i)=><span className="title-mask" key={i}><span className="title-word">{word}{i<children.split(" ").length-1?"\u00a0":""}</span></span>)}</h1>;
 }
 
-export function RoutePortals({routes,onSelect}: {routes:RouteRow[];onSelect:(route:string,source:HTMLElement)=>void}) {
-  return <div className="route-portals" aria-label="Route connections">{routes.map((route,i)=><button key={route.route} className="route-portal" onClick={e=>onSelect(route.route,e.currentTarget)} style={{"--portal-phase":`${i*-.8}s`} as React.CSSProperties} aria-label={`Inspect connection ${route.origin_name} to ${route.destination_name}`}>
+export function RoutePortals({routes,onSelect,onPreview}: {routes:RouteRow[];onSelect:(route:string,source:HTMLElement)=>void;onPreview?:(route:string|null)=>void}) {
+  return <div className="route-portals" aria-label="Route connections">{routes.map((route,i)=><button key={route.route} className="route-portal" onPointerEnter={()=>onPreview?.(route.route)} onPointerLeave={()=>onPreview?.(null)} onFocus={()=>onPreview?.(route.route)} onBlur={()=>onPreview?.(null)} onClick={e=>onSelect(route.route,e.currentTarget)} style={{"--portal-phase":`${i*-.8}s`} as React.CSSProperties} aria-label={`Inspect connection ${route.origin_name} to ${route.destination_name}`}>
     <span className="portal-header"><span>CONNECTION / {String(i+1).padStart(2,"0")}</span><Icon name="up" size={16}/></span>
     <RouteStudy route={route}/>
     <span className="portal-codes">{route.origin}<span>→</span>{route.destination}</span><span className="portal-cities">{route.origin_name} / {route.destination_name}</span>
