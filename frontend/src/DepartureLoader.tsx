@@ -35,6 +35,7 @@ export default function DepartureLoader({ dataReady, sceneReady, failed, routes,
         const presentation=cinemaPresentation(time);
         screen.current?.style.setProperty("--caption-opacity",String(presentation.caption));
         screen.current?.style.setProperty("--signature-opacity",String(presentation.signature));
+        screen.current?.style.setProperty("--signature-time",`${Math.max(0,time-7.6)*1000}ms`);
         if(time>=CINEMA_DURATION)setComplete(true);
       },()=>routeRef.current);
     } catch {setUnavailable(true);setComplete(true);}
@@ -69,7 +70,7 @@ export default function DepartureLoader({ dataReady, sceneReady, failed, routes,
     <div className="departure-loader-frame" aria-hidden="true"><i/><i/><i/><i/></div>
     <div className="departure-loader-top"><span>AEROSTAT<span className="departure-loader-slash">/</span>INDIA</span><span>THE DEPARTURE SEQUENCE <i/> {String(index+1).padStart(2,"0")} / 05</span></div>
     <div className="departure-cinema-caption" aria-hidden="true"><span>{copy[0]}</span><p>{copy[1]}</p></div>
-    <div className="departure-loader-signature"><span className="departure-loader-kicker">A NEW PERSPECTIVE ON FLIGHT</span><h1 aria-label="Aerostat">{"aerostat/".split("").map((letter,i)=><span key={i} aria-hidden="true">{letter}</span>)}</h1><p>India’s airfare observatory.</p><span className="departure-signature-rule"/></div>
+    <div className="departure-loader-signature"><span className="departure-loader-kicker">A NEW PERSPECTIVE ON FLIGHT</span><h1 aria-label="Aerostat">{"aerostat/".split("").map((letter,i)=><span key={i} aria-hidden="true" style={{"--letter":i} as CSSProperties}>{letter}</span>)}</h1><p>India’s airfare observatory.</p><span className="departure-signature-rule"/></div>
     <div className="departure-loader-bottom">
       <div className="departure-loader-readiness"><p role="status"><span className="departure-loader-beacon"/>{status}</p><div aria-hidden="true"><span data-ready={dataReady}>OBSERVATIONS {dataReady?"READY":"PENDING"}</span><i/><span data-ready={sceneReady}>SPATIAL VIEW {sceneReady?"READY":"PENDING"}</span></div></div>
       <div className="departure-loader-actions"><button disabled={!motion} onClick={() => setPaused(p => !p)} aria-label={paused ? "Resume loading animation" : "Pause loading animation"}><Icon name={paused ? "play" : "pause"} size={16}/></button><button className="departure-loader-skip" onClick={() => setLeaving(true)}>Enter workspace<Icon name="arrow" size={16}/></button></div>

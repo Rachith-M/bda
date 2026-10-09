@@ -14,6 +14,10 @@ pause preference. No analytical layout, map geography, data or API changes.
 Verify shared typography pause, short-screen layout, readiness after film end,
 actual intermediate dissolve pixels, stable workspace bounds and existing
 loading/GPU regressions. See `STARTUP_MOTION_REVIEW_2026-10-09.md`.
+The user subsequently requested the Aerostat letter entrance back. Restore only
+its 45ms stagger, rising/rotating letters and original easing. Keep the fixed
+anchor and clean dissolve. A paused CSS timeline is scrubbed by the film clock,
+so it freezes mid-letter on local pause and settles immediately in static mode.
 
 ## ADR-034 - Physical observatory inspection (9 October 2026)
 

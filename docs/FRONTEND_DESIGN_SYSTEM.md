@@ -246,8 +246,11 @@ Local pause/hidden-document suspension freeze active time; resize preserves the
 composition. No refresh, filter or navigation action reopens the film.
 ADR-035 coordinates captions and signature with that same active clock. Their
 anchor remains fixed across shots; the terminal wordmark sits above the atlas.
-The unrelated light loop, mechanical iris, staggered letter entrance and moving
-workspace picture are retired. Exit moves neither the film nor the workspace.
+The unrelated light loop, mechanical iris and moving workspace picture are
+retired. Following the user's preference, the original rising Aerostat letters
+return with a 45ms stagger and original easing at the fixed signature anchor.
+Their paused CSS timeline is scrubbed from the film clock; reduced motion shows
+the settled wordmark. Exit moves neither the film nor the workspace.
 
 The optional Replay scene uses a coordinated 3.2-second active-time Night departure:
 perspective runway lights, a lifting route thread, coastline/surface reveal and

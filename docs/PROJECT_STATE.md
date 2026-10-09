@@ -6,6 +6,14 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 9 October 2026 Aerostat wordmark restoration, at the user's request. Restore
+  the rising/rotating letter entrance, original easing and 45ms stagger at the
+  fixed signature anchor. Its paused CSS timeline follows the film clock; all
+  other startup continuity corrections remain. Reduced motion shows the settled
+  wordmark. The film regression checks actual staggered poses and mid-reveal pause.
+  Production build, cinema and loader suites passed, including accessibility,
+  320-1440px fit, reduced motion, readiness/error recovery and the clean dissolve.
+
 - 9 October 2026 startup continuity correction (ADR-035). Preserve the aviation
   film and existing analytical interface. Remove the unrelated iris/light loop,
   flying workspace snapshot and staggered signature entrance. Captions and
