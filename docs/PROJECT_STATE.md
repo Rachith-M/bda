@@ -6,6 +6,23 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 9 October 2026 physical observatory studies (ADR-034), following the Oryzo
+  reference. Added explicit, reversible route portraits with original airport
+  anchors, route cycling without changing API scope, machined material details,
+  a route-centered India/globe optical handoff, exact published-month camera
+  inspection, segmented availability housing and sectionable method stations.
+  Twelve authored iris blades extend the existing readiness-aware runway film.
+  Preserve all five views, calibrated India geography, analytical tables and
+  research values; sound remains deferred. Static method housings are batched
+  and section plates instanced. Supporting ribbons retain their tessellation
+  without redundant internal strokes and suspend animation when mostly clipped.
+  Production build, all 16 functional/GPU frontend suites and the extended
+  rendering-cadence harness passed; spatial, portrait, archive and observatory
+  suites passed again after batching. Seven isolated foundation tests passed.
+  See `ORYZO_VISUAL_STUDIES_2026-10-09.md` and
+  `FRONTEND_PERFORMANCE_2026-10-09.md` for evidence and performance limits.
+  No backend, dependency, observation-store, collection or index changes.
+
 - 9 October 2026 final visual review and further research (ADR-033). Retained the
   aviation observatory, five views, complete India outline, globe and real data.
   Published-month inspection now connects the keyboard slider/year marks, exact

@@ -32,6 +32,16 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 
 ## Frontend workspace
 
+`RoutePortrait.ts` optionally fits the existing India route curve and endpoint
+mounts into a responsive inspection composition. Local visual selection is
+independent of API filters. `AtlasExperience` owns portrait/archival approach
+controls; the persistent renderer owns the eased camera poses. `OpticalInstrument`
+supplies locally generated physical detail to portraits, archive, coverage and
+method stations. Parent scene traversal disposes their geometry and materials.
+The geographic scene wipe can use a projected route focal point, with the same
+ping-pong targets and GPU context. No backend, data model or index path changes.
+
+
 Published-month inspection shares a selected date between `HistoricalBenchmark`,
 `AtlasExperience` and the existing `SpatialWorld` archive. The shader cursor,
 aperture, chart crosshair and table highlight reference the same actual published
@@ -217,6 +227,8 @@ has no deadline. No dependency, extra WebGL context, API or research-store chang
 ADR-030 adds an optional HDR diffusion pass inside the existing renderer.
 `OpticalPass.ts` owns three render targets and its fullscreen geometry/materials;
 the direct path remains for small stages and unsupported float color buffers.
+The compact methodology instrument also uses this direct lighting path; its
+geometry retains the same materials and the other desktop scenes retain diffusion.
 `SceneTransition.ts` now alternates two linear targets to capture interrupted
 chapter wipes without framebuffer feedback or repeated display transforms.
 The renderer's draw-call accounting includes the entire pass chain.

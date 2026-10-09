@@ -16,14 +16,20 @@ try {
  await page.keyboard.press('Escape');await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});
  for(const width of (process.env.PERF_WIDTHS||'1440,390').split(',').map(Number)){
   await page.setViewportSize({width,height:1100});
-  for(const chapter of (process.env.PERF_SCENES||'overview,globe,routes,history,quality,method').split(',')){
-   const view=chapter==='globe'?'overview':chapter;
+  for(const chapter of (process.env.PERF_SCENES||'overview,portrait,globe,routes,history,archive,quality,method').split(',')){
+   const view=['globe','portrait'].includes(chapter)?'overview':chapter==='archive'?'history':chapter;
    await page.evaluate(view=>{location.hash=view;window.scrollTo({top:0,behavior:'instant'});},view);
    await page.waitForFunction(view=>document.querySelector('.atlas-host')?.dataset.chapter===view,view);
    if(view==='overview')await page.getByRole('button',{name:chapter==='globe'?'Globe, international coverage planned':'India atlas',exact:true}).click();
    if(view==='routes')await page.getByRole('button',{name:'India atlas',exact:true}).click();
+   if(await page.getByRole('button',{name:'Return to network',exact:true}).count())await page.getByRole('button',{name:'Return to network',exact:true}).click();
+   if(chapter==='portrait')await page.getByRole('button',{name:'Inspect connection',exact:true}).click();
+   if(chapter==='archive'){
+    await page.getByRole('slider',{name:'Inspect published month',exact:true}).focus();await page.keyboard.press('Home');
+    await page.getByRole('button',{name:'Approach this month',exact:true}).click();
+   }else if(view==='history'&&await page.getByRole('button',{name:'Return to archive',exact:true}).count())await page.getByRole('button',{name:'Return to archive',exact:true}).click();
    await page.locator('.atlas-viewport').scrollIntoViewIfNeeded();await page.waitForTimeout(2500);
-   if(width===1440||chapter==='overview'||chapter==='globe'){
+   {
     const measurement=await page.locator('.atlas-host').evaluate(async(host,duration)=>{
      const gl=host.querySelector('canvas').getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');
      const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);

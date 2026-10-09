@@ -29,3 +29,36 @@ Atmospheric gradient and route-lighting checks also passed with explicitly force
 Three.js and ECharts remain lazy; build advisories remain for the roughly 722 kB GPU and 519 kB chart chunks (195.5/176.5 kB gzip). Main JavaScript is about 339 kB/105.6 kB gzip; CSS about 129 kB/24.2 kB gzip.
 Physical-device validation, manual screen-reader conformance and hosted Core Web Vitals remain outside what this local headless environment can establish.
 Sound remains deferred. Raw screenshots and measurement JSON are intentionally ignored under .preview/.
+
+## Physical observatory extension
+
+The subsequent Oryzo-inspired pass adds portrait/archive approaches and machined
+instruments. The first full eight-scene desktop/narrow production run passed:
+India, portrait, globe, routes, history, archive approach and coverage measured
+56.0-56.2 draws/s on desktop; every narrow scene measured 55.8-56.1 draws/s.
+The heavier desktop method initially measured 41.9 draws/s, with 50 draw calls.
+Batching its stationary housings and instancing sections reduced calls to 22,
+but a separate run remained around 40 draws/s: no cadence gain is attributed to
+batching alone. A supporting-art diagnostic also exposed contention from Canvas
+polygon-edge rasterization. Ribbons retain their full tessellation but now fill
+their surfaces without stroking every internal face, and mostly clipped studies
+suspend animation until at least 35% visible.
+
+The final method composition uses crisp direct material lighting instead of the
+full-resolution HDR diffusion pass. Other desktop scenes keep HDR diffusion.
+The final targeted production run recorded:
+
+| Scene | Width | Draws/s | Median interval | P95 | P99 | Gaps >34 ms | Long tasks | Calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| method, direct | 1440 | 60.08 | 16.9 ms | 20.5 ms | 21.7 ms | 0 | 0 | 19 |
+| method, direct | 390 | 60.07 | 16.7 ms | 17.5 ms | 17.9 ms | 0 | 0 | 19 |
+
+These are sequential samples on this laptop, not a controlled thermal study or
+a universal 60 FPS guarantee. Build and all sixteen functional/GPU checks passed;
+portrait, archive, spatial and observatory checks passed after batching, with
+visual/archive/observatory rerun for the final lighting path. Seven isolated
+foundation tests passed. The expanded cadence harness also passed; it records
+measurements rather than certifying a cross-device frame-rate budget.
+GPU chunk is approximately 734 kB/199.4 kB gzip, main entry 341 kB/106.4 kB gzip,
+CSS 131 kB/24.5 kB gzip; ECharts remains 519 kB/176.5 kB gzip. Lazy chunk size
+advisories, physical-device, screen-reader and hosted Web Vitals limits remain.

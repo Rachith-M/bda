@@ -43,8 +43,8 @@ export function createOpticalPass(renderer: THREE.WebGLRenderer) {
       horizontal.setSize(enabled ? Math.max(1, Math.round(width * ratio / 4)) : 1, enabled ? Math.max(1, Math.round(height * ratio / 4)) : 1);
       vertical.setSize(horizontal.width, horizontal.height);
     },
-    render(scene: THREE.Scene, view: THREE.Camera) {
-      if (!enabled) { renderer.setRenderTarget(null); renderer.render(scene, view); return; }
+    render(scene: THREE.Scene, view: THREE.Camera, diffuse = true) {
+      if (!enabled || !diffuse) { renderer.setRenderTarget(null); renderer.render(scene, view); return; }
       renderer.setRenderTarget(picture); renderer.render(scene, view);
       quad.material = diffusion; diffusion.uniforms.uPicture.value = picture.texture;
       diffusion.uniforms.uThreshold.value = 1; diffusion.uniforms.uStep.value.set(2 / picture.width, 0);

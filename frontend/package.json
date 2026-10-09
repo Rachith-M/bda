@@ -22,7 +22,8 @@
     "check:route-lighting": "node scripts/route-lighting-check.mjs",
     "check:archive": "node scripts/archive-inspection-check.mjs",
     "check:performance": "node scripts/performance-check.mjs",
-    "check:atmosphere": "node scripts/atmosphere-check.mjs"
+    "check:atmosphere": "node scripts/atmosphere-check.mjs",
+    "check:portrait": "node scripts/portrait-check.mjs"
   },
   "dependencies": {
     "echarts": "^6.0.0",

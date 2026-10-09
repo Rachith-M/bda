@@ -58,7 +58,7 @@ try {
   const fares = await page.locator('.fare-cell').allTextContents();
   const amounts = fares.map(s => Number(s.split('Median')[0].replace(/[^0-9]/g, '')));
   assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b));
-  const inspect = page.getByRole('button', { name: /^Inspect / }).first();
+  const inspect = page.locator('.route-table').getByRole('button', { name: /^Inspect / }).first();
   await inspect.click();
   await visible(page.locator('.quote').first());
   await snapshot('revamp-route-dialog');

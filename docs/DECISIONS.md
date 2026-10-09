@@ -1,5 +1,26 @@
 # Decisions
 
+## ADR-034 - Physical observatory inspection (9 October 2026)
+
+Adapt Oryzo's material craft and coherent scene transitions within the existing
+dark aviation observatory. Preserve the complete India outline, calibrated cubic
+route curves, five views, real data access and the distinct monthly benchmark.
+An explicit connection portrait frames both endpoints; local previous/next
+inspection does not change API filters. Return/Escape restores the full network.
+Retain the inspected connection through a same-context India/globe optical wipe.
+Published-month camera approach is optional and uses only actual selected dates.
+Coverage segments encode route availability, not matched index coverage. Method
+station sections are explicitly conceptual, independent of index calculations.
+
+Use locally authored, parent-owned geometry and footprint-filtered machining
+detail. Retain existing shimmer/route-lighting regressions and rendering fallbacks.
+Pause/reduced motion keep manual inspection immediate. Extend actual-pixel and
+responsive verification, and measure laptop draw cadence without claiming physical
+phone FPS. Opening iris detail retains the existing film timing and readiness
+states. No dependency, API, observation, collection, geography or methodology
+change is introduced. Sound remains deferred. See `ORYZO_VISUAL_STUDIES_2026-10-09.md`.
+
+
 ## ADR-033 - Linked archive inspection and continuous atmospheric noise (9 October 2026)
 
 Preserve the five-view observatory and calibrated route geometry. Published-month
