@@ -136,7 +136,7 @@ try {
   await page.keyboard.press('Escape');
   await page.getByLabel('Sort routes', { exact: true }).selectOption('fare-desc');
   assert(await page.locator('.route-table tbody').evaluate(body => [...body.children].some(row => row.getAnimations().length>0)), 'Sorting animates row positions');
-  await page.getByRole('button', { name: /^Inspect / }).first().click();
+  await page.locator('.route-table').getByRole('button', { name: /^Inspect / }).first().click();
   assert(await page.locator('dialog[open]').evaluate(dialog => dialog.getAnimations().length>0), 'Dialog uses a spatial entrance');
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Data quality', exact: true }).click();

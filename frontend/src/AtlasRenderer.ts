@@ -5,6 +5,7 @@ import { createGlobalNetwork } from "./GlobalNetwork";
 import { createRouteConnection } from "./RouteConnection";
 import { createAtmosphere } from "./Atmosphere";
 import { createRouteFocus } from "./RouteFocus";
+import { createRoutePortrait } from "./RoutePortrait";
 import { createSceneTransition } from "./SceneTransition";
 import { createNightDeparture, DEPARTURE_DURATION } from "./NightDeparture";
 import { INDIA_POINTS, airportPosition, schematicPosition, easeOutCubic } from "./atlasGeometry";
@@ -92,6 +93,8 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
 
   const routesGroup = new THREE.Group(); world.add(routesGroup);
   const routeFocus = createRouteFocus(world);
+  const portrait = createRoutePortrait(world);
+  let portraitCode="";
   let arts: RouteArt[] = [];
   const projection = new THREE.Vector3();
   const trailPoint=new THREE.Vector3(),trailSize={value:1};
@@ -109,7 +112,10 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   let targetPointerX = 0, targetPointerY = 0;
   let cameraDistance = 0;
   let methodDistance=0;
+  let portraitInspectorTop=0;
   const cameraCue=new THREE.Vector3(),targetCameraCue=new THREE.Vector3();
+  let archiveApproach=false,archiveBlend=0;
+  const archiveCenter=new THREE.Vector3(),archiveEye=new THREE.Vector3(),archiveLook=new THREE.Vector3();
   let manualCamera=false,selectionAge=2;
   const fitPoint = new THREE.Vector3();
   const coastalPoints = INDIA_POINTS.map(point => { const [x,z] = schematicPosition(point); return new THREE.Vector3(x,.55,z); });
@@ -128,6 +134,15 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   function departureRoute() {
     const lead=arts.find(art=>art.route.route===selected&&art.route.available)||arts.find(art=>art.route.available);
     departure.route(lead?.route.route||"",lead?.curve);
+  }
+
+  function inspectRoute(code:string|null) {
+    const art=arts.find(item=>item.route.route===code);
+    portraitCode=art?.route.route||"";portrait.request(art?.curve||null);
+    portraitInspectorTop=host.parentElement?.querySelector<HTMLElement>(".atlas-connection")?.offsetTop??host.clientHeight-240;
+    host.dataset.portraitRoute=portraitCode||"none";
+    if(art){finishOpening();expanded=false;targetJourney=0;targetYaw=-.12;targetPitch=0;}
+    highlight();wake();
   }
 
   function disposeObject(object: THREE.Object3D) {
@@ -188,15 +203,16 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     departureRoute();highlight(); wake();
   }
   function highlight() {
-    globe.focus(hovered || (selected === "ALL" ? "" : selected));
-    const focused = arts.find(art => art.route.route === (hovered || selected))?.route;
+    const focusCode=portraitCode || hovered || selected;
+    globe.focus(focusCode === "ALL" ? "" : focusCode);
+    const focused = arts.find(art => art.route.route === focusCode)?.route;
     routeFocus.focus(focused?.route || "", focused ? schematicPosition(airportPosition(focused.origin, focused.origin_xy)) : undefined, focused ? schematicPosition(airportPosition(focused.destination, focused.destination_xy)) : undefined);
     labelElements.forEach((label, code) => { label.dataset.focused = String(code === focused?.origin || code === focused?.destination); });
     const chosen=arts.find(art=>art.route.route===selected);
     if(chosen&&!manualCamera&&!globalPerspective){const a=chosen.curve.v0,b=chosen.curve.v3;targetCameraCue.set(clamp((a.x+b.x)*.45,-1.75,1.75),-1.5,clamp((a.z+b.z)*.22,-1.2,1.2));}
     else targetCameraCue.set(0,0,0);
     arts.forEach(art => {
-      const active = art.route.route === selected || art.route.route === hovered;
+      const active = portraitCode ? art.route.route === portraitCode : art.route.route === selected || art.route.route === hovered;
       art.focus=active?1:0;
     });
   }
@@ -206,6 +222,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     if(lastWidth&&(lastWidth!==width||lastHeight!==height))finishOpening();
     lastWidth=width;lastHeight=height;
     methodDistance=0;
+    portraitInspectorTop=host.parentElement?.querySelector<HTMLElement>(".atlas-connection")?.offsetTop??height-240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,width<700?1.25:1.5));
     renderer.setSize(width,height,false); camera.aspect = width/height; camera.updateProjectionMatrix(); wake();
     atmosphere.resize(width,height);
@@ -230,12 +247,13 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       const slot=spread.get(code);label.dataset.leader=String(!!slot);
       if(slot){const dx=slot.x+8-slot.sourceX,dy=slot.y+3-slot.sourceY;label.style.setProperty("--leader-width",`${Math.hypot(dx,dy)}px`);label.style.setProperty("--leader-angle",`${Math.atan2(dy,dx)}rad`);}
       label.style.transform = `translate3d(${slot?.x ?? x}px,${slot?.y ?? y}px,0)`;
-      label.style.opacity = projection.z > 1 || explosion > .5 ? "0" : String(THREE.MathUtils.smoothstep(intro,2,2.65));
+      const portraitEndpoint=!portraitCode||label.dataset.focused==="true";
+      label.style.opacity = !portraitEndpoint || projection.z > 1 || explosion > .5 ? "0" : String(THREE.MathUtils.smoothstep(intro,2,2.65));
     });
   }
   function fitCoast(narrow: boolean, initialDistance: number, entry: number, damping: number) {
     const width=host.clientWidth,height=host.clientHeight;
-    const safe={left:narrow?22:width*.38,right:width-(narrow?22:40),top:narrow?234:82,bottom:height-(narrow?465:76)};
+    const safe={left:narrow?22:width*.38,right:width-(narrow?22:40),top:narrow?234:82,bottom:narrow?Math.min(455,height-465):height-76};
     let left=0,right=0,top=0,bottom=0;
     const measure=()=>{
       left=Infinity;right=-Infinity;top=Infinity;bottom=-Infinity;
@@ -316,7 +334,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       const growth = reduced || !siteMotion ? 1 : Math.min(easeOutCubic((intro-2.05-i*.1)/.75),easeOutCubic((routeIntro-i*.1)/.7));
       art.selection.value+=(art.focus-art.selection.value)*damping;
       const active=art.selection.value;
-      const opacity=THREE.MathUtils.lerp(selected!=="ALL"?.25:art.route.available?.8:.3,1,active);
+      const opacity=THREE.MathUtils.lerp(portraitCode?.09:selected!=="ALL"?.25:art.route.available?.8:.3,1,active);
       art.connection.update(art.route.available,active,opacity,growth,selectionAge);
       const phase = (time*.12 + i*.17)%1;
       const passage=THREE.MathUtils.smoothstep(phase,0,.05)*(1-THREE.MathUtils.smoothstep(phase,.95,1));
@@ -339,6 +357,11 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     world.updateMatrixWorld(true);
     if(chapter==="overview"||chapter==="routes"){
       fitCoast(narrow,distance,entry,damping);
+      if(!globalPerspective){
+        const state=portrait.update(camera,host.clientWidth,host.clientHeight,paused||reduced||!siteMotion?1:1-Math.exp(-dt*4.8),portraitInspectorTop);
+        host.dataset.portraitBlend=state.blend.toFixed(3);
+        if(state.bounds)host.dataset.portraitBounds=JSON.stringify(state.bounds);
+      }
     }
     else if(chapter==="method") {
       // Fit the complete pipeline in its own region, above the inspection controls.
@@ -366,12 +389,30 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       camera.clearViewOffset();
       const target=chapter==="history"?new THREE.Vector3(-.6,4.3,12-scrollProgress*4):new THREE.Vector3(6,7,12);
       if(narrow)target.multiplyScalar(1.2);
-      camera.position.lerp(target,damping);camera.lookAt(chapter==="history"?new THREE.Vector3(1.9,2.2,-9):new THREE.Vector3(narrow?0:-1.8,1.6,0));camera.updateMatrixWorld(true);
+      archiveLook.set(chapter==="history"?1.9:narrow?0:-1.8,chapter==="history"?2.2:1.6,chapter==="history"?-9:0);
+      const hasMonth=chapter==="history"&&spatial.archiveCenter(archiveCenter);
+      const cameraDamping=paused||reduced||!siteMotion?1:damping;
+      archiveBlend=THREE.MathUtils.lerp(archiveBlend,archiveApproach&&hasMonth?1:0,cameraDamping);
+      if(hasMonth&&archiveBlend>.001){
+        const width=host.clientWidth,height=host.clientHeight;
+        const safe={left:narrow?28:width*.4,right:width-28,top:narrow?224:100,bottom:height-(narrow?410:110)};
+        const tangent=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+        const distance=Math.max(4.15/tangent*height/(safe.bottom-safe.top),4.15/tangent/camera.aspect*width/(safe.right-safe.left))*1.07;
+        archiveEye.copy(archiveCenter).add(new THREE.Vector3(.6,.5,distance));
+        target.lerp(archiveEye,archiveBlend);archiveLook.lerp(archiveCenter,archiveBlend);
+        camera.setViewOffset(width,height,(width-safe.left-safe.right)/2*archiveBlend,(height-safe.top-safe.bottom)/2*archiveBlend,width,height);
+      }
+      camera.position.lerp(target,cameraDamping);camera.lookAt(archiveLook);camera.updateMatrixWorld(true);
+      host.dataset.archiveApproach=String(archiveApproach&&hasMonth);host.dataset.archiveBlend=archiveBlend.toFixed(3);
     }
     departure.update(intro,departureActive&&chapter==="overview",world.matrixWorld);
     host.dataset.departureRoute=departure.routeCode();host.dataset.departureMorph=departure.morph().toFixed(3);
     labelElements.forEach(label=>label.style.visibility=world.visible?"visible":"hidden");
-    updateLabels();spatial.labels(camera,host,labels);renderer.info.reset();optical.render(scene,camera);
+    // The compact sectioned machine uses crisp material lighting. Reserve the
+    // full-resolution HDR diffusion chain for the expansive network/optical scenes.
+    const diffuse=chapter!=="method";
+    host.dataset.optics=optical.enabled()&&diffuse?"hdr-diffusion":"direct";
+    updateLabels();spatial.labels(camera,host,labels);renderer.info.reset();optical.render(scene,camera,diffuse);
     if(covered)captureHandoff(renderer.domElement);
     if(world.visible){projection.set(-.69,.082,1.035).applyMatrix4(world.matrixWorld).project(camera);host.dataset.surfaceSample=JSON.stringify({x:(projection.x*.5+.5)*host.clientWidth,y:(-projection.y*.5+.5)*host.clientHeight});}
     host.dataset.layerDepth=liquid.layerDepth().toFixed(3);host.dataset.chapter=chapter;host.dataset.journey=journey.toFixed(3);host.dataset.drawCalls=String(renderer.info.render.calls);
@@ -444,6 +485,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     update(routes: RouteRow[], route: string) {
       if(route!==selected){manualCamera=false;finishOpening();}
       selected=route;globe.routes(routes);
+      if(portraitCode&&!routes.some(row=>row.route===portraitCode)){portraitCode="";portrait.request(null);host.dataset.portraitRoute="none";}
       if (!routes.length) { if(arts.length)finishOpening();hasRouteData=false;routesGroup.visible=false;routeFocus.clear();departure.route("");targetCameraCue.set(0,0,0);wake();return; }
       hasRouteData=true;
       const sameTopology = routes.length===arts.length && routes.every((row,i) => row.route===arts[i].route.route && row.origin_xy.join()===arts[i].route.origin_xy.join() && row.destination_xy.join()===arts[i].route.destination_xy.join());
@@ -454,12 +496,22 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       routeIntro=reduced || paused || !siteMotion?2:0;selectionAge=selected!=="ALL"?0:2;departureRoute();highlight();wake();
     },
     hover(route: string|null) { hovered=route;highlight();wake(); },
+    inspectRoute,
     chapter(value:WorldChapter) { if(value===chapter)return;finishOpening();departure.update(4,false,world.matrixWorld);if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera);else sceneTransition.finish();chapter=value;spatial.chapter(value);expanded=false;targetYaw=-.12;targetPitch=0;wake(); },
-    globe(value:boolean) { if(value===globalPerspective){host.dataset.perspective=value?"globe":"domestic";return;}finishOpening();if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera);else sceneTransition.finish();globalPerspective=value;host.dataset.perspective=value?"globe":"domestic";manualCamera=true;targetCameraCue.set(0,0,0);targetYaw=-.12;targetPitch=0;cameraDistance=0;highlight();wake(); },
+    globe(value:boolean) { if(value===globalPerspective){host.dataset.perspective=value?"globe":"domestic";return;}finishOpening();
+      const focusCode=portraitCode||hovered||selected,art=arts.find(a=>a.route.route===focusCode);
+      const focal=new THREE.Vector2(.64,.5);
+      if(art){
+        if(globalPerspective){const positions=globe.positions(camera),a=positions.get(art.route.origin),b=positions.get(art.route.destination);if(a&&b)projection.copy(a).add(b).multiplyScalar(.5).project(camera);else projection.set(0,0,0);}
+        else art.curve.getPoint(.5,projection).applyMatrix4(world.matrixWorld).project(camera);
+        focal.set(clamp(projection.x*.5+.5,.1,.9),clamp(projection.y*.5+.5,.1,.9));
+      }
+      if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera,focal);else sceneTransition.finish();globalPerspective=value;host.dataset.perspective=value?"globe":"domestic";manualCamera=true;targetCameraCue.set(0,0,0);targetYaw=-.12;targetPitch=0;cameraDistance=0;highlight();wake(); },
     cover(value:boolean) { covered=value;if(!value)releaseHandoff(renderer.domElement);else wake(); },
     inspectCoverage(value:"all"|"available"|"unavailable") { spatial.inspectCoverage(value);host.dataset.coverageFocus=value;wake(); },
     inspectStep(value:number) { spatial.inspectStep(value);host.dataset.methodStep=String(value);wake(); },
     inspectHistory(value:string|null) { spatial.inspectHistory(value);host.dataset.historyDate=value||"none";wake(); },
+    approachHistory(value:boolean) { archiveApproach=value;wake(); },
     journey(value:number) { finishOpening();targetJourney=clamp(value,0,1);wake(); },
     data(value:DashboardData|null) { spatial.data(value);wake(); },
     history(points:SpatialPoint[]) { spatial.history(points);host.dataset.historyPoints=String(points.length);wake(); },

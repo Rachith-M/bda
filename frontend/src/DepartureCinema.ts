@@ -91,6 +91,23 @@ export function createDepartureCinema(canvas:HTMLCanvasElement, onFrame:(time:nu
       for(let i=0;i<60;i++){const a=i*Math.PI/30;ctx.beginPath();ctx.moveTo(Math.cos(a)*scale*76,Math.sin(a)*scale*62);ctx.lineTo(Math.cos(a)*scale*(i%5===0?79:77),Math.sin(a)*scale*(i%5===0?65:63));ctx.stroke();}ctx.restore();
     }
     // Optical veil and subtle vignette: no screen flash or strobing.
+    // Twelve machined iris blades uncover the runway; the readiness status remains real.
+    const iris=ease(0,1.35,t);
+    if(iris<1){
+      const outer=Math.hypot(width,height),inner=outer*(.012+iris*.7),angleOffset=(1-iris)*.19;
+      ctx.save();ctx.translate(cx,height*.46);ctx.rotate(angleOffset);
+      for(let i=0;i<12;i++){
+        const a=i/12*Math.PI*2,b=(i+1)/12*Math.PI*2;
+        const edge=a+.095*(1-iris),x=Math.cos(edge)*inner,y=Math.sin(edge)*inner;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(Math.cos((a+b)/2)*inner*.94,Math.sin((a+b)/2)*inner*.94,Math.cos(b+.095*(1-iris))*inner,Math.sin(b+.095*(1-iris))*inner);
+        ctx.lineTo(Math.cos(b+.15)*outer,Math.sin(b+.15)*outer);ctx.lineTo(Math.cos(a-.15)*outer,Math.sin(a-.15)*outer);ctx.closePath();
+        const brushed=ctx.createLinearGradient(x,y,Math.cos(a)*outer*.35,Math.sin(a)*outer*.35);
+        brushed.addColorStop(0,"#172536");brushed.addColorStop(.06,"#0d1825");brushed.addColorStop(1,"#030810");ctx.fillStyle=brushed;ctx.fill();
+        ctx.strokeStyle=`rgba(177,197,212,${(1-iris)*.18})`;ctx.lineWidth=.65;ctx.stroke();
+      }
+      ctx.strokeStyle=`rgba(237,205,159,${(1-iris)*.36})`;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,0,inner*1.035,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
     const veil=ease(3.3,4.15,t)*(1-ease(4.15,4.9,t));ctx.fillStyle=`rgba(181,202,218,${veil*.055})`;ctx.fillRect(0,0,width,height);
     const vignette=ctx.createRadialGradient(cx,height*.46,height*.14,cx,height*.5,Math.max(width,height)*.72);vignette.addColorStop(0,"#01050b00");vignette.addColorStop(1,"#01050be6");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
     const handoff=getHandoff(),blend=ease(8.45,9.4,t);

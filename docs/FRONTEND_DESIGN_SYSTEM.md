@@ -1,5 +1,19 @@
 # Aerostat interface system
 
+## Physical inspection (Oryzo study, 9 October 2026)
+
+Connection portraits use a dedicated scene region and opaque inspector. Their
+previous/next, return and Escape interactions preserve scope and keyboard focus.
+Only explicitly requested close-ups crop the surrounding schematic; returning
+restores the entire reference outline. Actual fare/date text stays immediate.
+Machined housings, etched graduations and sectional rings provide coherent detail
+across the route, archive, coverage and method compositions. The graduations are
+decorative fabrication marks, never fabricated data. Mobile archive inspection
+uses separate graphic, reading and note regions. All new buttons have 44px targets,
+semantic pressed/disabled states and existing visible focus styles. Camera motion
+and opening iris detail follow pause/reduced-motion preferences. Sound is deferred.
+
+
 ## Final composition review (9 October 2026)
 
 The published archive has a keyboard month slider and readable year marks. An

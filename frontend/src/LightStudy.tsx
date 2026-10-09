@@ -53,7 +53,10 @@ export default function LightStudy({ tone="silver", variant="knot" }: {tone?:"si
       ctx.lineWidth=.45;ctx.lineJoin="round";
       for(const {a,b,c,d,light,edge,flow} of faces){
         if(variant==="stream"){ctx.lineWidth=.7;ctx.strokeStyle=flow>.65?"#e8c495":palette[Math.min(31,light+6)];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-        else{ctx.fillStyle=palette[light];ctx.strokeStyle=palette[Math.max(0,light-3)];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();ctx.stroke();}
+        // The filled surface carries the material. Stroking every internal face
+        // adds a dense grid and expensive Canvas raster work; contour light below
+        // retains the useful edge detail without changing the tessellation.
+        else{ctx.fillStyle=palette[light];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();}
         if(edge&&variant!=="stream"&&flow>.35){ctx.lineWidth=.8;ctx.strokeStyle=`rgba(239,197,141,${flow*.75})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
       }
       canvas.dataset.studyFrame=String(++drawn);
@@ -68,7 +71,9 @@ export default function LightStudy({ tone="silver", variant="knot" }: {tone?:"si
       const box=canvas.getBoundingClientRect();width=box.width;height=box.height;
       const ratio=Math.min(devicePixelRatio,1.25);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);draw();wake();
     });resize.observe(canvas);
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){draw();wake();}else{cancelAnimationFrame(frame);frame=0;}},{threshold:.01});observer.observe(canvas);
+    // A clipped sliver retains its last picture; animate once the study can
+    // actually be read. This avoids competing with the main scene at the fold.
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.35;if(entry.isIntersecting)draw();if(visible)wake();else{cancelAnimationFrame(frame);frame=0;}},{threshold:[0,.35]});observer.observe(canvas);
     const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else wake();};document.addEventListener("visibilitychange",visibility);
     const pointer=(event:PointerEvent)=>{if(!enabled||event.pointerType==="touch"||!parent)return;const rect=parent.getBoundingClientRect();targetX=(event.clientX-rect.left)/rect.width-.5;targetY=(event.clientY-rect.top)/rect.height-.5;};
     const leave=()=>{targetX=0;targetY=0;};if(enabled){parent?.addEventListener("pointermove",pointer,{passive:true});parent?.addEventListener("pointerleave",leave);}

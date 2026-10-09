@@ -1,5 +1,9 @@
 # Further visual direction: 9 October 2026
 
+The subsequent Oryzo reference study and implemented extensions are recorded in
+`ORYZO_VISUAL_STUDIES_2026-10-09.md`; the opportunities below document the earlier
+research stage.
+
 The retained direction is an aviation observatory: nocturnal surfaces, titanium,
 warm airport light, exact research values and one continuous spatial workspace.
 Sound remains deferred. Keep the five views, complete India silhouette and data

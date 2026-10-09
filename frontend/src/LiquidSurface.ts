@@ -35,10 +35,16 @@ export function createLiquidSurface(world: THREE.Group) {
       float brushedPhase=vSurfacePoint.y*180.+sin(vSurfacePoint.x*2.);
       float brushing=sin(brushedPhase)/(1.+pow(fwidth(brushedPhase),2.));
       diffuseColor.rgb*=.87+contours*.08+brushing*.018;
+      // Broad machined bands survive close inspection; fine lines are footprint filtered.
+      float millingPhase=vSurfacePoint.x*9.+vSurfacePoint.y*2.2;
+      float milling=sin(millingPhase)/(1.+pow(fwidth(millingPhase),2.));
+      diffuseColor.rgb*=1.+milling*.026;
       diffuseColor.rgb+=vec3(.025,.04,.07)*sweep;
       float latitude=(vSurfacePoint.y+5.75)/11.5;
       float form=smoothstep(latitude*.55,latitude*.55+.4,uFormation);
       diffuseColor.a*=form;diffuseColor.rgb+=vec3(.06,.1,.16)*(1.-form);`);
+    shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+      roughnessFactor=clamp(roughnessFactor+milling*.025,.32,.48);`);
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
       float fresnel=pow(1.-abs(dot(normalize(vStudioNormal),normalize(vStudioView))),3.);
       float cityLight=0.;for(int city=0;city<5;city++){vec2 d=vSurfacePoint-uCities[city];cityLight+=exp(-dot(d,d)*2.4);}

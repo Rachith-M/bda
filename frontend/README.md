@@ -220,13 +220,20 @@ print its renderer string. Other suites allow software fallback and may use the
 native GPU when one is available. None measures sustained physical-device FPS.
 
 Production build retains lazy Three.js and ECharts size advisories (approximately
-722 kB/195.5 kB gzip and 519 kB/176.5 kB gzip). The main entry is approximately
-339 kB/105.6 kB gzip. Physical-device performance and hosted
+734 kB/199.4 kB gzip and 519 kB/176.5 kB gzip). The main entry is approximately
+341 kB/106.4 kB gzip. Physical-device performance and hosted
 Core Web Vitals remain unmeasured.
 
 `check:archive` checks exact published-month values, keyboard/year inspection,
 actual paused GPU changes, excluded-date reset, reduced motion, and fitted method
 compositions with non-overlapping notes/controls at seven widths.
+
+`check:portrait` checks actual paused GPU inspection pixels, unchanged scope/fare,
+configured-route cycling, original airport identities, endpoint/arc fitting and
+control separation at eight widths, Escape/focus, reduced motion and exact dated
+archive approach. It uses the disposable fixture and stores captures under
+ignored `.preview/oryzo-pass`. `check:performance` also samples portrait/archive
+inspection and all narrow-screen chapters. See `docs/ORYZO_VISUAL_STUDIES_2026-10-09.md`.
 
 `check:atmosphere` requires Vite dev. It renders the actual atmospheric module
 without the application or API, measures adjacent-pixel gradients at four clocks

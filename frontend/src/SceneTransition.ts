@@ -2,12 +2,15 @@ import * as THREE from "three";
 
 /** A snapshot of the previous GPU composition; no DOM/data screenshots or new context. */
 export function createSceneTransition(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
-  const uniforms = { uFrame: { value: null as THREE.Texture | null }, uProgress: { value: 1 } };
+  const uniforms = { uFrame: { value: null as THREE.Texture | null }, uProgress: { value: 1 },uCenter:{value:new THREE.Vector2(.5,.5)},uAperture:{value:0},uAspect:{value:1} };
   const material = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-    fragmentShader: `uniform sampler2D uFrame;uniform float uProgress;varying vec2 vUv;
+    fragmentShader: `uniform sampler2D uFrame;uniform float uProgress,uAperture,uAspect;uniform vec2 uCenter;varying vec2 vUv;
       void main(){float field=vUv.x*.76+(1.-vUv.y)*.24;
+        vec2 delta=(vUv-uCenter)*vec2(uAspect,1.);
+        float radius=length(delta),reach=length(vec2(max(uCenter.x,1.-uCenter.x)*uAspect,max(uCenter.y,1.-uCenter.y)));
+        field=mix(field,radius/max(.01,reach),uAperture);
         float reveal=smoothstep(field-.12,field+.12,uProgress*1.24-.12);
         vec3 previous=texture2D(uFrame,vUv).rgb;
         gl_FragColor=vec4(previous,1.-reveal);
@@ -21,8 +24,10 @@ export function createSceneTransition(renderer: THREE.WebGLRenderer, scene: THRE
   let targets:THREE.WebGLRenderTarget[] = [],current=0;
   const release=()=>{targets.forEach(t=>t.dispose());targets=[];uniforms.uFrame.value=null;};
   return {
-    capture(camera: THREE.Camera) {
+    capture(camera: THREE.Camera, center?:THREE.Vector2) {
       renderer.getDrawingBufferSize(size);
+      uniforms.uAspect.value=size.x/size.y;uniforms.uAperture.value=center?1:0;
+      if(center)uniforms.uCenter.value.copy(center);
       if(!targets.length || targets[0].width!==size.x || targets[0].height!==size.y){
         curtain.visible=false;release();
         const type=renderer.extensions.has("EXT_color_buffer_float")?THREE.HalfFloatType:THREE.UnsignedByteType;

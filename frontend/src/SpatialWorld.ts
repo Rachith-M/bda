@@ -3,6 +3,7 @@ import type { DashboardData } from "./types";
 import type { MonthlyPoint } from "./lib";
 import { ribbonGeometry } from "./ribbonGeometry";
 import { createRouteRibbon } from "./routeRibbon";
+import { createOpticalInstrument,combineStaticInstruments } from "./OpticalInstrument";
 
 export type WorldChapter = "overview" | "routes" | "history" | "quality" | "method";
 export type SpatialPoint = Pick<MonthlyPoint,"date"|"index">;
@@ -48,6 +49,7 @@ export function createSpatialWorld(scene: THREE.Scene) {
   const cursorRing=new THREE.Mesh(new THREE.TorusGeometry(.22,.018,8,48),new THREE.MeshBasicMaterial({color:"#fff0d2",transparent:true,opacity:.9,depthWrite:false}));
   const cursorDot=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:"#fff0d2"}));archiveCursor.add(cursorRing,cursorDot);
   const archiveAperture=new THREE.Mesh(new THREE.RingGeometry(3.76,3.80,96),new THREE.MeshBasicMaterial({color:"#ffe1ae",side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));archive.add(archiveAperture);archiveAperture.visible=false;
+  const archiveHousing=createOpticalInstrument(3.95,true);archiveHousing.position.set(1.9,2.4,0);archive.add(archiveHousing);archiveHousing.visible=false;
   let inspectedMonth:string|null=null;
   const cursorTarget=new THREE.Vector3();
 
@@ -66,22 +68,30 @@ export function createSpatialWorld(scene: THREE.Scene) {
   }
   let coverageFocus:"all"|"available"|"unavailable"="all";
   const statusNodes=new THREE.Group();observatory.add(statusNodes);
+  const coverageHousing=createOpticalInstrument(2.92);coverageHousing.position.copy(lens.position);coverageHousing.position.z=1.55;observatory.add(coverageHousing);
 
   const processNodes=new Map<string,THREE.Vector3>();
   const stations: THREE.Group[]=[];
+  const methodInstruments:THREE.Group[]=[];
   const methodPoints=Array.from({length:64},()=>new THREE.Vector3());
   let inspectedStep=-1;
   ["observe","standardize","match","measure"].forEach((key,i)=>{
     const station=new THREE.Group();station.position.set((i-1.5)*2.15+.6,1.3,-(i%2)*.45);
-    const outerGeometry=new THREE.TorusGeometry(.82,.032,12,96);
-    const outer=new THREE.Mesh(outerGeometry,metal("#b4c3d8",.26));
-    const inner=new THREE.Mesh(new THREE.TorusGeometry(.64,.012,8,80),new THREE.MeshBasicMaterial({color:"#dbb588",transparent:true,opacity:.45}));
-    station.add(inner,outer);station.rotation.y=-.18;machine.add(station);stations.push(station);
+    station.rotation.y=-.18;machine.add(station);stations.push(station);
     processNodes.set(key,new THREE.Vector3(station.position.x,2.65,station.position.z));
     const sigil=ribbonGeometry(.39,.22,2+i%2,160);
     const coreMaterial=metal("#c0cbdc",.24);coreMaterial.side=THREE.DoubleSide;
     const core=new THREE.Mesh(sigil,coreMaterial);core.position.y=.08;station.add(core);station.userData.core=core;
+    const instrument=createOpticalInstrument(.99,i===3);instrument.position.z=.16;station.add(instrument);methodInstruments.push(instrument);
+    const sectionMaterial=metal("#ffffff",.4);sectionMaterial.side=THREE.DoubleSide;
+    const sections=new THREE.InstancedMesh(new THREE.RingGeometry(1,1.12,64),sectionMaterial,3);station.add(sections);station.userData.sections=sections;
+    const sectionPose=new THREE.Object3D();
+    for(let layer=0;layer<3;layer++){
+      sectionPose.position.z=-.1-layer*.11;sectionPose.scale.setScalar(.45+layer*.08);sectionPose.updateMatrix();sections.setMatrixAt(layer,sectionPose.matrix);sections.setColorAt(layer,new THREE.Color(layer===1?"#ad9476":"#62788e"));
+    }
+    station.userData.sectionDepths=[-.1,-.21,-.32];
   });
+  machine.add(combineStaticInstruments(methodInstruments));
   const connectorCurve=new THREE.CatmullRomCurve3(stations.map(s=>s.position.clone().add(new THREE.Vector3(0,.2,0))));
   const connector=new THREE.Mesh(new THREE.TubeGeometry(connectorCurve,90,.013,6,false),new THREE.MeshBasicMaterial({color:"#d6c09f"}));machine.add(connector);
   const processClock={value:0},processRibbon=createRouteRibbon(connectorCurve,processClock,0,.7);machine.add(processRibbon);
@@ -106,6 +116,7 @@ export function createSpatialWorld(scene: THREE.Scene) {
   function disposeTree(group:THREE.Object3D){group.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});}
   return {
     inspectHistory(date:string|null){inspectedMonth=date;},
+    archiveCenter(target:THREE.Vector3){const p=inspectedMonth?historyPositions.get(inspectedMonth):null;if(!p)return false;archive.updateWorldMatrix(true,false);target.set(1.9,2.4,p.z).applyMatrix4(archive.matrixWorld);return true;},
     methodFitPoints(){machine.updateWorldMatrix(true,false);stations.forEach((s,i)=>{for(let j=0;j<16;j++)methodPoints[i*16+j].set(s.position.x+Math.cos(j/16*TAU)*1.15,s.position.y+Math.sin(j/16*TAU)*1.15,s.position.z).applyMatrix4(machine.matrixWorld);});return methodPoints;},
     inspectCoverage(value:"all"|"available"|"unavailable"){coverageFocus=value;},
     inspectStep(value:number){inspectedStep=value;},
@@ -115,6 +126,8 @@ export function createSpatialWorld(scene: THREE.Scene) {
       if(data===lastData)return;lastData=data;disposeTree(statusNodes);statusNodes.clear();
       data?.routes.forEach((row,i)=>{const a=i/Math.max(1,data.routes.length)*TAU;
         const node=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),metal(row.available?"#b6edd4":"#e2b582"));node.position.set(1.8+Math.cos(a)*2.6,2.4+Math.sin(a)*1.8,Math.sin(a)*1.3);node.userData.available=row.available;node.material.transparent=true;statusNodes.add(node);
+        const segment=new THREE.Mesh(new THREE.RingGeometry(2.57,2.62,48,1,a+.05,TAU/Math.max(1,data.routes.length)-.1),new THREE.MeshBasicMaterial({color:row.available?"#b6edd4":"#e2b582",side:THREE.DoubleSide,transparent:true,opacity:.7}));
+        segment.position.set(1.8,2.4,1.59);segment.userData.available=row.available;segment.userData.segment=true;statusNodes.add(segment);
       });
     },
     history(points:SpatialPoint[]){
@@ -144,12 +157,13 @@ export function createSpatialWorld(scene: THREE.Scene) {
       const selectedPoint=inspectedMonth?historyPositions.get(inspectedMonth):null;
       archiveCursor.visible=archive.visible&&!!selectedPoint;
       archiveAperture.visible=archiveCursor.visible;
-      if(selectedPoint){cursorTarget.copy(selectedPoint);archiveCursor.position.copy(cursorTarget);archiveAperture.position.set(1.9,2.4,selectedPoint.z);cursorRing.rotation.z=time*.12;cursorRing.scale.setScalar(1+Math.sin(time*1.6)*.06);}
+      archiveHousing.visible=archiveCursor.visible;
+      if(selectedPoint){cursorTarget.copy(selectedPoint);archiveCursor.position.copy(cursorTarget);archiveAperture.position.set(1.9,2.4,selectedPoint.z);archiveHousing.position.z=selectedPoint.z-.03;cursorRing.rotation.z=time*.12;cursorRing.scale.setScalar(1+Math.sin(time*1.6)*.06);}
       if(observatory.visible){cage.rotation.set(0,time*.055+pointerX*.1,.12+Math.sin(time*.15)*.08);scanner.rotation.set(Math.PI/2+Math.sin(time*.23)*.4,time*.16,.2);orbitalBands.forEach((band,i)=>band.rotation.set(.5+i*.8+Math.sin(time*.09)*.15,time*.06+i*.7,time*.04+i));}
-      if(observatory.visible)statusNodes.children.forEach(child=>{const node=child as THREE.Mesh<THREE.SphereGeometry,THREE.MeshPhysicalMaterial>;const active=coverageFocus==="all" || node.userData.available===(coverageFocus==="available");node.material.opacity=THREE.MathUtils.lerp(node.material.opacity,active?1:.16,damping);node.material.emissive.set(active&&coverageFocus!=="all"?"#6b8979":"#000000");node.material.emissiveIntensity=.6;node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x,active&&coverageFocus!=="all"?1.5:1,damping));});
+      if(observatory.visible)statusNodes.children.forEach(child=>{const node=child as THREE.Mesh<THREE.BufferGeometry,THREE.Material>;const active=coverageFocus==="all" || node.userData.available===(coverageFocus==="available");node.material.opacity=THREE.MathUtils.lerp(node.material.opacity,active?1:.16,damping);if(node.material instanceof THREE.MeshPhysicalMaterial){node.material.emissive.set(active&&coverageFocus!=="all"?"#6b8979":"#000000");node.material.emissiveIntensity=.6;}if(!node.userData.segment)node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x,active&&coverageFocus!=="all"?1.5:1,damping));});
       observatory.position.y=entry*-2;machine.position.y=entry*-2;
-      if(machine.visible){processClock.value=time;stations.forEach((s,i)=>{s.position.y=1.3+Math.sin(time*.5+i*.8)*.07;const core=s.userData.core as THREE.Mesh;core.rotation.set(time*.15+i,time*.2+i,.2);const material=core.material as THREE.MeshStandardMaterial;material.emissive.set(i===inspectedStep?"#a98452":"#000000");material.emissiveIntensity=.55;s.scale.setScalar(THREE.MathUtils.lerp(s.scale.x,i===inspectedStep?1.12:1,damping));});
-        for(let i=0;i<32;i++){connectorCurve.getPoint((time*.075+i/32)%1,point);dummy.position.copy(point);dummy.rotation.set(0,time,0);dummy.updateMatrix();packets.setMatrixAt(i,dummy.matrix);}packets.instanceMatrix.needsUpdate=true;}
+      if(machine.visible){processClock.value=time;stations.forEach((s,i)=>{s.position.y=1.3+Math.sin(time*.5+i*.8)*.07;const core=s.userData.core as THREE.Mesh;core.rotation.set(time*.15+i,time*.2+i,.2);const material=core.material as THREE.MeshStandardMaterial;material.emissive.set(i===inspectedStep?"#a98452":"#000000");material.emissiveIntensity=.55;s.scale.setScalar(THREE.MathUtils.lerp(s.scale.x,i===inspectedStep?1.12:1,damping));const sections=s.userData.sections as THREE.InstancedMesh,depths=s.userData.sectionDepths as number[];for(let j=0;j<3;j++){const z=-.1-j*.11-(i===inspectedStep?(j+1)*.16:0);depths[j]=THREE.MathUtils.lerp(depths[j],z,damping);dummy.position.set(0,0,depths[j]);dummy.rotation.set(0,0,0);dummy.scale.setScalar(.45+j*.08);dummy.updateMatrix();sections.setMatrixAt(j,dummy.matrix);}sections.instanceMatrix.needsUpdate=true;});
+        for(let i=0;i<32;i++){connectorCurve.getPoint((time*.075+i/32)%1,point);dummy.position.copy(point);dummy.scale.setScalar(1);dummy.rotation.set(0,time,0);dummy.updateMatrix();packets.setMatrixAt(i,dummy.matrix);}packets.instanceMatrix.needsUpdate=true;}
       particleMaterial.uniforms.uOpacity.value=((chapter==="overview"||chapter==="routes")?.06:.45)*reveal;
       floorMaterial.uniforms.uReveal.value=reveal;floor.visible=reveal>.001;
       root.rotation.y=pointerX*.045;root.rotation.x=pointerY*.025;
