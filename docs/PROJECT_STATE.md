@@ -6,6 +6,123 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 9 October 2026 final visual review and further research (ADR-033). Retained the
+  aviation observatory, five views, complete India outline, globe and real data.
+  Published-month inspection now connects the keyboard slider/year marks, exact
+  chart crosshair/table row and 3D cursor/aperture. Excluded selections clear on
+  interval changes; missing months remain gaps. Methodology has a complete fitted
+  composition and separate notes/controls at seven widths. Its safe camera fit
+  is reused rather than solved ten times per draw. Supporting optical studies
+  reuse projected vertices and one rotation basis without reducing tessellation.
+  Native captures exposed rectangular atmospheric cloud seams, independently
+  of HDR. Deterministic 64-by-64 noise texels and continuous interpolation remove
+  them; native and forced SwiftShader gradient/disposal checks pass.
+  Production build and all 16 frontend checks passed; archive/spatial/visual
+  checks passed again after final optimizations. Seven backend foundation tests
+  passed. Sustained native headless rendering measures about 56 draws/s for
+  India, globe, history, quality and narrow India/globe layouts; methodology
+  varies around 51-53, with some longer intervals and no long JavaScript tasks.
+  See `FRONTEND_PERFORMANCE_2026-10-09.md` for exact percentiles and limitations.
+  Physical-phone FPS and hosted Core Web Vitals remain unmeasured; lazy bundle
+  advisories remain. New primary-source design research and further opportunities
+  are in `VISUAL_DIRECTION_RESEARCH_2026-10-09.md`. Sound stays deferred.
+  Latest daily collection on 8 October succeeded; the 7 October failure was
+  20/25 live route/horizon cells with no source/parser errors, not a frontend
+  build failure. No collector, research-store write, dependency, API or index
+  methodology change was introduced.
+
+- 8 October 2026 city-to-city connection lighting correction (ADR-032), following
+  the clarification that the India connections were glitched while the atlas
+  was open. Preserved the map, calibrated cities, existing 3D route curves,
+  globe, scene controls and interface. `RouteConnection.ts` replaces overlapping
+  reflective tubes/foil with continuous antialiased screen-width paths and a
+  bounded soft halo. Studio lights no longer break route illumination into
+  bright patches. Flow/markers fade at endpoints; trailing points no longer wrap
+  to the opposite city. Unavailable routes are static dashed strokes without
+  traveling highlights or markers. Shared scene ownership releases resources.
+  Reviewed actual Intel Iris Xe captures on initial India and after globe return.
+  Production build and eight targeted frontend suites passed: route-lighting,
+  connections, observatory, motion, choreography, departure, stability and spatial.
+  The new isolated route-lighting regression also passed with explicitly forced
+  SwiftShader. Both backends retain continuous path pixels on HDR desktop/direct
+  mobile, with zero changed pixels from studio light movement, endpoint-wrap
+  discontinuity or unavailable-route movement in the controlled tests. A separate
+  reconstruction of the old reflective layering changed thousands of pixels
+  under the same studio-light movement, confirming its lighting sensitivity.
+  Representative desktop draw calls fall from 65 to 55; this is not an FPS
+  measurement. Lazy GPU/ECharts size advisories remain; the GPU chunk is roughly
+  719 kB/194.6 kB gzip. No API, observation store, geography or collection change.
+  Normal localhost:5173/API:8000 remain available. No unresolved check failures.
+
+- 8 October 2026 atlas shimmer correction and globe inspection refinement
+  (ADR-031). The finished membrane no longer draws its subpixel formation
+  particles. Engravings, route-foil weave and globe graticules filter unresolved
+  detail; broader reflective lobes and MSAA mask smoothing retain the material
+  and exact shared geography. Contour underlays hide when assembled and clear
+  the lowest deformed/beveled rim during depth exploration. India/globe changes
+  share the existing same-context wipe, with direct paused/reduced settling.
+  Geographic endpoint apertures and eased route emphasis identify actual
+  configured connections. Globe lights freeze in place rather than resetting
+  to arc midpoints. No international observations or sound were introduced.
+  An isolated Vite GPU regression mounts no application and requests no API.
+  In its fixed 90px interior patch, the old surface produced 66-72 unresolved
+  bright pinpoints per frame; the corrected surface produced zero. Mean temporal
+  fine-detail change over twelve fractional-motion frames fell from 0.13864 to
+  0.03449 (about 75%), with visible material contrast retained. These are controlled
+  headless-rendering measurements, not physical-device FPS or driver guarantees.
+  TypeScript/production build and all twelve frontend checks passed: stability,
+  geometry, browser, spatial, motion, visual, observatory, choreography,
+  departure, connections, loader and cinema. Full-app checks used the disposable
+  fixture store; seven backend foundation tests also passed. Corrected the older
+  motion test's accessible-name selector to match "Reassemble layers". Reviewed
+  actual desktop/mobile India, separated contours and focused globe captures.
+  The GPU chunk is approximately 718 kB/194.2 kB gzip; existing lazy GPU/ECharts
+  size advisories remain. Normal localhost:5173/API:8000 return HTTP 200 and the
+  original observation store is untouched. No unresolved regression failures;
+  physical-device smoothness remains unmeasured.
+
+- 8 October 2026 optical observatory refinement and global outlook (ADR-030),
+  following the approved design research and globe expansion request. Preserved
+  the existing five views, API, business logic and calibrated India outline.
+  Desktop GPU scenes now use HDR bright-light diffusion, a procedural cloud
+  atmosphere and reference-shaped contact shade; small/unsupported stages retain
+  direct rendering. Chapter wipes alternate linear targets without feedback or
+  duplicate display transforms. The film's final shot projects the actual
+  covered workspace into its viewport position with feathered edges, releasing
+  its temporary Canvas snapshot on uncovering. Existing film timing, independent
+  readiness, skip, failure and reduced-motion behavior remain intact.
+  India atlas / Globe shares one GPU context and scene controls. Public-domain
+  Natural Earth coastlines and verified OurAirports positions provide geographic
+  context for only configured domestic connections. Available connections carry
+  illustrative light beads; unavailable connections stay dashed. Picking respects
+  Earth occlusion and mobile labels use anchored leaders. International collection
+  is explicitly planned, with no fabricated international observations or API.
+  Observation replay uses real dated index/coverage points with a chart crosshair,
+  keyboard scrubbing and optional playback. Latest route fares/snapshot metrics
+  retain their own date; historical fares are not invented. Range/scope changes,
+  hidden/offscreen states and site pause stop playback. Method cards focus their
+  conceptual GPU stations; coverage controls focus actual fare availability in
+  the existing lens, separately from matched index coverage. An instrument
+  monogram, airport-pair notation, dated inspector and consistent material surfaces
+  refine the current interface. Mobile composition separates controls, geographic
+  scene, index and inspection rather than overlapping them. Optional sound remains
+  deferred. Geography provenance is recorded in GLOBE_ASSETS.md.
+  TypeScript/production build and all eleven frontend suites passed against the
+  disposable fixture service: browser, motion, geometry, spatial, visual,
+  connections, choreography, departure, loader, cinema and observatory. A mobile
+  inspector overlap found by spatial checks was corrected and rechecked. Final
+  observatory/browser/spatial/visual/connections checks also passed against the
+  production preview. Seven backend foundation tests passed. Reviewed actual
+  desktop/mobile globe, India, replay, coverage/method and handoff captures. Globe
+  perspective changes do not accumulate GPU resources; the accurate India
+  geometry still passes 99.21% reference overlap with Gujarat/northeast/14 islands.
+  Entry is approximately 338 kB/105.5 kB gzip, CSS 126 kB/23.7 kB gzip; lazy GPU
+  and ECharts chunks remain approximately 716/194 kB and 502/171 kB gzip, with the
+  existing size advisories. Physical-device FPS, manual screen-reader conformance
+  and hosted Core Web Vitals remain unmeasured. Normal localhost:5173/API:8000
+  are healthy and preserve the original demonstration store (latest 28 September).
+  No collector, research-store write, dependency or sound feature was introduced.
+
 - 6 October 2026 fullscreen opening rebuilt as a cinematic departure film (ADR-029)
   following the request for a longer, more complex sequence. Five shots share
   9.4 seconds of active time: ignition, accelerating perspective runway, ascent

@@ -14,15 +14,14 @@ export default function LightStudy({ tone="silver", variant="knot" }: {tone?:"si
       const light=i/31;
       return tone==="amber"?`rgb(${Math.round(40+215*light)},${Math.round(31+206*light)},${Math.round(22+188*light)})`:`rgb(${Math.round(30+210*light)},${Math.round(42+205*light)},${Math.round(64+185*light)})`;
     });
+    let phase=0,cy=1,sy=0,cx=1,sx=0;
     const project=(u:number,v:number):Point=>{
-      const phase=time*.055,twist=u*2+phase;
+      const twist=u*2+phase;
       const radius=variant==="knot"?1.8+.12*Math.cos(u*2):1.9+.1*Math.cos(u*3);
       let x=radius*Math.cos(u)+Math.cos(twist)*v*.3;
       let y=radius*Math.sin(u)+Math.sin(twist)*v*.3;
       let z=variant==="knot"?.28*Math.sin(u*2)+v*.3:.18*Math.sin(u*3)+v*.45;
       if(variant==="stream"){x=(u/Math.PI-1)*3.6;y=Math.sin(u*.9+phase+v*1.4)*.6+v*.4;z=Math.cos(u*1.2+phase+v)*.4;}
-      const yaw=variant==="stream"?.12+pose.current.x*.2:phase+.4+pose.current.x*.3;
-      const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(.85+pose.current.y*.18),sx=Math.sin(.85+pose.current.y*.18);
       const rotated=x*cy+z*sy;z=-x*sy+z*cy;x=rotated;
       const vertical=y*cx-z*sx;z=y*sx+z*cx;y=vertical;
       const scale=Math.min(width/(variant==="stream"?7.8:5.8),height/(variant==="stream"?2.3:3.6))*(5/(5-z*.24));
@@ -31,11 +30,17 @@ export default function LightStudy({ tone="silver", variant="knot" }: {tone?:"si
     const draw=()=>{
       if(width<2||height<2)return;
       ctx.clearRect(0,0,width,height);
+      phase=time*.055;
+      const yaw=variant==="stream"?.12+pose.current.x*.2:phase+.4+pose.current.x*.3;
+      cy=Math.cos(yaw);sy=Math.sin(yaw);cx=Math.cos(.85+pose.current.y*.18);sx=Math.sin(.85+pose.current.y*.18);
+      // Adjacent faces share their projected vertices and one rotation basis.
+      // Preserve the full tessellation while avoiding duplicate trigonometry.
+      const grid=Array.from({length:strands+1},(_,strand)=>Array.from({length:samples+1},(_,i)=>project(i/samples*Math.PI*2,strand/strands*2-1)));
       const faces:Array<{a:Point;b:Point;c:Point;d:Point;light:number;edge:boolean;flow:number}>=[];
       for(let strand=0;strand<strands;strand++){
-        const v=strand/strands*2-1,v2=(strand+1)/strands*2-1;let a=project(0,v),d=project(0,v2);
+        let a=grid[strand][0],d=grid[strand+1][0];
         for(let i=1;i<=samples;i++){
-          const u=i/samples*Math.PI*2,b=project(u,v),c=project(u,v2);
+          const u=i/samples*Math.PI*2,b=grid[strand][i],c=grid[strand+1][i];
           const tx=b.wx-a.wx,ty=b.wy-a.wy,tz=b.z-a.z,sx=d.wx-a.wx,sy=d.wy-a.wy,sz=d.z-a.z;
           let nx=ty*sz-tz*sy,ny=tz*sx-tx*sz,nz=tx*sy-ty*sx;const length=Math.hypot(nx,ny,nz)||1;nx/=length;ny/=length;nz/=length;
           const diffuse=Math.abs(nx*-.35+ny*-.55+nz*.75),specular=Math.pow(Math.abs(nx*-.15+ny*-.35+nz*.92),18.);

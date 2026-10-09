@@ -1,3 +1,4 @@
+import { getHandoff } from "./SceneHandoff";
 import { INDIA_PATH, airportPosition } from "./atlasGeometry";
 import type { RouteRow } from "./types";
 
@@ -92,6 +93,16 @@ export function createDepartureCinema(canvas:HTMLCanvasElement, onFrame:(time:nu
     // Optical veil and subtle vignette: no screen flash or strobing.
     const veil=ease(3.3,4.15,t)*(1-ease(4.15,4.9,t));ctx.fillStyle=`rgba(181,202,218,${veil*.055})`;ctx.fillRect(0,0,width,height);
     const vignette=ctx.createRadialGradient(cx,height*.46,height*.14,cx,height*.5,Math.max(width,height)*.72);vignette.addColorStop(0,"#01050b00");vignette.addColorStop(1,"#01050be6");ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
+    const handoff=getHandoff(),blend=ease(8.45,9.4,t);
+    if(handoff&&blend>0){
+      const r=handoff.rect;
+      ctx.fillStyle=`rgba(8,13,24,${blend})`;ctx.fillRect(0,0,width,height);
+      ctx.globalAlpha=blend;
+      const x=cx+(r.left+r.width/2-cx)*blend,y=height*.5+(r.top+r.height/2-height*.5)*blend;
+      const scale=.86+.14*blend;
+      ctx.drawImage(handoff.image,x-r.width*scale/2,y-r.height*scale/2,r.width*scale,r.height*scale);ctx.globalAlpha=1;
+      canvas.dataset.handoff="workspace";
+    }
     canvas.dataset.cinemaTime=t.toFixed(3);canvas.dataset.cinemaStage=cinemaStage(t);canvas.dataset.cinemaFrame=String(++frame);onFrame(t);
   }
   function tick(now:number) {

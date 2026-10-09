@@ -60,7 +60,11 @@ export default function App() {
   const [refresh,setRefresh] = useState(0); const [range,setRange] = useState<number|null>(null);
   const [mobileNav,setMobileNav] = useState(false); const [searchOpen,setSearchOpen] = useState(false); const [quickSearch,setQuickSearch] = useState("");
   const [notice,setNotice] = useState("");
+  const [observationDate,setObservationDate]=useState<string|null>(null);
+  const [coverageFocus,setCoverageFocus]=useState<"all"|"available"|"unavailable">("all");
+  const [methodStep,setMethodStep]=useState(-1);
   const [sceneHistory,setSceneHistory] = useState<SpatialPoint[]>([]);
+  const [historyDate,setHistoryDate] = useState<string|null>(null);
   const [offline,setOffline] = useState(!navigator.onLine);
   const visibleData = data && data.route===route && data.airline===airline && data.horizon===horizon ? data : null;
   const atlasRoutes = useMemo(() => visibleData?.routes || [], [visibleData]);
@@ -68,6 +72,8 @@ export default function App() {
   const configuredRoutes = config?.routes || data?.routes || [];
   const horizons = config?.horizons || data?.horizons.map(h=>h.horizon) || [1,7,15,30,45];
   const filteredTrend = useMemo(()=>trendWindow(visibleData?.trend || [],range),[visibleData,range]);
+  const observation=filteredTrend.find(p=>p.date===observationDate) || null;
+  useEffect(()=>setObservationDate(null),[horizon,route,airline,refresh,range]);
   const carriers = new Set(visibleData?.routes.flatMap(r=>r.airlines) || []);
   useEffect(() => {
     const content = overviewContent.current;
@@ -109,7 +115,7 @@ export default function App() {
   return <>{booting&&<DepartureLoader dataReady={!loading} sceneReady={sceneReady} failed={!!error} routes={atlasRoutes} onFinish={finishBootstrap}/>}<div className="app-shell" ref={shell} inert={booting} aria-hidden={booting||undefined}><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}}>Skip to content</a>
     
     <div className="workspace"><header className="topbar">
-      <div className="masthead-brand"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} aria-controls="mobile-navigation" onClick={()=>setMobileNav(v=>!v)}><Icon name="menu"/></button><a className="brand" aria-label="Aerostat home" href="#overview" onClick={e=>{e.preventDefault();navigate("overview");}}><span className="brand-symbol"><Icon name="plane" size={23}/></span><span>aerostat<span className="brand-period">/</span></span></a></div>
+      <div className="masthead-brand"><button className="icon-button mobile-menu" aria-label="Open navigation" aria-expanded={mobileNav} aria-controls="mobile-navigation" onClick={()=>setMobileNav(v=>!v)}><Icon name="menu"/></button><a className="brand" aria-label="Aerostat home" href="#overview" onClick={e=>{e.preventDefault();navigate("overview");}}><span className="brand-symbol"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 16 5 26 26M10 20h12M5 13h22" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth=".6"/></svg></span><span>aerostat<span className="brand-period">/</span></span></a></div>
       <nav className="desktop-navigation" aria-label="Primary navigation">{views.map(v=><a key={v.id} aria-label={v.label} href={`#${v.id}`} className={view===v.id?"active":""} aria-current={view===v.id?"page":undefined} onClick={e=>{e.preventDefault();navigate(v.id);}}><Icon name={v.icon} size={16}/><span>{v.label}</span></a>)}<NavigationIndicator view={view}/></nav>
       <div className="topbar-actions"><button className="icon-button site-motion-toggle" aria-label={motionEnabled ? "Pause site animations" : "Resume site animations"} aria-pressed={!motionEnabled} disabled={window.matchMedia("(prefers-reduced-motion: reduce)").matches} title={window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "Reduced motion is enabled on your device" : motionEnabled ? "Pause site animations" : "Resume site animations"} onClick={() => setMotionPaused(motionEnabled)}><Icon name={motionEnabled ? "pause" : "play"} size={16}/></button><button className="quick-search-button" onClick={()=>{setQuickSearch("");setSearchOpen(true);}} aria-label="Quick navigation"><Icon name="search" size={17}/><kbd>Ctrl K</kbd></button><span className={`mode-status ${visibleData?.data_mode==="demo"?"demo":error||offline?"unavailable":""}`}><span className="status-dot"/>{offline?"Offline":modeLabel}</span></div>
     </header>
@@ -126,12 +132,12 @@ export default function App() {
         {visibleData?<div className="snapshot-strip" aria-label="Snapshot context"><span><span className="status-dot"/>{visibleData.data_mode === "demo" ? "SIMULATED SNAPSHOT" : "OBSERVATION SNAPSHOT"}</span><span><Icon name="clock" size={14}/><strong>{dateLabel(visibleData.latest_date)}</strong></span><span>{visibleData.source_ids.map(sourceName).join(", ")}</span><button onClick={() => navigate("quality")}>Data quality<Icon name="arrow" size={14}/></button></div>:<div className="snapshot-strip" role="status"><span>{loading?"UPDATING SCOPE":"SCOPE UNAVAILABLE"}</span><span>T+{horizon} / {route==="ALL"?"Route basket":route}</span></div>}
         {loading&&!visibleData&&<div style={{minHeight:overviewHeight.current||undefined}}><LoadingDashboard/></div>}
       </>}
-      <AtlasExperience routes={atlasRoutes} selected={route} onSelect={selectRoute} pending={loading&&!visibleData} chapter={view} data={visibleData} history={sceneHistory} onSettled={sceneSettled} covered={booting}/>
-      {visibleData&&visibleData.data_mode!=="empty"&&view==="overview"&&<div ref={overviewContent}><Overview data={visibleData} loading={loading} points={filteredTrend} range={range} onRange={setRange} onRoute={selectRoute} onHorizon={selectHorizon} onNavigate={navigate}/></div>}
+      <AtlasExperience routes={atlasRoutes} selected={route} onSelect={selectRoute} pending={loading&&!visibleData} chapter={view} data={visibleData} history={sceneHistory} historyDate={historyDate} onSettled={sceneSettled} covered={booting} observation={observation} methodStep={methodStep} onMethodStep={setMethodStep} coverageFocus={coverageFocus}/>
+      {visibleData&&visibleData.data_mode!=="empty"&&view==="overview"&&<div ref={overviewContent}><Overview data={visibleData} loading={loading} points={filteredTrend} selectedDate={observation?.date || null} onObservationSelect={setObservationDate} range={range} onRange={setRange} onRoute={selectRoute} onHorizon={selectHorizon} onNavigate={navigate}/></div>}
       {visibleData&&visibleData.data_mode!=="empty"&&view==="routes"&&<div className="view-content"><div className="route-page-summary"><span><Icon name="route"/> {visibleData.routes.length} routes in view</span><span><Icon name="plane"/> {carriers.size} observed airlines</span><span><Icon name="clock"/> {dateLabel(visibleData.latest_date)}</span></div><RouteExplorer data={visibleData} onSelect={r=>{selectRoute(r);navigate("overview");}}/></div>}
-      {visibleData&&visibleData.data_mode!=="empty"&&view==="quality"&&<Quality data={visibleData}/>}
-      {view==="history"&&<Suspense fallback={<Loader/>}><HistoricalBenchmark key={refresh} onSceneData={setSceneHistory}/></Suspense>}
-      {view==="method"&&<Methodology/>}
+      {visibleData&&visibleData.data_mode!=="empty"&&view==="quality"&&<Quality data={visibleData} focus={coverageFocus} onFocus={setCoverageFocus}/>}
+      {view==="history"&&<Suspense fallback={<Loader/>}><HistoricalBenchmark key={refresh} onSceneData={setSceneHistory} selectedDate={historyDate} onInspect={setHistoryDate}/></Suspense>}
+      {view==="method"&&<Methodology selectedStep={methodStep} onStep={setMethodStep}/>}
       <footer className="workspace-footer"><span><span className="footer-dot"/> AEROSTAT / INDIA</span><span>Research in motion.</span><button onClick={()=>navigate("method")}>Methodology & data notes<Icon name="up" size={13}/></button></footer>
       </main>
     </div>
