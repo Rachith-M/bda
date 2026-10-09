@@ -22,7 +22,7 @@ const changedPixels=(a,b)=>page.evaluate(async sources=>{
  return changed;
 },[a.toString('base64'),b.toString('base64')]);
 try{
- await page.goto(process.env.APP_URL||'http://localhost:5173');
+ await page.goto(process.env.APP_URL||'http://localhost:5174');
  await page.locator('.atlas-experience[data-ready=true]').waitFor({timeout:60000});
  await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});
  await page.waitForFunction(()=>document.querySelector('.atlas-host')?.dataset.sceneState==='assembled');

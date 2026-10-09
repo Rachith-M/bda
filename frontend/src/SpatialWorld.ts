@@ -4,6 +4,7 @@ import type { MonthlyPoint } from "./lib";
 import { ribbonGeometry } from "./ribbonGeometry";
 import { createRouteRibbon } from "./routeRibbon";
 import { createOpticalInstrument,combineStaticInstruments } from "./OpticalInstrument";
+import { createInstrumentBed } from "./InstrumentEnvironment";
 
 export type WorldChapter = "overview" | "routes" | "history" | "quality" | "method";
 export type SpatialPoint = Pick<MonthlyPoint,"date"|"index">;
@@ -15,6 +16,9 @@ export function createSpatialWorld(scene: THREE.Scene) {
   const root=new THREE.Group();scene.add(root);
   const archive=new THREE.Group(),observatory=new THREE.Group(),machine=new THREE.Group();
   root.add(archive,observatory,machine);
+  const coverageBed=createInstrumentBed(observatory,7.2,5.5);coverageBed.position.set(1.8,-.6,0);
+  const methodBed=createInstrumentBed(machine,9.6,3.35);methodBed.position.set(.6,-.4,0);
+  const archiveBed=createInstrumentBed(archive,9.2,43);archiveBed.position.set(1.9,-1.7,-17);
 
   // A shader-lit floor replaces a flat grid with flowing reflected light.
   const floorMaterial=new THREE.ShaderMaterial({

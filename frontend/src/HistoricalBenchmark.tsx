@@ -5,6 +5,7 @@ import { DataZoomComponent, GridComponent, TooltipComponent, MarkLineComponent }
 import { SVGRenderer } from "echarts/renderers";
 import Icon from "./Icon";
 import { useMotionEnabled } from "./motion";
+import { traceMeasuredSeries } from "./chartTrace";
 import { dateLabel, downloadCsv, getJson, monthlySeries, number, type MonthlyPoint } from "./lib";
 echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent, SVGRenderer]);
 import type { SpatialPoint } from "./SpatialWorld";
@@ -38,7 +39,7 @@ export default function HistoricalBenchmark({onSceneData,selectedDate=null,onIns
   useEffect(() => {
     if (!element.current || !visible.length) return;
     const chart = echarts.init(element.current,undefined,{renderer:"svg"});instance.current=chart; const lookup = new Map(series.map(p => [p.date,p.index]));
-    chart.setOption({ animation: motionEnabled, animationDuration:750, animationDurationUpdate:350, animationEasing:"cubicOut",
+    chart.setOption({ animation: false,
       grid:{left:44,right:20,top:22,bottom:75},
       tooltip:{trigger:"axis",renderMode:"richText",backgroundColor:"#142238",borderWidth:0,padding:12,textStyle:{color:"#fff",fontFamily:"DM Sans, Segoe UI, sans-serif",fontSize:12},formatter:(items:unknown)=>{const p=(items as {axisValue:string}[])[0];const value=p&&lookup.get(p.axisValue);return p?`${dateLabel(p.axisValue,true)}\n${value==null?"Absent from source response":`MoSPI airfare CPI · ${value.toFixed(1)}`}`:"";}},
       xAxis:{type:"category",boundaryGap:false,data:series.map(p=>p.date),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:"#a6b4c7",fontFamily:"DM Mono, Consolas, monospace",fontSize:11,hideOverlap:true,formatter:(v:string)=>dateLabel(v,true)}},
@@ -46,7 +47,8 @@ export default function HistoricalBenchmark({onSceneData,selectedDate=null,onIns
       dataZoom:[{type:"slider",bottom:8,height:24,borderColor:"#2b384a",fillerColor:"rgba(213,163,107,.15)",handleStyle:{color:"#d5a36b",borderColor:"#d5a36b"},dataBackground:{lineStyle:{color:"#8e755b"},areaStyle:{color:"#28221c"}},selectedDataBackground:{lineStyle:{color:"#d5a36b"},areaStyle:{color:"#493727"}},textStyle:{color:"#a6b4c7",fontSize:9},brushSelect:false}],
       series:[{name:"Official airfare CPI",type:"line",smooth:false,showSymbol:visible.length<15,symbolSize:5,connectNulls:false,data:series.map(p=>p.index),lineStyle:{color:"#edbf84",width:2.5,shadowBlur:9,shadowColor:"rgba(237,191,132,.3)"},itemStyle:{color:"#edbf84"},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:"rgba(213,163,107,.16)"},{offset:1,color:"rgba(188,147,94,.01)"}])}}],
     });
-    const observer=new ResizeObserver(()=>chart.resize()); observer.observe(element.current);return()=>{observer.disconnect();chart.dispose();instance.current=null;};
+    const releaseTrace=traceMeasuredSeries(element.current,"#edbf84",motionEnabled);
+    const observer=new ResizeObserver(()=>chart.resize()); observer.observe(element.current);return()=>{releaseTrace();observer.disconnect();chart.dispose();instance.current=null;};
   },[series,visible,motionEnabled]);
   useEffect(()=>{instance.current?.setOption({series:[{markLine:{silent:true,symbol:"none",animation:false,lineStyle:{color:"#f4d4a6",width:1,type:"solid"},label:{show:false},data:inspected?[{xAxis:inspected.date}]:[]}}]});},[inspected,series,visible,motionEnabled]);
   return <section className="surface historical-panel" aria-label="Official historical airfare benchmark">

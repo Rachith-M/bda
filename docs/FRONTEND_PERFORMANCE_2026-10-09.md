@@ -30,6 +30,39 @@ Three.js and ECharts remain lazy; build advisories remain for the roughly 722 kB
 Physical-device validation, manual screen-reader conformance and hosted Core Web Vitals remain outside what this local headless environment can establish.
 Sound remains deferred. Raw screenshots and measurement JSON are intentionally ignored under .preview/.
 
+## Crafted instrument environment
+
+The final instrument pass was measured against a Vite production build served
+on 5174 with the disposable API on 8001. Native headless Chromium used Intel Iris
+Xe / ANGLE D3D11. Each of eight scenes was sampled for ten seconds after warm-up
+at 1440 and 390 CSS pixels, with a 1.5 device-scale factor. Observed submissions
+were 60.04-60.13 renders/second; all sixteen windows had zero intervals above
+34ms and zero JavaScript long tasks. P95 intervals were approximately 17.6-20.3ms.
+The network/portrait use 61/63 draws on desktop; methodology uses 25 on its
+existing direct-rendering path. Other desktop scenes retain HDR diffusion.
+
+These measurements include browser scheduling, not GPU timer-query durations.
+The narrow cases use this laptop GPU, not a physical phone. This is no universal
+60 FPS or hosted Web Vitals guarantee, and the earlier samples are not a
+controlled before/after comparison. Raw measurements are in the ignored
+`.preview/final-review/instruments-performance.json`.
+
+Production TypeScript/build, all seventeen functional/GPU suites and the expanded
+cadence harness pass. Checks cover real housing pixels and GPU disposal, linked
+route preview without requests, exact fares/indices, SVG trace/pause, geography,
+lighting stability, persistent context, startup, WCAG, keyboard, offline/error
+states, reduced motion and responsive composition. A narrow paused portrait
+return timed out once and passed its isolated rerun; diagnostics are retained.
+All browser/GPU scripts now default to the disposable 5174/8001 fixture rather
+than the normal research service. No observations or collector behavior changed.
+
+Final main entry is 340.93kB / 106.43kB gzip, CSS 132.83kB / 24.92kB gzip,
+lazy graphics 739.04kB / 200.99kB gzip, and shared lazy chart code 520.55kB /
+176.99kB gzip. Existing large-chunk advisories remain. The instrument pass adds
+no dependencies, external assets, extra WebGL contexts or shadow-map passes.
+Sound, physical-device validation, manual screen-reader verification and hosted
+Core Web Vitals remain deferred/unmeasured.
+
 ## Physical observatory extension
 
 The subsequent Oryzo-inspired pass adds portrait/archive approaches and machined

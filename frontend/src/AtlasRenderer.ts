@@ -5,6 +5,7 @@ import { createRouteConnection } from "./RouteConnection";
 import { createAtmosphere } from "./Atmosphere";
 import { createRouteFocus } from "./RouteFocus";
 import { createRoutePortrait } from "./RoutePortrait";
+import { createAtlasEnvironment } from "./InstrumentEnvironment";
 import { createSceneTransition } from "./SceneTransition";
 import { createNightDeparture, DEPARTURE_DURATION } from "./NightDeparture";
 import { INDIA_POINTS, airportPosition, schematicPosition, easeOutCubic } from "./atlasGeometry";
@@ -86,6 +87,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   const beaconTexture=new THREE.CanvasTexture(beaconImage);
 
   const liquid = createLiquidSurface(world);
+  const atlasEnvironment = createAtlasEnvironment(world);
   host.dataset.artDirection = "liquid-atlas";
   host.dataset.surfaceVertices = String(liquid.vertices);
 
@@ -116,7 +118,9 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   const archiveCenter=new THREE.Vector3(),archiveEye=new THREE.Vector3(),archiveLook=new THREE.Vector3();
   let manualCamera=false,selectionAge=2;
   const fitPoint = new THREE.Vector3();
+  const lightingColor = new THREE.Color(), lightingRim = new THREE.Color();
   const coastalPoints = INDIA_POINTS.map(point => { const [x,z] = schematicPosition(point); return new THREE.Vector3(x,.55,z); });
+  const networkFitPoints = [...coastalPoints, ...atlasEnvironment.fitPoints];
   const globeFitPoints=Array.from({length:96},(_,i)=>{const lat=Math.acos(1-2*(i+.5)/96),lon=i*2.399963;return new THREE.Vector3(Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon)).multiplyScalar(4.55);});
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   const labelElements = new Map<string, HTMLElement>();
@@ -256,18 +260,20 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     const measure=()=>{
       left=Infinity;right=-Infinity;top=Infinity;bottom=-Infinity;
       const lowerLayer=Math.min(-liquid.layerDepth(),-.72);
-      const points=globalPerspective?globeFitPoints:coastalPoints;
-      points.forEach(point=>{
+      const points=globalPerspective?globeFitPoints:networkFitPoints;
+      points.forEach((point,index)=>{
         // Fit separated contour layers too, including the southern island group.
-        for(let layer=0;layer<(globalPerspective?1:2);layer++){
-          fitPoint.copy(point);if(!globalPerspective)fitPoint.y=layer?lowerLayer:.55;fitPoint.applyMatrix4(world.matrixWorld).project(camera);
+        const geographic=!globalPerspective&&index<coastalPoints.length;
+        for(let layer=0;layer<(geographic?2:1);layer++){
+          fitPoint.copy(point);if(geographic)fitPoint.y=layer?lowerLayer:.55;fitPoint.applyMatrix4(world.matrixWorld).project(camera);
           const x=(fitPoint.x*.5+.5)*width,y=(-fitPoint.y*.5+.5)*height;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
         }
       });
     };
     const project=(distance:number)=>{
       camera.clearViewOffset();
-      camera.position.set((4.8+entry*7-Math.sin(journey*Math.PI)*6+journey*3+cameraCue.x)*distance,(16-entry*7-journey*6+cameraCue.y)*distance,(11.5+entry*8+journey*3+cameraCue.z)*distance);
+      const approach=(1-sceneTransition.progress())*2;
+      camera.position.set((4.8+entry*7-Math.sin(journey*Math.PI)*6+journey*3+cameraCue.x+approach)*distance,(16-entry*7-journey*6+cameraCue.y)*distance,(11.5+entry*8+journey*3+cameraCue.z+approach)*distance);
       if(globalPerspective)camera.position.set(4.8*distance,8*distance,16*distance);
       camera.lookAt(0,0,0);camera.updateMatrixWorld(true);measure();
       return right-left<=safe.right-safe.left && bottom-top<=safe.bottom-safe.top;
@@ -322,7 +328,14 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     const openingLayers = Math.sin(clamp((intro-1.05)/2.15,0,1)*Math.PI)*.45;
     const airportReveal = THREE.MathUtils.smoothstep(intro,1.9,2.6);
     liquid.update(time,assembly,Math.max(openingLayers,explosion,THREE.MathUtils.smoothstep(journey,.6,1)),coast,clamp((intro-1.1)/1.85,0,1));
+    atlasEnvironment.update(world.visible&&!globalPerspective, liquid.layerDepth(), portrait.active()?1:0);
+    host.dataset.instrumentBed=world.visible&&!globalPerspective?"graphite-recess":"hidden";
     key.position.set(8-15*assembly,6+9*assembly,-4+11*assembly);
+    // Broad photographic lighting follows the same chapter clock as the camera reveal.
+    lightingColor.set(chapter==="history"?"#ffe0b2":chapter==="quality"?"#dbefe7":"#faf0dd");
+    lightingRim.set(chapter==="history"?"#abbcd7":chapter==="quality"?"#9fcebf":"#94bce8");
+    key.color.lerp(lightingColor,moving?damping:1);rim.color.lerp(lightingRim,moving?damping:1);
+    scene.environmentIntensity=THREE.MathUtils.lerp(scene.environmentIntensity,portrait.active()?1.16:chapter==="method"?.85:1,moving?damping:1);
     host.dataset.openingPhase=intro<.65?"runway":intro<1.45?"lift":intro<2?"coast":intro<2.45?"surface":intro<DEPARTURE_DURATION?"routes":"ready";
     host.dataset.openingTime=intro.toFixed(3);
     host.dataset.airportReveal=airportReveal.toFixed(3);
@@ -371,7 +384,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
         points.forEach(p=>{fitPoint.copy(p).project(camera);const x=(fitPoint.x*.5+.5)*width,y=(-fitPoint.y*.5+.5)*height;bounds.left=Math.min(bounds.left,x);bounds.right=Math.max(bounds.right,x);bounds.top=Math.min(bounds.top,y);bounds.bottom=Math.max(bounds.bottom,y);});
       };
       const project=(distance:number)=>{
-        camera.clearViewOffset();camera.position.set(5*distance,3.4*distance+1.4,12*distance);camera.lookAt(.6,1.4,0);camera.updateMatrixWorld(true);measure();
+        camera.clearViewOffset();camera.position.set((5+(1-chapterProgress)*1.2)*distance,3.4*distance+1.4,12*distance);camera.lookAt(.6,1.4,0);camera.updateMatrixWorld(true);measure();
         return bounds.right-bounds.left<=safe.right-safe.left&&bounds.bottom-bounds.top<=safe.bottom-safe.top;
       };
       // Reuse the fit while it remains safe; moving sculpture bounds still get

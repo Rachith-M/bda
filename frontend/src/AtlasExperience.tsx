@@ -22,9 +22,9 @@ const chapters = {
   method: ["THE COMPARABILITY ENGINE", "An observation.", "A measured signal.", "Follow the journey from a source quote to a comparable index."],
 } as const;
 const phases = ["Atlas", "Connections", "Depth"];
-type Props = { routes: RouteRow[]; selected: string; onSelect: (route: string) => void; pending?: boolean; chapter?: WorldChapter; data?: DashboardData | null; history?: SpatialPoint[]; historyDate?:string|null; onSettled?: () => void; covered?: boolean; observation?: DashboardData["trend"][number] | null; coverageFocus?:"all"|"available"|"unavailable"; methodStep?:number; onMethodStep?:(step:number)=>void };
+type Props = { externalHighlight?:string|null; routes: RouteRow[]; selected: string; onSelect: (route: string) => void; pending?: boolean; chapter?: WorldChapter; data?: DashboardData | null; history?: SpatialPoint[]; historyDate?:string|null; onSettled?: () => void; covered?: boolean; observation?: DashboardData["trend"][number] | null; coverageFocus?:"all"|"available"|"unavailable"; methodStep?:number; onMethodStep?:(step:number)=>void };
 
-export default function AtlasExperience({ routes, selected, onSelect, pending = false, chapter = "overview", data = null, history = [], historyDate=null, onSettled, covered = false, observation=null, methodStep=-1, onMethodStep, coverageFocus="all" }: Props) {
+export default function AtlasExperience({ externalHighlight=null, routes, selected, onSelect, pending = false, chapter = "overview", data = null, history = [], historyDate=null, onSettled, covered = false, observation=null, methodStep=-1, onMethodStep, coverageFocus="all" }: Props) {
   const host = useRef<HTMLDivElement>(null), labels = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
   const routeFocus = useRef<{ code: string; element: Element } | null>(null);
@@ -53,7 +53,8 @@ export default function AtlasExperience({ routes, selected, onSelect, pending = 
   useEffect(()=>{controller.current?.inspectStep(methodStep);},[methodStep,ready]);
   const [opening, setOpening] = useState(false);
   const skipButton = useRef<HTMLButtonElement>(null), resetButton = useRef<HTMLButtonElement>(null);
-  const preview = routes.find(route => route.route === portraitRoute) || routes.find(route => route.route === hovered) || routes.find(route => route.route === selected) || routes[0];
+  useEffect(()=>{controller.current?.hover(externalHighlight || hovered);},[externalHighlight,hovered,ready]);
+  const preview = routes.find(route => route.route === portraitRoute) || routes.find(route => route.route === (externalHighlight || hovered)) || routes.find(route => route.route === selected) || routes[0];
   const previewIndex=preview?routes.indexOf(preview):-1;
   const cyclePortrait=(direction:number)=>{if(routes.length)setPortraitRoute(routes[(previewIndex+direction+routes.length)%routes.length].route);};
   const inspector = useRef<HTMLDivElement>(null);

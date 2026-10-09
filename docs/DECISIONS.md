@@ -1,5 +1,31 @@
 # Decisions
 
+## ADR-036 - Crafted aviation instrument environment (9 October 2026)
+
+Extend the current dark observatory rather than replacing its layout. A locally
+authored graphite well, beveled metal rim, captive fasteners and engraved edge
+give the India atlas a physical setting. Fit the entire housing and original
+geography on responsive network views; route portraits deliberately approach
+the original calibrated connection. The bed descends beneath separated contour
+layers. Route mounts have physical thickness and a camera bearing derived from
+their actual endpoints. Archive, coverage and method use the same material craft.
+
+Screen-derivative filtering controls material brushing at a distance. Contact
+footprints use local geometry/shaders rather than extra shadow-map passes.
+Scene reveals and camera approaches share one progress clock; broad studio light
+colors follow the requested chapter. Navigation and values still commit at once.
+Hover/keyboard preview connects existing route cards and table controls to the
+atlas independently of API filters. Charts reveal their already measured SVG
+strokes, preserving gaps and immediately settling for inspection or site pause.
+Keep the restored Aerostat letters, current startup dissolve, 2D fallback,
+reduced motion and one persistent WebGL context. No sound, additional dependency,
+external artwork, backend change or research-store mutation.
+
+Verify actual housing pixels/disposal, full responsive bounds, linked preview
+without new requests, exact fares/indices, SVG trace/pause, geographic contour,
+connection lighting, startup, accessibility and rendering cadence. Local
+headless cadence does not certify physical-phone FPS or hosted Core Web Vitals.
+
 ## ADR-035 - Continuous startup choreography (9 October 2026)
 
 Keep the existing 9.4-second aviation film and all readiness, skip, pause,

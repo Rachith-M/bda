@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -13,7 +13,7 @@ const ready=async()=>{await page.locator('.atlas-experience[data-ready=true]').w
 const stage=page.locator('.atlas-host');
 try{
  const response=page.waitForResponse(r=>r.url().includes('/api/dashboard?')&&r.ok());
- await page.goto(process.env.APP_URL||'http://localhost:5173');const dashboard=await(await response).json();await ready();
+ await page.goto(process.env.APP_URL||'http://localhost:5174');const dashboard=await(await response).json();await ready();
  await page.waitForFunction(()=>document.querySelector('.atlas-host')?.dataset.sceneState==='assembled');
  assert.equal(await stage.getAttribute('data-art-direction'),'liquid-atlas');
  assert.equal(Number(await page.locator('.atlas-index>strong').textContent()),dashboard.summary.index,'Hero index comes from the selected API scope');

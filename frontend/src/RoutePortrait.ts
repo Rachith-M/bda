@@ -1,11 +1,16 @@
 import * as THREE from "three";
 import { createOpticalInstrument } from "./OpticalInstrument";
+import { machinedMetal } from "./InstrumentMaterials";
 
 /** Close inspection of the existing calibrated arc; never substitutes geography. */
 export function createRoutePortrait(parent: THREE.Group) {
   const root=new THREE.Group();parent.add(root);root.visible=false;
   const mounts=[createOpticalInstrument(.48,true),createOpticalInstrument(.48,true)];
   mounts.forEach(mount=>{mount.rotation.x=-Math.PI/2;root.add(mount);});
+  const pedestals=mounts.map(()=>{
+    const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.32,.36,.26,48),machinedMetal("#354557",.42));
+    root.add(mesh);return mesh;
+  });
   const samples=Array.from({length:49},()=>new THREE.Vector3());
   const worldPoints=Array.from({length:49},()=>new THREE.Vector3());
   const endpointPoints=Array.from({length:16},()=>new THREE.Vector3()),endpointWorld=endpointPoints.map(()=>new THREE.Vector3());
@@ -25,7 +30,8 @@ export function createRoutePortrait(parent: THREE.Group) {
         value.getPoints(48).forEach((p,i)=>samples[i].copy(p));
         mounts[0].position.copy(value.v0);mounts[1].position.copy(value.v3);
         mounts.forEach(mount=>{mount.position.y=.39;});
-        endpointPoints.forEach((p,i)=>{const endpoint=i<8?value.v0:value.v3,j=i%8;p.set(endpoint.x+(j%2?1:-1)*.62,j<4?.39:.64,endpoint.z+(Math.floor(j/2)%2?1:-1)*.62);});
+        pedestals.forEach((mount,i)=>{mount.position.copy(i?value.v3:value.v0);mount.position.y=.24;});
+        endpointPoints.forEach((p,i)=>{const endpoint=i<8?value.v0:value.v3,j=i%8;p.set(endpoint.x+(j%2?1:-1)*.62,j<4?.1:.66,endpoint.z+(Math.floor(j/2)%2?1:-1)*.62);});
       }
     },
     active(){return requested;},
@@ -57,7 +63,9 @@ export function createRoutePortrait(parent: THREE.Group) {
         worldPoints.forEach(include);endpointWorld.forEach(include);
       };
       const project=(distance:number)=>{
-        candidate.clearViewOffset();eye.set(2.2,5.6,7.6).normalize().multiplyScalar(distance).add(center);
+        // The bearing of the actual connection authors its close-up angle.
+        const bearing=Math.atan2(curve!.v3.x-curve!.v0.x,curve!.v3.z-curve!.v0.z);
+        candidate.clearViewOffset();eye.set(2.2+Math.cos(bearing)*1.2,5.6,7.6+Math.sin(bearing)*.8).normalize().multiplyScalar(distance).add(center);
         candidate.position.copy(eye);candidate.lookAt(center);candidate.updateMatrixWorld(true);measure();
         return bounds.right-bounds.left<=safe.right-safe.left&&bounds.bottom-bounds.top<=safe.bottom-safe.top;
       };

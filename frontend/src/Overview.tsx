@@ -18,11 +18,12 @@ type Props = {
   range: number | null;
   onRange: (range: number | null) => void;
   onRoute: (route: string) => void;
+  onPreview: (route: string|null) => void;
   onHorizon: (horizon: number) => void;
   onNavigate: (view: "history" | "quality" | "method") => void;
 };
 
-export default function Overview({ data, loading, points, selectedDate, onObservationSelect, range, onRange, onRoute, onHorizon, onNavigate }: Props) {
+export default function Overview({ data, loading, points, selectedDate, onObservationSelect, range, onRange, onRoute, onPreview, onHorizon, onNavigate }: Props) {
   const fares = data.routes.filter(r => r.fare !== null);
   const representative = fares.length ? fares.reduce((sum, r) => sum + r.fare!, 0) / fares.length : null;
   const carriers = new Set(data.routes.flatMap(r => r.airlines));
@@ -45,7 +46,7 @@ export default function Overview({ data, loading, points, selectedDate, onObserv
     <div className="section-heading"><span className="eyebrow">02 / FARE STRUCTURE</span><span>Different windows. Separate comparisons.</span></div>
     <div className="secondary-grid"><BookingWindows data={data} onSelect={onHorizon}/><section className="insight-panel"><div className="insight-top"><span className="eyebrow">THE LONGER VIEW</span><Icon name="history" size={22}/></div><h2>A daily signal.<br/>A decade of context.</h2><p>Step back with the official monthly airfare CPI. Explore published values, time periods and gaps.</p><div className="benchmark-identity"><LightStudy tone="amber"/><span>MoSPI</span><span>MONTHLY CPI<br/>2012 = 100</span></div><button className="button button-dark" onClick={() => onNavigate("history")}>Explore historical benchmark<Icon name="arrow" size={16}/></button><small>Independent of the daily research index</small></section></div>
     <div className="section-heading"><span className="eyebrow">03 / ROUTE INTELLIGENCE</span><span>From the network to the individual fare.</span></div>
-    <RouteExplorer data={data} onSelect={onRoute} compact/>
+    <RouteExplorer data={data} onSelect={onRoute} onPreview={onPreview} compact/>
     <div className="scope-note"><Icon name="info" size={17}/><p>{data.source_ids.map(sourceName).join(", ")} · Search quotes from a configured domestic sample. Equal route weights. This is a research index, not an official CPI release.</p><button onClick={() => onNavigate("method")}>Read the method<Icon name="arrow" size={15}/></button></div>
   </div>;
 }

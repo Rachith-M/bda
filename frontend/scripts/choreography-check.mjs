@@ -12,7 +12,7 @@ const stage=page.locator('.atlas-host');
 const settled=()=>page.waitForFunction(()=>Number(document.querySelector('.atlas-host')?.dataset.chapterProgress)===1);
 try{
  await page.addInitScript(()=>{window.openingPhases=[];const sample=()=>{const phase=document.querySelector('.atlas-host')?.dataset.openingPhase;if(phase&&!(phase==='ready'&&!window.openingPhases.length)&&window.openingPhases.at(-1)!==phase)window.openingPhases.push(phase);requestAnimationFrame(sample);};requestAnimationFrame(sample);});
- await page.goto(process.env.APP_URL||'http://localhost:5173');await ready();
+ await page.goto(process.env.APP_URL||'http://localhost:5174');await ready();
  await page.locator('.departure-loader').waitFor({state:'detached'});
  assert.equal(await stage.getAttribute('data-opening-phase'),'ready','Page boot opens the settled map');
  await page.evaluate(()=>window.openingPhases=[]);

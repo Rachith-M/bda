@@ -12,6 +12,19 @@ Open http://localhost:5173. The API defaults to http://127.0.0.1:8000; override 
 
 ## Workspace
 
+The crafted instrument environment uses local beveled geometry, filtered metal
+finishes and contact footprints. The complete India atlas and instrument bed
+fit responsively; connection inspection approaches the original route endpoints.
+Route card/table hover and keyboard focus preview that connection without
+changing scope or fetching data. Measured chart strokes reveal on viewport entry;
+pause and inspection immediately expose the full line. Sound remains deferred.
+
+`npm run check:instruments` uses the disposable fixture API on port 8001 and Vite
+on 5174, alongside the existing browser/GPU checks. It verifies actual housing
+pixels/disposal, linked preview without requests, exact values, eight widths,
+persistent scene ownership and SVG trace/pause. Captures are ignored under
+`.preview/instruments/`.
+
 - Overview: measured index, coverage, booking windows and interactive route schematic.
 - Route explorer: search, sort, CSV export and underlying fare observations.
 - Historical benchmark: official monthly CPI, custom dates, zoom and exact monthly values.
@@ -132,7 +145,10 @@ npm run check:observatory
 ```
 
 Run browser checks against the disposable demo fixture, separate from the normal
-website and research database. From the repository root in one terminal:
+research service. All browser/GPU check scripts now default to
+`http://localhost:5174`; `APP_URL` can point at another isolated preview. Keep the
+normal workspace on 5173 backed by its research API on 8000.
+From the repository root in one terminal:
 
 ```powershell
 .venv\Scripts\python.exe frontend/scripts/fixture-api.py

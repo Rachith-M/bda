@@ -8,7 +8,7 @@ const page=await browser.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 try {
  await page.route('**/__route-lighting',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body></body></html>'}));
- await page.goto((process.env.APP_URL||'http://localhost:5173')+'/__route-lighting');
+ await page.goto((process.env.APP_URL||'http://localhost:5174')+'/__route-lighting');
  const results=await page.evaluate(async()=>{
   const THREE=await import('/node_modules/.vite/deps/three.js');
   const {createRouteConnection}=await import('/src/RouteConnection.ts');

@@ -10,7 +10,7 @@ const executablePath = process.env.BROWSER_PATH || [
   '/usr/bin/chromium', '/usr/bin/google-chrome',
 ].find(existsSync);
 assert(executablePath, 'Set BROWSER_PATH to an installed Chromium browser.');
-const base = process.env.APP_URL || 'http://localhost:5173';
+const base = process.env.APP_URL || 'http://localhost:5174';
 const screenshots = new URL('../../.preview/', import.meta.url);
 await mkdir(screenshots, { recursive: true });
 const browser = await chromium.launch({ executablePath, headless: true });
@@ -174,7 +174,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await navigate('Overview');
   // Controlled failure states use browser interception, never a research datastore mutation.
-  const dashboard = await page.evaluate(async base => (await fetch(`${base}/api/dashboard?horizon=7&route=ALL&airline=ALL`)).json(), process.env.API_URL || 'http://127.0.0.1:8000');
+  const dashboard = await page.evaluate(async base => (await fetch(`${base}/api/dashboard?horizon=7&route=ALL&airline=ALL`)).json(), process.env.API_URL || 'http://127.0.0.1:8001');
   // A partial snapshot must keep unavailable prices explicit on every layout.
   const firstRoute = dashboard.routes.map(r => r.route).sort()[0];
   await page.route('**/api/dashboard?**', route => route.fulfill({ json: {
