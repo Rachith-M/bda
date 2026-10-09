@@ -1,5 +1,8 @@
 import * as THREE from "three";
-import { createRouteRibbon } from "./routeRibbon";
+import { createOpticalPass } from "./OpticalPass";
+import { captureHandoff, releaseHandoff } from "./SceneHandoff";
+import { createGlobalNetwork } from "./GlobalNetwork";
+import { createRouteConnection } from "./RouteConnection";
 import { createAtmosphere } from "./Atmosphere";
 import { createRouteFocus } from "./RouteFocus";
 import { createSceneTransition } from "./SceneTransition";
@@ -11,6 +14,7 @@ import type { DashboardData, RouteRow } from "./types";
 import { createSpatialWorld, type WorldChapter, type SpatialPoint } from "./SpatialWorld";
 
 type Options = {
+  covered?: boolean;
   routes: RouteRow[];
   selected: string;
   paused: boolean;
@@ -24,7 +28,7 @@ type Options = {
   opening: boolean;
   onOpeningChange: (active: boolean) => void;
 };
-type RouteArt = { route: RouteRow; curve: THREE.CubicBezierCurve3; tube: THREE.Mesh<THREE.TubeGeometry, THREE.MeshStandardMaterial>; ribbon:ReturnType<typeof createRouteRibbon>; hit: THREE.Mesh; tracer: THREE.Group; selection:{value:number}; availability:{value:number}; focus:number };
+type RouteArt = { route: RouteRow; curve: THREE.CubicBezierCurve3; connection:ReturnType<typeof createRouteConnection>; hit: THREE.Mesh; tracer: THREE.Group; selection:{value:number}; focus:number };
 const clamp = THREE.MathUtils.clamp;
 
 export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, options: Options) {
@@ -38,6 +42,9 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   renderer.shadowMap.enabled = false;
   host.appendChild(renderer.domElement);
 
+  const optical = createOpticalPass(renderer);
+  renderer.info.autoReset=false;
+  let covered=!!options.covered, globalPerspective=false;
   const scene = new THREE.Scene();
   const atmosphere = createAtmosphere(scene);
   const spatial = createSpatialWorld(scene);
@@ -51,6 +58,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   const camera = new THREE.PerspectiveCamera(39, 1, .1, 90);
   const world = new THREE.Group();
   scene.add(world);
+  const globe=createGlobalNetwork(world);globe.routes(options.routes);
   const environments = new THREE.PMREMGenerator(renderer);
   const room = new THREE.Scene();room.background=new THREE.Color("#080f1c");
   // A dark photographic studio: narrow softboxes, rich reflections, no white walls.
@@ -71,7 +79,6 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   rim.position.set(7, 4, -9); scene.add(rim);
   const movingLight=new THREE.PointLight("#cfddf0",6,18,2);movingLight.position.set(-2,4,2);scene.add(movingLight);
   const routeClock={value:0};
-  const selectionClock={value:2};
   const beaconImage=document.createElement("canvas");beaconImage.width=beaconImage.height=64;
   const beaconContext=beaconImage.getContext("2d")!;
   const beaconGlow=beaconContext.createRadialGradient(32,32,0,32,32,32);
@@ -101,11 +108,12 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   let down: {x:number;y:number;id:number} | null = null, dragged = false, scrollProgress = 0;
   let targetPointerX = 0, targetPointerY = 0;
   let cameraDistance = 0;
+  let methodDistance=0;
   const cameraCue=new THREE.Vector3(),targetCameraCue=new THREE.Vector3();
-  const focusedTubeColor=new THREE.Color("#f0d3aa"),focusedRibbonColor=new THREE.Color("#e6cfb1");
   let manualCamera=false,selectionAge=2;
   const fitPoint = new THREE.Vector3();
   const coastalPoints = INDIA_POINTS.map(point => { const [x,z] = schematicPosition(point); return new THREE.Vector3(x,.55,z); });
+  const globeFitPoints=Array.from({length:96},(_,i)=>{const lat=Math.acos(1-2*(i+.5)/96),lon=i*2.399963;return new THREE.Vector3(Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon)).multiplyScalar(4.55);});
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   const labelElements = new Map<string, HTMLElement>();
   const labelPositions = new Map<string, THREE.Vector3>();
@@ -159,28 +167,15 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       const start = new THREE.Vector3(x1,.53,z1), end = new THREE.Vector3(x2,.53,z2);
       const distance = start.distanceTo(end), height = .9 + distance * .3;
       const curve = new THREE.CubicBezierCurve3(start, new THREE.Vector3(x1+(x2-x1)*.28,height,z1+(z2-z1)*.28), new THREE.Vector3(x1+(x2-x1)*.72,height,z1+(z2-z1)*.72), end);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve,80,.012,8,false), new THREE.MeshStandardMaterial({ color:route.available ? "#c6d7eb" : "#63728a", emissive:route.available ? "#98aecf" : "#000000", emissiveIntensity:.22, metalness:.35, roughness:.35, transparent:true, opacity:route.available ? .85 : .35 }));
       const selection={value:0};
-      const availability={value:route.available?1:0};
-      tube.material.onBeforeCompile=shader=>{
-        shader.uniforms.uRouteTime=routeClock;
-        shader.uniforms.uRouteOffset={value:i*.17};
-        shader.uniforms.uRouteFocus=selection;
-        shader.uniforms.uSelectionAge=selectionClock;
-        shader.uniforms.uRouteAvailable=availability;
-        shader.vertexShader="varying vec2 vRouteUv;\n"+shader.vertexShader;
-        shader.vertexShader=shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvRouteUv=uv;");
-        shader.fragmentShader="uniform float uRouteTime;uniform float uRouteOffset;uniform float uRouteFocus;uniform float uSelectionAge;uniform float uRouteAvailable;varying vec2 vRouteUv;\n"+shader.fragmentShader;
-        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>","float flow=pow(.5+.5*cos((vRouteUv.x-uRouteTime*.12-uRouteOffset)*6.283),26.);float arrival=exp(-pow((vRouteUv.x-uSelectionAge/1.1)*14.,2.))*(1.-step(1.1,uSelectionAge));outgoingLight+=vec3(.72,.51,.27)*(flow*(1.+uRouteFocus*1.6)+arrival*uRouteFocus*1.7)*uRouteAvailable;\n#include <opaque_fragment>");
-      };
-      routesGroup.add(tube);
-      const ribbon=createRouteRibbon(curve,routeClock,i*.17);routesGroup.add(ribbon);
+      const connection=createRouteConnection(curve,routeClock,i*.17);
+      connection.resize(host.clientWidth,host.clientHeight,renderer.getPixelRatio());routesGroup.add(connection.mesh);
       const hit = new THREE.Mesh(new THREE.TubeGeometry(curve,32,.17,4,false), new THREE.MeshBasicMaterial());
       hit.visible = false; hit.userData.route = route.route; routesGroup.add(hit);
       const tracer = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.SphereGeometry(.037,12,8), new THREE.MeshBasicMaterial({color:"#f6d9b0"}));
+      const body = new THREE.Mesh(new THREE.SphereGeometry(.037,12,8), new THREE.MeshBasicMaterial({color:"#f6d9b0",transparent:true,depthWrite:false}));
       tracer.add(body); routesGroup.add(tracer);
-      arts.push({route,curve,tube,ribbon,hit,tracer,selection,availability,focus:0});
+      arts.push({route,curve,connection,hit,tracer,selection,focus:0});
     });
     // One dynamic point buffer replaces seven individual meshes per connection.
     trailPositions=new THREE.BufferAttribute(new Float32Array(routes.length*7*3),3).setUsage(THREE.DynamicDrawUsage);
@@ -193,11 +188,12 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     departureRoute();highlight(); wake();
   }
   function highlight() {
+    globe.focus(hovered || (selected === "ALL" ? "" : selected));
     const focused = arts.find(art => art.route.route === (hovered || selected))?.route;
     routeFocus.focus(focused?.route || "", focused ? schematicPosition(airportPosition(focused.origin, focused.origin_xy)) : undefined, focused ? schematicPosition(airportPosition(focused.destination, focused.destination_xy)) : undefined);
     labelElements.forEach((label, code) => { label.dataset.focused = String(code === focused?.origin || code === focused?.destination); });
     const chosen=arts.find(art=>art.route.route===selected);
-    if(chosen&&!manualCamera){const a=chosen.curve.v0,b=chosen.curve.v3;targetCameraCue.set(clamp((a.x+b.x)*.45,-1.75,1.75),-1.5,clamp((a.z+b.z)*.22,-1.2,1.2));}
+    if(chosen&&!manualCamera&&!globalPerspective){const a=chosen.curve.v0,b=chosen.curve.v3;targetCameraCue.set(clamp((a.x+b.x)*.45,-1.75,1.75),-1.5,clamp((a.z+b.z)*.22,-1.2,1.2));}
     else targetCameraCue.set(0,0,0);
     arts.forEach(art => {
       const active = art.route.route === selected || art.route.route === hovered;
@@ -209,33 +205,46 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     if (!width || !height) return;
     if(lastWidth&&(lastWidth!==width||lastHeight!==height))finishOpening();
     lastWidth=width;lastHeight=height;
+    methodDistance=0;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,width<700?1.25:1.5));
     renderer.setSize(width,height,false); camera.aspect = width/height; camera.updateProjectionMatrix(); wake();
     atmosphere.resize(width,height);
     departure.resize(width,height);
     sceneTransition.resize();
+    optical.resize(width,height);host.dataset.optics=optical.enabled()?"hdr-diffusion":"direct";
     trailSize.value=height*renderer.getPixelRatio()/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+    arts.forEach(art=>art.connection.resize(width,height,renderer.getPixelRatio()));
   }
   function updateLabels() {
+    const globePositions=globalPerspective?globe.positions(camera):null;
+    const spread=new Map<string,{x:number;y:number;sourceX:number;sourceY:number}>();
+    if(globePositions&&host.clientWidth<700){
+      const positions=[...globePositions].map(([code,p])=>{const projected=p.clone().project(camera);return {code,x:(projected.x*.5+.5)*host.clientWidth,y:(-projected.y*.5+.5)*host.clientHeight};}).sort((a,b)=>a.y-b.y);
+      const x=Math.min(host.clientWidth-55,Math.max(0,...positions.map(p=>p.x))+24),middle=positions.reduce((sum,p)=>sum+p.y,0)/Math.max(1,positions.length);
+      positions.forEach((p,i)=>spread.set(p.code,{x,y:middle+(i-(positions.length-1)/2)*24,sourceX:p.x,sourceY:p.y}));
+    }
     labelPositions.forEach((position,code) => {
       const label = labelElements.get(code); if (!label) return;
-      projection.copy(position).applyMatrix4(world.matrixWorld).project(camera);
+      if(globePositions){const globePoint=globePositions.get(code);if(!globePoint){label.style.opacity="0";return;}projection.copy(globePoint).project(camera);}else projection.copy(position).applyMatrix4(world.matrixWorld).project(camera);
       const x = (projection.x*.5+.5)*host.clientWidth, y = (-projection.y*.5+.5)*host.clientHeight;
-      label.style.transform = `translate3d(${x}px,${y}px,0)`;
+      const slot=spread.get(code);label.dataset.leader=String(!!slot);
+      if(slot){const dx=slot.x+8-slot.sourceX,dy=slot.y+3-slot.sourceY;label.style.setProperty("--leader-width",`${Math.hypot(dx,dy)}px`);label.style.setProperty("--leader-angle",`${Math.atan2(dy,dx)}rad`);}
+      label.style.transform = `translate3d(${slot?.x ?? x}px,${slot?.y ?? y}px,0)`;
       label.style.opacity = projection.z > 1 || explosion > .5 ? "0" : String(THREE.MathUtils.smoothstep(intro,2,2.65));
     });
   }
   function fitCoast(narrow: boolean, initialDistance: number, entry: number, damping: number) {
     const width=host.clientWidth,height=host.clientHeight;
-    const safe={left:narrow?22:width*.38,right:width-(narrow?22:40),top:narrow?182:82,bottom:height-(narrow?385:76)};
+    const safe={left:narrow?22:width*.38,right:width-(narrow?22:40),top:narrow?234:82,bottom:height-(narrow?465:76)};
     let left=0,right=0,top=0,bottom=0;
     const measure=()=>{
       left=Infinity;right=-Infinity;top=Infinity;bottom=-Infinity;
       const lowerLayer=Math.min(-liquid.layerDepth(),-.72);
-      coastalPoints.forEach(point=>{
+      const points=globalPerspective?globeFitPoints:coastalPoints;
+      points.forEach(point=>{
         // Fit separated contour layers too, including the southern island group.
-        for(let layer=0;layer<2;layer++){
-          fitPoint.copy(point);fitPoint.y=layer?lowerLayer:.55;fitPoint.applyMatrix4(world.matrixWorld).project(camera);
+        for(let layer=0;layer<(globalPerspective?1:2);layer++){
+          fitPoint.copy(point);if(!globalPerspective)fitPoint.y=layer?lowerLayer:.55;fitPoint.applyMatrix4(world.matrixWorld).project(camera);
           const x=(fitPoint.x*.5+.5)*width,y=(-fitPoint.y*.5+.5)*height;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
         }
       });
@@ -243,6 +252,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     const project=(distance:number)=>{
       camera.clearViewOffset();
       camera.position.set((4.8+entry*7-Math.sin(journey*Math.PI)*6+journey*3+cameraCue.x)*distance,(16-entry*7-journey*6+cameraCue.y)*distance,(11.5+entry*8+journey*3+cameraCue.z)*distance);
+      if(globalPerspective)camera.position.set(4.8*distance,8*distance,16*distance);
       camera.lookAt(0,0,0);camera.updateMatrixWorld(true);measure();
       return right-left<=safe.right-safe.left && bottom-top<=safe.bottom-safe.top;
     };
@@ -268,7 +278,6 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     if (moving) { time += dt; intro = Math.min(4,intro+dt);routeIntro=Math.min(2,routeIntro+dt);selectionAge=Math.min(2,selectionAge+dt); }
     if(departureActive&&intro>=DEPARTURE_DURATION)finishOpening();
     if(departureActive&&!openingAnnounced){openingAnnounced=true;options.onOpeningChange(true);}
-    selectionClock.value=selectionAge;
     routeClock.value=time;movingLight.position.set(Math.sin(time*.17)*4,4.5,Math.cos(time*.13)*3);
     const damping = reduced || !siteMotion ? 1 : 1-Math.exp(-dt*7);
     cameraCue.lerp(targetCameraCue,damping);
@@ -276,11 +285,13 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     host.dataset.chapterProgress=chapterProgress.toFixed(3);
     host.dataset.cameraCue=JSON.stringify(cameraCue.toArray());
     const focusState = routeFocus.update(time, damping);
-    liquid.focus(focusState.origin, focusState.destination, focusState.strength);
+    liquid.focus(focusState.origin, focusState.destination, globalPerspective?0:focusState.strength);
+    liquid.visible(!globalPerspective);globe.update(time,damping);routeFocus.visible(!globalPerspective);
     host.dataset.focusedRoute = focusState.code;
     host.dataset.focusStrength = focusState.strength.toFixed(3);
     journey += (targetJourney-journey)*damping;
     world.visible=(chapter==="overview" || chapter==="routes")&&(!departureActive||intro>1.05);
+    globe.visible(globalPerspective&&world.visible);
     explosion += ((expanded ? 1 : 0)-explosion)*damping;
     yaw += (targetYaw-yaw)*damping; pitch += (targetPitch-pitch)*damping;
     pointerX += (targetPointerX-pointerX)*damping; pointerY += (targetPointerY-pointerY)*damping;
@@ -300,26 +311,22 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     host.dataset.openingTime=intro.toFixed(3);
     host.dataset.airportReveal=airportReveal.toFixed(3);
     airportArt.forEach(object=>{object.visible=airportReveal>.01;object.scale.copy(object.userData.introScale).multiplyScalar(.3+.7*airportReveal);});
-    routesGroup.visible = world.visible && hasRouteData;
+    routesGroup.visible = world.visible && hasRouteData && !globalPerspective;
     if(routesGroup.visible)arts.forEach((art,i) => {
       const growth = reduced || !siteMotion ? 1 : Math.min(easeOutCubic((intro-2.05-i*.1)/.75),easeOutCubic((routeIntro-i*.1)/.7));
       art.selection.value+=(art.focus-art.selection.value)*damping;
       const active=art.selection.value;
-      art.availability.value=art.route.available?1:0;art.ribbon.visible=art.route.available;
-      art.tube.material.color.set(art.route.available?"#bfd2e9":"#63728a").lerp(focusedTubeColor,active);
-      art.tube.material.opacity=THREE.MathUtils.lerp(selected!=="ALL"?.25:art.route.available?.8:.3,1,active);
-      art.ribbon.material.opacity=THREE.MathUtils.lerp(selected!=="ALL"?.15:art.route.available?.62:.12,.85,active);
-      art.ribbon.material.color.set("#a0b4cc").lerp(focusedRibbonColor,active);
-      const count = art.tube.geometry.index?.count || 0;
-      art.tube.geometry.setDrawRange(0,Math.floor(count*growth/3)*3);
-      art.ribbon.geometry.setDrawRange(0,Math.floor((art.ribbon.geometry.index?.count||0)*growth/3)*3);
+      const opacity=THREE.MathUtils.lerp(selected!=="ALL"?.25:art.route.available?.8:.3,1,active);
+      art.connection.update(art.route.available,active,opacity,growth,selectionAge);
       const phase = (time*.12 + i*.17)%1;
-      art.tracer.visible = art.route.available && growth >= 1 && !reduced;
+      const passage=THREE.MathUtils.smoothstep(phase,0,.05)*(1-THREE.MathUtils.smoothstep(phase,.95,1));
+      art.tracer.visible = art.route.available && growth >= 1 && !reduced && passage>.002;
+      (art.tracer.children[0] as THREE.Mesh<THREE.SphereGeometry,THREE.MeshBasicMaterial>).material.opacity=passage*opacity;
       art.curve.getPoint(phase,art.tracer.position);
       for(let j=0;j<7;j++){
-        const index=i*7+j;art.curve.getPoint((phase-(j+1)*.014+1)%1,trailPoint);
+        const index=i*7+j,tailPhase=phase-(j+1)*.014;art.curve.getPoint(Math.max(0,tailPhase),trailPoint);
         trailPositions?.setXYZ(index,trailPoint.x,trailPoint.y,trailPoint.z);
-        trailAlphas?.setX(index,art.tracer.visible?(.55-j*.065)*art.tube.material.opacity:0);
+        trailAlphas?.setX(index,art.tracer.visible&&tailPhase>0?(.55-j*.065)*opacity*passage:0);
       }
     });
     if(routesGroup.visible&&trailPositions&&trailAlphas){trailPositions.needsUpdate=true;trailAlphas.needsUpdate=true;}
@@ -333,16 +340,39 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     if(chapter==="overview"||chapter==="routes"){
       fitCoast(narrow,distance,entry,damping);
     }
-    else {
+    else if(chapter==="method") {
+      // Fit the complete pipeline in its own region, above the inspection controls.
+      const width=host.clientWidth,height=host.clientHeight,points=spatial.methodFitPoints();
+      const safe={left:narrow?22:width*.42,right:width-28,top:narrow?200:130,bottom:height-(narrow?340:160)};
+      const bounds={left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity};
+      const measure=()=>{
+        bounds.left=bounds.top=Infinity;bounds.right=bounds.bottom=-Infinity;
+        points.forEach(p=>{fitPoint.copy(p).project(camera);const x=(fitPoint.x*.5+.5)*width,y=(-fitPoint.y*.5+.5)*height;bounds.left=Math.min(bounds.left,x);bounds.right=Math.max(bounds.right,x);bounds.top=Math.min(bounds.top,y);bounds.bottom=Math.max(bounds.bottom,y);});
+      };
+      const project=(distance:number)=>{
+        camera.clearViewOffset();camera.position.set(5*distance,3.4*distance+1.4,12*distance);camera.lookAt(.6,1.4,0);camera.updateMatrixWorld(true);measure();
+        return bounds.right-bounds.left<=safe.right-safe.left&&bounds.bottom-bounds.top<=safe.bottom-safe.top;
+      };
+      // Reuse the fit while it remains safe; moving sculpture bounds still get
+      // checked every frame, without ten repeated camera solves per draw.
+      if(!methodDistance||!project(methodDistance)){
+        let low=.5,high=10;for(let i=0;i<10;i++){const distance=(low+high)/2;if(project(distance))high=distance;else low=distance;}
+        methodDistance=high*1.03;project(methodDistance);
+      }
+      const dx=(bounds.left+bounds.right-safe.left-safe.right)/2,dy=(bounds.top+bounds.bottom-safe.top-safe.bottom)/2;
+      camera.setViewOffset(width,height,dx,dy,width,height);measure();
+      host.dataset.methodBounds=JSON.stringify({...bounds,width,height});
+    } else {
       camera.clearViewOffset();
-      const target=chapter==="history"?new THREE.Vector3(-.6,4.3,12-scrollProgress*4):chapter==="method"?new THREE.Vector3(5,5,12):new THREE.Vector3(6,7,12);
-      if(narrow)target.multiplyScalar(chapter==="method"?1.45:1.2);
+      const target=chapter==="history"?new THREE.Vector3(-.6,4.3,12-scrollProgress*4):new THREE.Vector3(6,7,12);
+      if(narrow)target.multiplyScalar(1.2);
       camera.position.lerp(target,damping);camera.lookAt(chapter==="history"?new THREE.Vector3(1.9,2.2,-9):new THREE.Vector3(narrow?0:-1.8,1.6,0));camera.updateMatrixWorld(true);
     }
     departure.update(intro,departureActive&&chapter==="overview",world.matrixWorld);
     host.dataset.departureRoute=departure.routeCode();host.dataset.departureMorph=departure.morph().toFixed(3);
     labelElements.forEach(label=>label.style.visibility=world.visible?"visible":"hidden");
-    updateLabels();spatial.labels(camera,host,labels);renderer.render(scene,camera);
+    updateLabels();spatial.labels(camera,host,labels);renderer.info.reset();optical.render(scene,camera);
+    if(covered)captureHandoff(renderer.domElement);
     if(world.visible){projection.set(-.69,.082,1.035).applyMatrix4(world.matrixWorld).project(camera);host.dataset.surfaceSample=JSON.stringify({x:(projection.x*.5+.5)*host.clientWidth,y:(-projection.y*.5+.5)*host.clientHeight});}
     host.dataset.layerDepth=liquid.layerDepth().toFixed(3);host.dataset.chapter=chapter;host.dataset.journey=journey.toFixed(3);host.dataset.drawCalls=String(renderer.info.render.calls);
     host.dataset.gpuGeometries=String(renderer.info.memory.geometries);host.dataset.gpuTextures=String(renderer.info.memory.textures);
@@ -361,7 +391,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);
     raycaster.setFromCamera(pointer,camera);
-    const hit=raycaster.intersectObjects(arts.map(art=>art.hit),false)[0];
+    const hit=globalPerspective?globe.pick(raycaster):raycaster.intersectObjects(arts.map(art=>art.hit),false)[0];
     return hit?.object.userData.route as string | undefined;
   }
   function pointerMove(event: PointerEvent) {
@@ -369,7 +399,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
     if (down) {
       const dx=event.clientX-down.x, dy=event.clientY-down.y;
       if (Math.abs(dx)+Math.abs(dy)>5) dragged=true;
-      targetYaw=clamp(targetYaw+dx*.004,-1.3,1.3); targetPitch=clamp(targetPitch+dy*.002,-.15,.2);
+      targetYaw=clamp(targetYaw+dx*.004,globalPerspective?-Math.PI:-1.3,globalPerspective?Math.PI:1.3); targetPitch=clamp(targetPitch+dy*.002,globalPerspective?-.8:-.15,globalPerspective?.8:.2);
       down.x=event.clientX; down.y=event.clientY;
     } else {
       targetPointerX=(event.clientX-rect.left)/rect.width-.5; targetPointerY=(event.clientY-rect.top)/rect.height-.5;
@@ -413,18 +443,23 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
   return {
     update(routes: RouteRow[], route: string) {
       if(route!==selected){manualCamera=false;finishOpening();}
-      selected=route;
+      selected=route;globe.routes(routes);
       if (!routes.length) { if(arts.length)finishOpening();hasRouteData=false;routesGroup.visible=false;routeFocus.clear();departure.route("");targetCameraCue.set(0,0,0);wake();return; }
       hasRouteData=true;
       const sameTopology = routes.length===arts.length && routes.every((row,i) => row.route===arts[i].route.route && row.origin_xy.join()===arts[i].route.origin_xy.join() && row.destination_xy.join()===arts[i].route.destination_xy.join());
       if (!sameTopology) { buildRoutes(routes);return; }
-      arts.forEach((art,i) => { art.route=routes[i];art.tube.material.emissive.set(art.route.available?"#98aecf":"#000000"); });
+      arts.forEach((art,i) => { art.route=routes[i]; });
       labelElements.clear();
       labelPositions.forEach((_,code) => { const label=labels.querySelector<HTMLElement>(`[data-airport="${code}"]`);if(label)labelElements.set(code,label); });
       routeIntro=reduced || paused || !siteMotion?2:0;selectionAge=selected!=="ALL"?0:2;departureRoute();highlight();wake();
     },
     hover(route: string|null) { hovered=route;highlight();wake(); },
     chapter(value:WorldChapter) { if(value===chapter)return;finishOpening();departure.update(4,false,world.matrixWorld);if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera);else sceneTransition.finish();chapter=value;spatial.chapter(value);expanded=false;targetYaw=-.12;targetPitch=0;wake(); },
+    globe(value:boolean) { if(value===globalPerspective){host.dataset.perspective=value?"globe":"domestic";return;}finishOpening();if(ready&&compiled&&inView&&!document.hidden&&!paused&&!reduced&&siteMotion)sceneTransition.capture(camera);else sceneTransition.finish();globalPerspective=value;host.dataset.perspective=value?"globe":"domestic";manualCamera=true;targetCameraCue.set(0,0,0);targetYaw=-.12;targetPitch=0;cameraDistance=0;highlight();wake(); },
+    cover(value:boolean) { covered=value;if(!value)releaseHandoff(renderer.domElement);else wake(); },
+    inspectCoverage(value:"all"|"available"|"unavailable") { spatial.inspectCoverage(value);host.dataset.coverageFocus=value;wake(); },
+    inspectStep(value:number) { spatial.inspectStep(value);host.dataset.methodStep=String(value);wake(); },
+    inspectHistory(value:string|null) { spatial.inspectHistory(value);host.dataset.historyDate=value||"none";wake(); },
     journey(value:number) { finishOpening();targetJourney=clamp(value,0,1);wake(); },
     data(value:DashboardData|null) { spatial.data(value);wake(); },
     history(points:SpatialPoint[]) { spatial.history(points);host.dataset.historyPoints=String(points.length);wake(); },
@@ -437,7 +472,7 @@ export function createAtlas(host: HTMLDivElement, labels: HTMLDivElement, option
       stopped=true;cancelAnimationFrame(raf);resize.disconnect();intersection.disconnect();
       window.removeEventListener("scroll",scroll);window.removeEventListener(MOTION_EVENT,preference);document.removeEventListener("visibilitychange",visibility);reducedQuery.removeEventListener("change",preference);
       renderer.domElement.removeEventListener("pointermove",pointerMove);renderer.domElement.removeEventListener("pointerdown",pointerDown);renderer.domElement.removeEventListener("pointerup",pointerUp);renderer.domElement.removeEventListener("pointercancel",pointerCancel);renderer.domElement.removeEventListener("pointerleave",pointerLeave);renderer.domElement.removeEventListener("webglcontextlost",contextLost);
-      departure.dispose();sceneTransition.dispose();atmosphere.dispose();beaconTexture.dispose();liquid.dispose();disposeObject(scene);environment.dispose();renderer.dispose();renderer.domElement.remove();
+      releaseHandoff(renderer.domElement);globe.dispose();optical.dispose();departure.dispose();sceneTransition.dispose();atmosphere.dispose();beaconTexture.dispose();liquid.dispose();disposeObject(scene);environment.dispose();renderer.dispose();renderer.domElement.remove();
     },
   };
 }

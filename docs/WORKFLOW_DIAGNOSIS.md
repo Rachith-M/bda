@@ -1,5 +1,17 @@
 # GitHub workflow investigation — 5 October 2026
 
+## Follow-up: 9 October 2026
+
+The [8 October daily collection](https://github.com/Rachith-M/bda/actions/runs/37765325326)
+succeeded. The [7 October run](https://github.com/Rachith-M/bda/actions/runs/37607037639)
+failed only at the grid coverage check: 20/25 cells had live fares, with zero
+source/parser failures. DEL-BOM T+30, DEL-BLR T+7, BOM-BLR T+1/T+15 and
+BLR-HYD T+15 returned MISSING. Its dated archive was committed successfully.
+The [7 October archive analytics run](https://github.com/Rachith-M/bda/actions/runs/37573036283)
+also succeeded. These are collection coverage alerts, not frontend build errors.
+No collection or workflow retry was triggered, and the strict coverage rule stays
+intact. The frontend delivery preserves both newer dated archive commits.
+
 The failure emails are coverage alerts from the daily collection workflow.
 Installation, collection, export and pushing the dated archive succeeded.
 The final `app.archive check` requires all 25 configured route/horizon cells

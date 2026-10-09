@@ -40,6 +40,7 @@ export function createRouteFocus(parent: THREE.Group) {
   let target = 0, focused = "";
   const state = { code: "", strength: 0, origin: uniforms.uOrigin.value, destination: uniforms.uDestination.value };
   return {
+    visible(value: boolean) { if (!value) mesh.visible = false; },
     focus(code: string, origin?: [number, number], destination?: [number, number]) {
       target = origin && destination ? 1 : 0;
       if (origin && destination) {

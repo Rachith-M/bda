@@ -20,6 +20,27 @@ Open http://localhost:5173. The API defaults to http://127.0.0.1:8000; override 
 
 Use Ctrl+K (Cmd+K on macOS) for quick navigation. Escape closes dialogs. Filters persist in the URL. CSV files contain scope and data-mode fields; official history is exported independently. Missing observations stay missing.
 
+The India atlas / Globe control changes geographic perspective while preserving
+the domestic research scope. The globe draws only configured connections using
+verified airport coordinates. International coverage is planned; it has no
+collection/filter mode yet. See [geographic asset provenance](../docs/GLOBE_ASSETS.md).
+Drag to orbit, use keyboard route buttons to focus, and use Reset to restore the
+camera. Mobile airport leaders keep labels separate. The existing detailed India
+outline remains the shared source for the atlas and 2D map.
+
+Observation replay selects collected daily index records. Scrub dates or play
+through them; the chart crosshair, date and primary index stay linked. Latest
+fare records retain their own snapshot date because the API does not provide
+historical route fares. Site pause, offscreen/hidden states and scope changes stop
+autoplay; reduced motion still allows manual inspection. Quality buttons focus
+route availability in the 3D lens independently of matched index coverage.
+Methodology buttons highlight the corresponding conceptual pipeline station.
+
+Desktop stages use HDR bright-light diffusion and a shared cloud atmosphere;
+small stages and unsupported float color buffers retain direct rendering. The
+loading film's final shot now projects the actual covered GPU workspace into
+place, then releases its temporary 2D snapshot. Sound remains deferred.
+
 The dark [design system](../docs/FRONTEND_DESIGN_SYSTEM.md) uses the Stratosphere
 identity: midnight navy, warm white, brushed titanium and amber airport light.
 The primary index and current connection sit beside
@@ -76,8 +97,9 @@ inspector, endpoint light and connection emphasis respond together; unavailable
 routes omit traveling light and foil. Values remain immediate.
 
 Page navigation commits immediately and keeps the GPU world live. A directional
-850ms transition reuses one framebuffer texture containing only the prior GPU
-composition. Interrupted transitions capture their current composite. Offscreen,
+850ms transition alternates two linear targets containing the prior GPU
+composition. Interrupted transitions capture their current composite without
+reading the active render attachment or tone mapping the picture twice. Offscreen,
 paused/reduced-motion navigation and resizing skip/finish the reveal; resize and
 disposal release the texture. Observation tickets retain native shared transitions.
 
@@ -106,6 +128,7 @@ npm run check:choreography
 npm run check:departure
 npm run check:loader
 npm run check:cinema
+npm run check:observatory
 ```
 
 Run browser checks against the disposable demo fixture, separate from the normal
@@ -144,7 +167,8 @@ physical-device testing.
 
 `check:motion` verifies real WebGL, canvas/site pause, responsive camera fitting,
 scope changes, context loss, portal dialogs and reduced motion. Headless testing
-uses software WebGL and does not measure physical GPU performance.
+can use native graphics or software fallback; this interaction suite does not
+measure sustained physical-device performance.
 `check:geometry` requires no API or browser: it compares the traced contour with
 an independent pixel silhouette fixture and verifies island/airport placement.
 `check:spatial` verifies the continuous surface and real primary index,
@@ -172,6 +196,45 @@ motion, errors and slow-service release against the isolated fixture preview.
 clock/resize/hidden-document behavior, desktop/mobile framing, reduced motion,
 Canvas-unavailable recovery, disposal and the covered GPU pause/resume handoff.
 
+`check:observatory` verifies the real GPU-to-film projection, geographic globe,
+shared context/resource reuse, perspective wipes, actual paused keyboard-focus
+pixels and geographic endpoints, configured routes, local pause, dated replay,
+honest latest fares, method/coverage inspection, narrow-screen label separation,
+seven-width fitting and 2D fallback. Its screenshots are in ignored `.preview`.
+
+`check:stability` runs against a **Vite dev server** (not the production preview).
+It serves a blank test document and imports the actual surface/optics modules,
+without mounting the application or requesting the API. Twelve fixed-time GPU
+frames under fractional camera-relative motion measure interior pinpoint noise
+and temporal fine-detail variation. It also checks actual contour positions
+through the depth range, particle retirement and retained formation choreography.
+This regression catches the old persistent glitter/intersecting contour layers;
+it does not certify every graphics driver or physical-device frame rate.
+
+`check:route-lighting` also requires a **Vite dev server**, and mounts an isolated
+document without API requests. It measures actual route continuity, stable light
+response, seamless passage across endpoint wrap and static dashed unavailable
+connections in desktop HDR/mobile direct rendering. The default explicitly uses
+SwiftShader. Set `$env:GPU_MODE = "hardware"` to test the native backend; results
+print its renderer string. Other suites allow software fallback and may use the
+native GPU when one is available. None measures sustained physical-device FPS.
+
 Production build retains lazy Three.js and ECharts size advisories (approximately
-629 kB/162 kB gzip and 502 kB/171 kB gzip). Physical-device performance and hosted
+722 kB/195.5 kB gzip and 519 kB/176.5 kB gzip). The main entry is approximately
+339 kB/105.6 kB gzip. Physical-device performance and hosted
 Core Web Vitals remain unmeasured.
+
+`check:archive` checks exact published-month values, keyboard/year inspection,
+actual paused GPU changes, excluded-date reset, reduced motion, and fitted method
+compositions with non-overlapping notes/controls at seven widths.
+
+`check:atmosphere` requires Vite dev. It renders the actual atmospheric module
+without the application or API, measures adjacent-pixel gradients at four clocks
+on desktop/mobile, and verifies texture disposal. Native is the default;
+`GPU_MODE=software` explicitly forces SwiftShader.
+
+`check:performance` uses the application and disposable fixture. It samples actual
+draw-counter changes for ten seconds per scene after warm-up, including the globe,
+and records interval percentiles, long tasks and renderer/resource diagnostics in
+ignored `.preview/final-review/performance.json`. Mobile widths are emulated on the
+same GPU, not physical-phone measurements. It also captures all five compositions.

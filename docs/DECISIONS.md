@@ -1,5 +1,148 @@
 # Decisions
 
+## ADR-033 - Linked archive inspection and continuous atmospheric noise (9 October 2026)
+
+Preserve the five-view observatory and calibrated route geometry. Published-month
+inspection links a native keyboard slider and year buttons to the exact chart
+crosshair, table row and 3D archive position. `SpatialWorld.ts` retains a map of
+actual published positions; a cursor and optical aperture mark a selected month.
+Range changes clear excluded selections. Calendar gaps are never interpolated.
+Latest daily route fares and the separate monthly benchmark remain independent.
+Paused and reduced-motion modes retain immediate manual inspection.
+
+Fit the complete methodology sculpture inside a dedicated responsive region.
+Reserve separate space for editorial copy, notes and stage controls; mobile uses
+a taller composition. Existing written stage labels remain available in its
+inspection buttons even when redundant projected labels are hidden.
+
+Final visual review found rectangular seams in the atmospheric cloud noise.
+The artifact persists with the optical pass disabled and disappears when the
+atmosphere is removed. Replace the sine-based procedural corner hash with a
+deterministic 64-by-64 single-channel texture and cubic interpolation. Hardware
+filtering samples identical neighbouring texels, avoiding inconsistent corner
+rounding. The 4 KiB source texture is generated locally, mip-filtered, shared
+by the three cloud octaves and disposed with the scene. It is illustrative air,
+not observed weather. No external asset, dependency or backend change is needed.
+
+Measure actual draw-counter cadence in native headless rendering rather than
+claiming physical-phone FPS from an emulated viewport. Record backend, viewport,
+optics, frame interval percentiles, long tasks and resource counts. Individual
+GPU regressions explicitly distinguish native and forced software backends.
+
+Sound stays deferred. Further research is recorded in
+`VISUAL_DIRECTION_RESEARCH_2026-10-09.md`; additional route portraits and archive
+camera studies are opportunities rather than features claimed implemented.
+
+## ADR-032 - Continuous city-to-city light paths (8 October 2026)
+
+The user's clarification identifies the India atlas connections, rather than
+the membrane, as the affected lighting. Keep the existing calibrated city
+positions, CubicBezier 3D route curves, globe, camera, map and interface intact.
+Replace the atlas's overlapping physical tube/twisted-foil presentation with one
+screen-width `RouteConnection.ts` strip per route. Its antialiased core and soft
+halo follow the actual curve with depth testing, fixed display width and bounded
+illumination independent of studio reflections. Zero-length projected tangents
+have a finite fallback. Globe geography remains an independent coordinate path.
+The abstract methodology sculpture retains its separate reflective ribbon.
+
+Keep selection emphasis, arrival cue, route growth, keyboard/pointer inspection
+and pause/reduced-motion behavior. Unavailable paths are static dashed strokes
+without flow or markers. Flow and markers fade at both endpoints; trailing points
+stay behind the current passage instead of wrapping to the opposite city.
+Widths and light movement encode no fare, traffic or live flight position.
+Parent renderer disposal still owns each connection's geometry and material.
+
+`check:route-lighting` imports the actual connection/optics modules into an
+isolated Vite document without mounting the app or reading a datastore. It
+checks continuous pixels across the calibrated route, invariance under studio
+light movement, seamless endpoint passage and static unavailable paths on HDR
+desktop and direct mobile rendering. `GPU_MODE=hardware` uses the available
+native backend; the default explicitly requests SwiftShader. Merely allowing
+SwiftShader fallback does not force it, so record the returned renderer string.
+Complement these pixels with full-app route, globe, motion and replay checks.
+
+## ADR-031 - Stable atlas materials and geographic inspection (8 October 2026)
+
+The user reports surface flicker/shimmer. Preserve the calibrated geography,
+moving membrane, routes and existing five-view composition. The old finished
+surface kept subpixel additive particles; unfiltered engravings and narrow
+clearcoat highlights amplified their shimmer. Three underlay contours could
+intersect the deformed cap. Formation particles now fade and stop drawing before
+settling. Engravings, route-foil weave and globe graticules use screen derivatives
+to filter unresolved detail. Broader physical roughness/clearcoat lobes preserve
+the reflective material. MSAA alpha-to-coverage smooths the silhouette mask;
+geographic paths and coordinates do not change.
+
+Contour layers remain hidden in the assembled view and fade in for depth
+exploration. Their highest level clears the lowest possible deformed rim,
+including its bevel, throughout the visible separation range. Retain camera
+fitting around the complete coastline, islands and separated layers.
+
+Continue the globe stage with the existing 850ms same-context perspective wipe,
+including direct settling for paused/reduced/offscreen states. Geographic endpoint
+apertures and eased route emphasis identify the inspected configured connection.
+Unavailable routes remain dashed without traveling beads. The shared clock now
+freezes globe beads where they are instead of resetting them to arc midpoints.
+These highlights are illustrative connection cues, not tracked flight movement.
+International observations, APIs, sound and backend logic remain unchanged.
+
+Add an isolated actual-GPU regression against Vite modules: fixed times,
+fractional camera-relative motion, interior pixel detail, formation retirement
+and actual contour placement. Complement it with existing full-app checks and
+paused globe keyboard-focus pixels. Software WebGL verifies rendering behavior,
+not physical GPU frame rates or universal driver conformance.
+
+## ADR-030 - Optical observatory and geographic outlook (8 October 2026)
+
+Continue the existing Stratosphere design and five-view product. The approved
+visual research is recorded in `VISUAL_DIRECTION_RESEARCH_2026-10-08.md`; optional
+sound is deferred. Do not change source adapters, index calculations or APIs.
+
+Add `OpticalPass.ts`: render the scene to a half-float target and diffuse only
+bright light through two quarter-resolution passes before the existing ACES
+display transform. Use the direct rendering path below a 900px stage width or
+without floating-point color-buffer support. One WebGL renderer remains the
+owner. Clouds, light and shadows are artistic scenery, never measured weather
+or terrain. Keep geographic masks unchanged. Chapter wipes use two alternating
+linear render targets so rapid navigation neither reads its current attachment
+nor applies display tone mapping twice. Release resources on resize/disposal.
+
+`SceneHandoff.ts` captures the covered GPU scene synchronously after rendering.
+The final loading-film shot fades and fits those actual pixels to their viewport
+position. Feather its projection edges, keep the readiness/skip/failure behavior,
+and release the temporary 2D image on uncovering/disposal. No new GPU context,
+DOM screenshot or loading percentage is involved. The film remains 9.4 active
+seconds; its final projection occupies 8.45-9.4 seconds.
+
+Add an explicit India atlas / Globe perspective. `GlobalNetwork.ts` draws a
+metallic Earth, verified geographic airport positions, great-circle connections,
+available-route light beads and dashed unavailable connections from the existing
+route rows. Globe labels use leader lines on narrow screens. Orbit, route
+controls, hover and current-fare inspection share the same scene. Root and
+resource reuse keep perspective changes stable. `GLOBE_ASSETS.md` records the
+public-domain land/airport sources. Unknown geographic positions are omitted,
+never inferred from schematic coordinates. The control changes perspective,
+not research scope. International coverage is explicitly planned, with no
+international observations or API added. India SVG/3D retain the detailed
+reference outline independently of the world coastline mask.
+
+Observation replay selects actual trend records. The main index, scene label,
+date, matched coverage and chart crosshair share the selected record. Calendar
+gaps remain chart gaps. Point changes compare with the prior record in the full
+scope, even when the visible range starts later. Latest route fares and snapshot
+metrics retain their own date; the payload has no historical route-fare series.
+Manual scrubbing remains available with reduced motion. Autoplay stops on site
+pause, hidden/offscreen states, range/scope changes, end and unmount.
+
+Coverage inspection highlights actual route availability in the existing lens,
+separately from matched index coverage. Method buttons connect explanation cards
+to their conceptual GPU stations. Preserve all method text, charts, tables,
+forms and quote dialogs. Use a coherent instrument monogram, route notation,
+dated connection panel, material surfaces and measured outcome bars across the
+existing UI. Mobile composition separates controls, scene, index and inspection
+instead of overlapping them. Check keyboard/focus, actual rendered pixels,
+geography, resource reuse, truthful dates, fallbacks and responsive layouts.
+
 ## ADR-029 - Cinematic departure film (6 October 2026)
 
 The user requests a substantially more complex and longer opening. Replace

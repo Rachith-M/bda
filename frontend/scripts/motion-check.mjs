@@ -54,7 +54,7 @@ try {
   await page.waitForTimeout(1400);
   assert.equal(await scene.getAttribute('data-scene-state'), 'exploded');
   await screenshot('motion-separated');
-  await page.getByRole('button', { name: 'Reassemble', exact: true }).click();
+  await page.getByRole('button', { name: 'Reassemble layers', exact: true }).click();
   await page.waitForTimeout(1200);
   const label = page.locator('[data-airport="DEL"]');
   const before = await label.getAttribute('style');

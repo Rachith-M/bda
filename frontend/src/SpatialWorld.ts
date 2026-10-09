@@ -43,6 +43,13 @@ export function createSpatialWorld(scene: THREE.Scene) {
   }
   const historyGraph=new THREE.Group();archive.add(historyGraph);
   const historyNodes=new Map<string,THREE.Vector3>();
+  const historyPositions=new Map<string,THREE.Vector3>();
+  const archiveCursor=new THREE.Group();archive.add(archiveCursor);archiveCursor.visible=false;
+  const cursorRing=new THREE.Mesh(new THREE.TorusGeometry(.22,.018,8,48),new THREE.MeshBasicMaterial({color:"#fff0d2",transparent:true,opacity:.9,depthWrite:false}));
+  const cursorDot=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:"#fff0d2"}));archiveCursor.add(cursorRing,cursorDot);
+  const archiveAperture=new THREE.Mesh(new THREE.RingGeometry(3.76,3.80,96),new THREE.MeshBasicMaterial({color:"#ffe1ae",side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}));archive.add(archiveAperture);archiveAperture.visible=false;
+  let inspectedMonth:string|null=null;
+  const cursorTarget=new THREE.Vector3();
 
   const lens=new THREE.Mesh(new THREE.SphereGeometry(2.25,64,40),new THREE.MeshPhysicalMaterial({color:"#b3c4da",metalness:.05,roughness:.12,transmission:.65,thickness:2.1,ior:1.35,attenuationColor:"#718aac",attenuationDistance:5.5,side:THREE.FrontSide,clearcoat:1,envMapIntensity:1.15}));
   lens.position.set(1.8,2.4,0);observatory.add(lens);
@@ -57,10 +64,13 @@ export function createSpatialWorld(scene: THREE.Scene) {
     const band=new THREE.Mesh(ribbonGeometry(2.42+i*.12,.22+i*.04,2+i),material);
     band.position.copy(lens.position);observatory.add(band);orbitalBands.push(band);
   }
+  let coverageFocus:"all"|"available"|"unavailable"="all";
   const statusNodes=new THREE.Group();observatory.add(statusNodes);
 
   const processNodes=new Map<string,THREE.Vector3>();
   const stations: THREE.Group[]=[];
+  const methodPoints=Array.from({length:64},()=>new THREE.Vector3());
+  let inspectedStep=-1;
   ["observe","standardize","match","measure"].forEach((key,i)=>{
     const station=new THREE.Group();station.position.set((i-1.5)*2.15+.6,1.3,-(i%2)*.45);
     const outerGeometry=new THREE.TorusGeometry(.82,.032,12,96);
@@ -95,16 +105,20 @@ export function createSpatialWorld(scene: THREE.Scene) {
   const dummy=new THREE.Object3D(),point=new THREE.Vector3(),color=new THREE.Color();
   function disposeTree(group:THREE.Object3D){group.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});}
   return {
+    inspectHistory(date:string|null){inspectedMonth=date;},
+    methodFitPoints(){machine.updateWorldMatrix(true,false);stations.forEach((s,i)=>{for(let j=0;j<16;j++)methodPoints[i*16+j].set(s.position.x+Math.cos(j/16*TAU)*1.15,s.position.y+Math.sin(j/16*TAU)*1.15,s.position.z).applyMatrix4(machine.matrixWorld);});return methodPoints;},
+    inspectCoverage(value:"all"|"available"|"unavailable"){coverageFocus=value;},
+    inspectStep(value:number){inspectedStep=value;},
     chapter(next:WorldChapter){if(next!==chapter){chapter=next;chapterAge=0;}},
     replay(){chapterAge=0;},
     data(data:DashboardData|null){
       if(data===lastData)return;lastData=data;disposeTree(statusNodes);statusNodes.clear();
       data?.routes.forEach((row,i)=>{const a=i/Math.max(1,data.routes.length)*TAU;
-        const node=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),metal(row.available?"#b6edd4":"#e2b582"));node.position.set(1.8+Math.cos(a)*2.6,2.4+Math.sin(a)*1.8,Math.sin(a)*1.3);statusNodes.add(node);
+        const node=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),metal(row.available?"#b6edd4":"#e2b582"));node.position.set(1.8+Math.cos(a)*2.6,2.4+Math.sin(a)*1.8,Math.sin(a)*1.3);node.userData.available=row.available;node.material.transparent=true;statusNodes.add(node);
       });
     },
     history(points:SpatialPoint[]){
-      if(points===history)return;history=points;disposeTree(historyGraph);historyGraph.clear();historyNodes.clear();
+      if(points===history)return;history=points;disposeTree(historyGraph);historyGraph.clear();historyNodes.clear();historyPositions.clear();
       if(!points.length)return;
       const values=points.map(p=>p.index),low=Math.min(...values),high=Math.max(...values),span=Math.max(10,high-low);
       // Preserve calendar gaps: each published segment ends before a missing month.
@@ -114,7 +128,7 @@ export function createSpatialWorld(scene: THREE.Scene) {
       const start=monthIndex(points[0].date),length=Math.max(1,monthIndex(points[points.length-1].date)-start);
       points.forEach((p,i)=>{if(i&&monthIndex(p.date)-monthIndex(points[i-1].date)>1)flush();
         const pos=new THREE.Vector3(1.9+(p.index-low)/span*2.-1.,1.1+(p.index-low)/span*2.4,-(monthIndex(p.date)-start)/length*32);
-        segment.push(pos);if(!historyNodes.has(p.date.slice(0,4)))historyNodes.set(p.date.slice(0,4),new THREE.Vector3(5.4,2.4,pos.z));
+        segment.push(pos);historyPositions.set(p.date,pos);if(!historyNodes.has(p.date.slice(0,4)))historyNodes.set(p.date.slice(0,4),new THREE.Vector3(5.4,2.4,pos.z));
       });flush();
     },
     update(time:number,dt:number,pointerX:number,pointerY:number,motion:boolean,reveal=1){
@@ -127,9 +141,14 @@ export function createSpatialWorld(scene: THREE.Scene) {
       archive.visible=chapter==="history";observatory.visible=chapter==="quality";machine.visible=chapter==="method";
       archive.position.z=entry*-6;archive.rotation.z=pointerX*.015;
       if(archive.visible)gates.forEach((gate,i)=>{gate.rotation.z=i*.075+Math.sin(time*.08+i*.12)*.1;gate.scale.setScalar(1+Math.sin(time*.22+i*.4)*.015);});
+      const selectedPoint=inspectedMonth?historyPositions.get(inspectedMonth):null;
+      archiveCursor.visible=archive.visible&&!!selectedPoint;
+      archiveAperture.visible=archiveCursor.visible;
+      if(selectedPoint){cursorTarget.copy(selectedPoint);archiveCursor.position.copy(cursorTarget);archiveAperture.position.set(1.9,2.4,selectedPoint.z);cursorRing.rotation.z=time*.12;cursorRing.scale.setScalar(1+Math.sin(time*1.6)*.06);}
       if(observatory.visible){cage.rotation.set(0,time*.055+pointerX*.1,.12+Math.sin(time*.15)*.08);scanner.rotation.set(Math.PI/2+Math.sin(time*.23)*.4,time*.16,.2);orbitalBands.forEach((band,i)=>band.rotation.set(.5+i*.8+Math.sin(time*.09)*.15,time*.06+i*.7,time*.04+i));}
+      if(observatory.visible)statusNodes.children.forEach(child=>{const node=child as THREE.Mesh<THREE.SphereGeometry,THREE.MeshPhysicalMaterial>;const active=coverageFocus==="all" || node.userData.available===(coverageFocus==="available");node.material.opacity=THREE.MathUtils.lerp(node.material.opacity,active?1:.16,damping);node.material.emissive.set(active&&coverageFocus!=="all"?"#6b8979":"#000000");node.material.emissiveIntensity=.6;node.scale.setScalar(THREE.MathUtils.lerp(node.scale.x,active&&coverageFocus!=="all"?1.5:1,damping));});
       observatory.position.y=entry*-2;machine.position.y=entry*-2;
-      if(machine.visible){processClock.value=time;stations.forEach((s,i)=>{s.position.y=1.3+Math.sin(time*.5+i*.8)*.07;const core=s.userData.core as THREE.Mesh;core.rotation.set(time*.15+i,time*.2+i,.2);});
+      if(machine.visible){processClock.value=time;stations.forEach((s,i)=>{s.position.y=1.3+Math.sin(time*.5+i*.8)*.07;const core=s.userData.core as THREE.Mesh;core.rotation.set(time*.15+i,time*.2+i,.2);const material=core.material as THREE.MeshStandardMaterial;material.emissive.set(i===inspectedStep?"#a98452":"#000000");material.emissiveIntensity=.55;s.scale.setScalar(THREE.MathUtils.lerp(s.scale.x,i===inspectedStep?1.12:1,damping));});
         for(let i=0;i<32;i++){connectorCurve.getPoint((time*.075+i/32)%1,point);dummy.position.copy(point);dummy.rotation.set(0,time,0);dummy.updateMatrix();packets.setMatrixAt(i,dummy.matrix);}packets.instanceMatrix.needsUpdate=true;}
       particleMaterial.uniforms.uOpacity.value=((chapter==="overview"||chapter==="routes")?.06:.45)*reveal;
       floorMaterial.uniforms.uReveal.value=reveal;floor.visible=reveal>.001;

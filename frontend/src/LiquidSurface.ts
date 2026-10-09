@@ -16,7 +16,7 @@ export function createLiquidSurface(world: THREE.Group) {
   context.fillStyle = "#000"; context.fillRect(0,0,1024,1024);
   context.scale(10.24,10.24); context.translate(0,1); context.fillStyle = "#fff"; context.fill(silhouette);
   const texture = new THREE.CanvasTexture(mask);
-  const material = new THREE.MeshPhysicalMaterial({color:"#728798",emissive:"#334963",emissiveIntensity:.32,metalness:.86,roughness:.3,anisotropy:.5,clearcoat:1,clearcoatRoughness:.14,envMapIntensity:1.15,alphaMap:texture,alphaTest:.5,side:THREE.DoubleSide});
+  const material = new THREE.MeshPhysicalMaterial({color:"#728798",emissive:"#334963",emissiveIntensity:.32,metalness:.86,roughness:.38,anisotropy:.5,clearcoat:.65,clearcoatRoughness:.28,envMapIntensity:1.15,alphaMap:texture,alphaTest:.5,alphaToCoverage:true,side:THREE.DoubleSide});
   material.onBeforeCompile = shader => {
     shader.uniforms.uSurfaceTime = clock; shader.uniforms.uSurfaceStrength = strength;shader.uniforms.uFormation=formation;
     shader.uniforms.uCities=cities;
@@ -28,7 +28,9 @@ export function createLiquidSurface(world: THREE.Group) {
     shader.fragmentShader = `uniform float uSurfaceTime;uniform float uFormation;uniform vec2 uCities[5];uniform vec2 uFocusedAirports[2];uniform float uFocusIntensity;uniform float uRevealScan;varying vec2 vSurfacePoint;varying vec3 vStudioNormal;varying vec3 vStudioView;${wave}\n` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       float strata=(surfaceWave(vSurfacePoint)+.3)*24.;
-      float contours=1.-smoothstep(.02,.1,abs(fract(strata)-.5));
+      // Filter engravings in screen space before they become unresolved lines.
+      float footprint=max(fwidth(strata),.001);
+      float contours=(1.-smoothstep(.045-footprint*.5,.045+footprint*.5,abs(fract(strata)-.5)))*(1.-smoothstep(.12,.5,footprint));
       float sweep=pow(.5+.5*sin(vSurfacePoint.x*.65-vSurfacePoint.y*.4-uSurfaceTime*.22),12.);
       float brushedPhase=vSurfacePoint.y*180.+sin(vSurfacePoint.x*2.);
       float brushing=sin(brushedPhase)/(1.+pow(fwidth(brushedPhase),2.));
@@ -50,6 +52,16 @@ export function createLiquidSurface(world: THREE.Group) {
   };
   const plane = new THREE.PlaneGeometry(11.5,11.5,150,150); plane.rotateX(-Math.PI/2);
   const surface = new THREE.Mesh(plane,material); surface.frustumCulled=false; group.add(surface);
+  const shadowGeometry=new THREE.PlaneGeometry(11.5,11.5);shadowGeometry.rotateX(-Math.PI/2);
+  const shadow=new THREE.Mesh(shadowGeometry,new THREE.ShaderMaterial({
+    uniforms:{uMask:{value:texture}},transparent:true,depthWrite:false,
+    vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:`uniform sampler2D uMask;varying vec2 vUv;
+      void main(){float ink=texture2D(uMask,vUv).r*.4;
+        ink+=(texture2D(uMask,vUv+vec2(.006,0.)).r+texture2D(uMask,vUv-vec2(.006,0.)).r+texture2D(uMask,vUv+vec2(0.,.006)).r+texture2D(uMask,vUv-vec2(0.,.006)).r)*.15;
+        if(ink<.01)discard;gl_FragColor=vec4(vec3(.001,.002,.004),ink*.36);
+      }`,
+  }));shadow.position.set(.08,-.48,.12);group.add(shadow);
   const outlines = INDIA_LANDS.map(land => {const shape=new THREE.Shape();land.forEach((point,i)=>{const [x,z]=schematicPosition(point);if(i)shape.lineTo(x,-z);else shape.moveTo(x,-z);});shape.closePath();return shape;});
   const edgeGeometry=new THREE.ExtrudeGeometry(outlines,{depth:.24,bevelEnabled:true,bevelSize:.015,bevelThickness:.022,bevelSegments:3});edgeGeometry.rotateX(-Math.PI/2);
   const edgeMaterial=new THREE.MeshPhysicalMaterial({color:"#43536c",metalness:.92,roughness:.25,clearcoat:1,envMapIntensity:1.2,transparent:true});
@@ -70,10 +82,11 @@ export function createLiquidSurface(world: THREE.Group) {
   }));
   // Batch islands and coastline segments: four draws instead of sixty outline draws.
   const contourGeometry=new THREE.BufferGeometry();contourGeometry.setAttribute("position",new THREE.Float32BufferAttribute(contourPositions,3));
-  for(let level=0;level<3;level++){const outline=new THREE.LineSegments(contourGeometry,lineMaterial);outline.position.y=level*.19;layers.add(outline);}
+  // Even the highest contour clears the rim's lowest possible wave and bevel.
+  for(let level=0;level<3;level++){const outline=new THREE.LineSegments(contourGeometry,lineMaterial);outline.position.y=level*.14;layers.add(outline);}
   const coastGeometry=new THREE.BufferGeometry();coastGeometry.setAttribute("position",new THREE.Float32BufferAttribute(coastPositions,3));coastGeometry.setAttribute("aAlong",new THREE.Float32BufferAttribute(along,1));
   group.add(new THREE.LineSegments(coastGeometry,coastMaterial));
-  // Masked, deterministic surface flecks: no invented geographic or fare data.
+  // Masked formation particles retire before the finished membrane is revealed.
   const positions:number[]=[],seeds:number[]=[];
   for(let i=0;i<8192;i++){
     const x=(i*.61803398875%1)*100,z=(i*.7548776662%1)*100;
@@ -89,12 +102,19 @@ export function createLiquidSurface(world: THREE.Group) {
       p.y+=surfaceWave(p.xz)+(1.-settle)*(.4+abs(sin(angle))*1.3);
       vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
       gl_PointSize=clamp((24.+(1.-settle)*28.)/-mv.z,1.,3.);
-      vLight=pow(.5+.5*sin(p.x*.65-p.z*.4-uSurfaceTime*.22),12.)*.45+.045+(1.-settle)*.7;}`,
+      vLight=(.05+(1.-settle)*.7)*(1.-smoothstep(.72,.98,uFormation));}`,
     fragmentShader:`varying float vLight;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.79,.85,.94,(1.-smoothstep(.15,.5,d))*vLight);}`,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   const flecks=new THREE.Points(fleckGeometry,fleckMaterial);flecks.frustumCulled=false;group.add(flecks);
   return {
+    visible(value:boolean){group.visible=value;},
     focus(origin:THREE.Vector2,destination:THREE.Vector2,intensity:number){focusedAirports.value[0].copy(origin);focusedAirports.value[1].copy(destination);focusIntensity.value=intensity;},
-    update(time:number,reveal:number,separation:number,coast=1,scan=1){clock.value=time;formation.value=reveal;coastReveal.value=coast;revealScan.value=scan;strength.value=1;group.scale.setScalar(.96+.04*reveal);group.position.y=(1-reveal)*-.7;layers.position.y=-.35-separation*.8;lineMaterial.opacity=(.06+separation*.32)*coast;},
+    update(time:number,reveal:number,separation:number,coast=1,scan=1){
+      clock.value=time;formation.value=reveal;coastReveal.value=coast;revealScan.value=scan;strength.value=1;
+      group.scale.setScalar(.96+.04*reveal);group.position.y=(1-reveal)*-.7;
+      layers.position.y=-.95-separation*.8;
+      lineMaterial.opacity=.38*THREE.MathUtils.smoothstep(separation,.08,.45)*coast;
+      layers.visible=lineMaterial.opacity>.001;flecks.visible=reveal>.001&&reveal<.98;
+    },
     vertices: plane.attributes.position.count,
     layerDepth: () => -layers.position.y,
     // Textures are not disposed automatically with materials.

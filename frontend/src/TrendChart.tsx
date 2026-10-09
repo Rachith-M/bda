@@ -8,12 +8,14 @@ import type { DashboardData } from "./types";
 import { useMotionEnabled } from "./motion";
 echarts.use([LineChart, GridComponent, MarkLineComponent, TooltipComponent, SVGRenderer]);
 
-export default function TrendChart({ points, tone = "light" }: { points: DashboardData["trend"]; tone?: "light" | "dark" }) {
+export default function TrendChart({ points, tone = "light", selectedDate=null }: { points: DashboardData["trend"]; tone?: "light" | "dark"; selectedDate?:string|null }) {
   const element = useRef<HTMLDivElement>(null);
+  const instance=useRef<echarts.EChartsType|null>(null);
   const motionEnabled = useMotionEnabled();
   useEffect(() => {
     if (points.length < 2 || !element.current) return;
     const chart = echarts.init(element.current, undefined, { renderer: "svg" });
+    instance.current=chart;
     const lookup = new Map(points.map(p => [p.date, p]));
     const dates: string[] = [];
     const cursor = new Date(`${points[0].date}T12:00:00Z`), end = points[points.length-1].date;
@@ -36,9 +38,10 @@ export default function TrendChart({ points, tone = "light" }: { points: Dashboa
       }],
     });
     const observer = new ResizeObserver(() => chart.resize()); observer.observe(element.current);
-    return () => { observer.disconnect(); chart.dispose(); };
+    return () => { observer.disconnect(); chart.dispose();instance.current=null; };
   }, [points, tone, motionEnabled]);
+  useEffect(()=>{instance.current?.setOption({series:[{markLine:{data:[{yAxis:100},...(selectedDate?[{xAxis:selectedDate,lineStyle:{color:"#efc58d",type:"solid",width:1},label:{show:false}}]:[])]}}]});},[selectedDate,points,tone,motionEnabled]);
   if (!points.length) return <div key="empty" className="chart-empty"><span className="chart-empty-orbit"/><strong>No measured index yet</strong><p>A valid collection establishes the reference point.</p></div>;
   if (points.length === 1) return <div key="single" className="single-point" role="img" aria-label={`One observed index point: ${points[0].index} on ${points[0].date}`}><div className="single-value">{points[0].index.toFixed(1)}<span>OBSERVED INDEX</span></div><div className="single-rule"><i/></div><time>{dateLabel(points[0].date)}</time><p>One observed day in this range. Expand the range or return after another collection.</p></div>;
-  return <div key="chart" ref={element} className="trend-chart" role="img" aria-label={`Research airfare index, ${points.length} observed days, from ${points[0].index} to ${points[points.length-1].index}. Use the values table below for exact data.`}/>;
+  return <div key="chart" ref={element} className="trend-chart" data-selected-date={selectedDate || "latest"} role="img" aria-label={`Research airfare index, ${points.length} observed days, from ${points[0].index} to ${points[points.length-1].index}. Use the values table below for exact data.`}/>;
 }

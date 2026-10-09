@@ -1,5 +1,57 @@
 # Aerostat interface system
 
+## Final composition review (9 October 2026)
+
+The published archive has a keyboard month slider and readable year marks. An
+inspection highlights the exact chart date, table row, GPU trace position and
+optical aperture. The selected date and CPI stay immediate; decorative motion
+does not interpolate displayed values. Interval changes clear excluded dates.
+Manual inspection remains available with pause and reduced motion.
+
+The method scene reserves distinct graphic, note and control regions. Its full
+pipeline fits at seven target widths; mobile repeats stage labels in accessible
+buttons and suppresses redundant projected labels. The atmospheric field uses
+deterministic texture corners to prevent rectangular noise seams on native GPUs.
+
+See `VISUAL_DIRECTION_RESEARCH_2026-10-09.md` for new primary references and
+additional explorations. Sound remains deferred. `check:archive`,
+`check:atmosphere` and `check:performance` cover the new interaction, gradient
+continuity and sustained headless draw cadence respectively. Headless emulation
+does not certify a physical phone, screen-reader conformance or hosted Web Vitals.
+
+## Observatory refinement (8 October 2026)
+
+`observatory.css` is the final refinement layer, retaining Stratosphere semantic
+colors, typography families and five-view layout. An engraved instrument monogram,
+airport-pair notation and date-labelled inspection panels connect the brand,
+scene and records. Bright-light diffusion applies only to GPU scenery; DOM text,
+tables and forms stay sharp. Small stages use direct rendering. Clouds and contact
+shade support scene depth without representing weather or elevation.
+
+India atlas / Globe is a perspective control, not an international data filter.
+The globe carries only configured domestic connections and labels international
+collection as planned. The caption distinguishes geographic context from the
+reference India schematic. Narrow-screen airport labels use anchored leaders.
+Mobile network scenes use separate control rows, a fitted geographic region,
+index and dated connection block; none should overlap.
+
+Observation replay uses actual collected dates and values, with a keyboard
+range input, optional play, exact-date crosshair and return-to-latest control.
+Keep latest snapshot values labelled separately. Do not animate numerical
+intermediate prices or imply historical route fares exist in the payload.
+Autoplay stops when hidden/offscreen/site-paused. Reduced motion preserves manual
+scrubbing. Coverage and method buttons use native pressed-state semantics and
+link to the existing 3D subjects while preserving their written explanations.
+Local scene pause also pauses the inspection thread; site pause stops all motion.
+
+`check:observatory` adds real workspace-film handoff, configured globe routes,
+single-context and GPU resource reuse, pause, dated playback, latest-fare honesty,
+method/coverage focus, mobile label separation and seven-width fitting checks.
+It uses the disposable fixture service, never the research store. Existing
+browser, motion, geometry, spatial, visual, connection, choreography, departure,
+loader and cinema suites remain relevant. Physical-device performance, manual
+screen-reader conformance and hosted Core Web Vitals remain unmeasured.
+
 ## Stratosphere direction (6 October 2026)
 
 The effective identity is cinematic aerospace with Nocturnal India lighting:
@@ -157,6 +209,12 @@ connection; its width and decorative motion encode no fare or traffic quantity.
 Unavailable fares have a dashed path and no traveling signal. Hover and keyboard
 focus reveal optical endpoint apertures and a restrained lighting emphasis on
 the same airports in the 3D map. No new page layout or chart mark is introduced.
+The India atlas uses a continuous antialiased light path for each existing 3D
+connection, with a restrained halo and stable display width. Studio reflections
+must not create broken white segments. The passage and its tail fade at route
+endpoints without wrapping between cities; unavailable routes are static dashed
+strokes. `check:route-lighting` checks actual pixels on HDR/direct paths with
+explicit native/SwiftShader selection and records the rendering backend.
 Supporting studies suspend offscreen; site pause and reduced motion stop their
 ambient motion while explicit controls remain available.
 
@@ -183,6 +241,9 @@ that sequence immediately; resize settles into the fitted map. The camera stays 
 route selection and yields to manual orbit/reset. Selection light and inspector
 entrances reinforce the same connection; prices and indices never count up.
 Page changes use a live 850ms GPU reveal of the previous graphical composition.
+India/globe perspective changes share that reveal. Globe inspection uses
+geographically anchored endpoint apertures and eased route emphasis; unavailable
+connections stay dashed without moving beads. Pausing freezes beads in place.
 Navigation/data updates commit immediately. Reduced motion, pause, offscreen
 navigation and resize settle directly into the requested composition. Ticket
 snapshots remain confined to quote inspection.
@@ -208,6 +269,14 @@ pause and change again on resume; it also checks rendered supporting-art pixels,
 persistent GPU context, selection alignment, offscreen suspension, static reduced-motion art and mobile
 fitting. Run browser graphics suites sequentially: concurrent software-WebGL
 captures can contend for resources and fail independently of the application.
+
+The membrane keeps a broad reflective finish without a persistent point-sprite
+glitter field. Formation particles retire before settling; engraved contours,
+route weave and globe graticules filter subpixel detail using screen derivatives.
+Contour underlays appear only in depth exploration and clear the deformed rim.
+`check:stability` renders actual isolated modules through Vite without API access,
+measuring fine-detail variation under fractional motion and checking formation
+and contour clearance. Keep the current map path and island geometry unchanged.
 
 `check:connections` verifies actual GPU focus pixels in a stationary paused
 scene, the shared complete SVG outline, distinct configured route paths, unique

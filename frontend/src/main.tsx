@@ -7,6 +7,7 @@ import "./motion.css";
 import "./liquid.css";
 import "./premium.css";
 import "./stratosphere.css";
+import "./observatory.css";
 import { applyMotionPreference } from "./motion";
 
 applyMotionPreference();

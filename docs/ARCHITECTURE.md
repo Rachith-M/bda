@@ -32,6 +32,17 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 
 ## Frontend workspace
 
+Published-month inspection shares a selected date between `HistoricalBenchmark`,
+`AtlasExperience` and the existing `SpatialWorld` archive. The shader cursor,
+aperture, chart crosshair and table highlight reference the same actual published
+month. Excluded selections clear when the interval changes; absent calendar
+months remain gaps. A separate fitted camera region keeps all method stations
+above their inspection controls on desktop and mobile.
+
+Atmospheric clouds sample a locally generated 64-by-64 single-channel noise
+texture with continuous cubic interpolation. Its lifetime follows the scene.
+This avoids driver-dependent corner-hash seams without changing research data.
+
 The React workspace has hash-addressable Overview, Route explorer, Historical benchmark, Data quality and Methodology views. Route, airline and horizon filters persist in query parameters. ECharts views are lazy-loaded. Shared fetch, date and CSV helpers live in `frontend/src/lib.ts`; source-specific data remains behind the existing API. Native dialogs provide focus management for quote inspection and quick navigation. Calendar gaps remain null rather than interpolated.
 
 The shared interface tokens and responsive component styles live in
@@ -51,9 +62,18 @@ outline from `indiaContours.ts` and `atlasGeometry.ts`.
 `AtlasRenderer.ts` owns one dynamically loaded Three.js renderer across all five
 views. `LiquidSurface.ts` builds a continuously subdivided physical membrane,
 masked to the complete reference outline, with matching deformed coastal edges.
-A shared GPU clock drives its normals, surface waves and fine contours. Suspended
-route curves use current `RouteRow` data; highlights illustrate connections and
-never claim to track aircraft. Layer exploration separates a contour beneath the
+A shared GPU clock drives its normals, surface waves and fine contours.
+Formation particles retire before the membrane settles. Screen-derivative
+filtering suppresses unresolved engravings and foil/graticule detail; MSAA
+alpha-to-coverage smooths the unchanged geographic mask. Contour underlays are
+hidden when assembled and remain below the deformed rim in depth exploration.
+Suspended route curves use current `RouteRow` data; highlights illustrate connections and
+never claim to track aircraft. `RouteConnection.ts` renders each India connection
+as a continuous antialiased screen-width strip, avoiding intersecting physical
+tubes/foil and reflection-dependent hot spots. Endpoint fades keep flow and
+trailing markers from jumping to the opposite city; unavailable paths stay
+static and dashed. Globe arcs retain their own geographic coordinates.
+Layer exploration separates a contour beneath the
 surface. Responsive camera fitting measures the entire outline, fits dimensions,
 and uses an off-center perspective projection to place it in a safe content
 region. The inverse projection remains valid for pointer selection.
@@ -193,3 +213,33 @@ Ready content awaits the requested film and an 850ms curtain; Enter/Escape and
 errors bypass. Pending services have a 22-second upper bound, while the existing
 20-second request timeout reveals retry controls. Intentional pause after ready
 has no deadline. No dependency, extra WebGL context, API or research-store change.
+
+ADR-030 adds an optional HDR diffusion pass inside the existing renderer.
+`OpticalPass.ts` owns three render targets and its fullscreen geometry/materials;
+the direct path remains for small stages and unsupported float color buffers.
+`SceneTransition.ts` now alternates two linear targets to capture interrupted
+chapter wipes without framebuffer feedback or repeated display transforms.
+The renderer's draw-call accounting includes the entire pass chain.
+
+`SceneHandoff.ts` owns one temporary Canvas 2D image of the covered GPU workspace.
+Capture occurs synchronously after rendering; the film projects it during its
+last shot. Uncovering and renderer disposal release the image using source
+ownership, so an old renderer cannot dispose a replacement's snapshot.
+
+`GlobalNetwork.ts` shares the atlas world, camera, interaction loop and renderer.
+Its public-domain land mask and five verified airport positions are bundled in
+`globeGeography.ts` with provenance in `GLOBE_ASSETS.md`. Current API route rows
+provide route identity/availability; spherical interpolation provides their
+geographic curves. No international collection or new data contract is created.
+The detailed India model remains independent. Globe picking checks Earth
+occlusion; mobile labels separate positions with leaders to their real anchors.
+Perspective switches reuse the existing scene wipe. Endpoint apertures sit
+tangent to the globe at the configured airport positions and share the route
+focus easing. The same stopped GPU clock freezes bead positions on pause.
+
+`App` owns a selected observation date plus coverage/method inspection state.
+`ObservationPlayback` selects existing trend records; `TrendChart` merges a
+crosshair update without reinitializing the chart for each date. Latest fare
+records are never rewritten as historical values. `SpatialWorld` uses actual
+route availability for coverage focus and conceptual method stations for stage
+focus. All overlays retain DOM controls and existing tables/2D alternatives.
