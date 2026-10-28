@@ -2,6 +2,7 @@ name: Daily airfare collection
 
 on:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/daily-fares.yml'
   schedule:
@@ -36,7 +37,7 @@ jobs:
       - name: Collect today's fares
         id: collect
         continue-on-error: true
-        run: python -m app.collect --source google-flights --all
+        run: python -m app.collect --source google-flights --all --retry-missing
       - name: Export today's observations
         run: python -m app.archive export
       - name: Save dated archive to private repository
@@ -50,7 +51,7 @@ jobs:
           fi
       - name: Check grid coverage and collection result
         run: |
-          python -m app.archive check
+          python -m app.archive check --summary-file "$GITHUB_STEP_SUMMARY"
           if [ '${{ steps.collect.outcome }}' != 'success' ]; then
             exit 1
           fi

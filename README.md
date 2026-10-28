@@ -97,6 +97,13 @@ The [daily GitHub Actions workflow](.github/workflows/daily-fares.yml) can run t
 one compressed, dated canonical observation archive to a **private** repository.
 Your PC can be off; the hosted runner and repository hold the new daily data.
 The workflow refuses to run in a public repository.
+Hosted collection enables `--retry-missing`: after a 60-second cooldown it
+retries only empty MISSING cells once, retaining four-second pacing and a
+two-attempt per-cell/day budget across restored reruns (at most 50 application
+searches for the configured grid). Explicit source/access/parser/sold-out
+outcomes are not retried; a source/parser error suppresses the recovery pass.
+Original outcomes remain archived. The Actions summary lists every route/window;
+incomplete coverage still fails. Push-triggered collection runs only on main.
 It restores committed archives before collecting, so reruns skip cells with
 same-day live quotes instead of replacing previously collected observations.
 

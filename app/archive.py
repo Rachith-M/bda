@@ -76,12 +76,28 @@ def grid_summary(records: list[FlightObservation]) -> tuple[int, int, int]:
     return len(expected), len(quoted & expected), len(failed & expected)
 
 
+def grid_report(records: list[FlightObservation], observed_date: date) -> str:
+    expected, quoted, failed = grid_summary(records)
+    lines = [f"## Airfare collection: {observed_date}", "",
+             f"{quoted}/{expected} cells with live fares; {failed} source/parser failures.", "",
+             "| Route | Horizon | Recorded outcomes |", "| --- | --- | --- |"]
+    for route in ROUTES:
+        code = f"{route['origin']}-{route['destination']}"
+        for horizon in HORIZONS:
+            statuses = sorted({item.status.value for item in records
+                if f"{item.origin}-{item.destination}" == code and item.horizon_days == horizon})
+            lines.append(f"| {code} | T+{horizon} | {', '.join(statuses) or 'NOT_ATTEMPTED'} |")
+    lines.extend(["", "Original attempts are retained. Missing fares are never zero. Complete coverage is still required.", ""])
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("export", "import", "check"))
     parser.add_argument("--directory", type=Path, default=Path("data/live-archive"))
     parser.add_argument("--db", type=Path, default=None)
     parser.add_argument("--date", type=date.fromisoformat, default=None)
+    parser.add_argument("--summary-file", type=Path, default=None, help="Append the check report to a GitHub Actions step summary")
     args = parser.parse_args()
     store = ObservationStore(args.db or db_path())
 
@@ -102,7 +118,13 @@ def main() -> None:
         print(f"Wrote {path}")
         return
 
-    expected, quoted, failed = grid_summary(load_archive(path))
+    records = load_archive(path)
+    report = grid_report(records, observed_date)
+    print(report)
+    if args.summary_file is not None:
+        with args.summary_file.open("a", encoding="utf-8") as summary:
+            summary.write(report)
+    expected, quoted, failed = grid_summary(records)
     print(f"{observed_date}: {quoted}/{expected} cells with live fares; {failed} source/parser failures.")
     if quoted != expected or failed:
         raise SystemExit(1)

@@ -15,3 +15,5 @@ sources:
     credentials: []
     collection: manual_full_grid_or_single_cell
     full_grid_interval_seconds: 4
+    hosted_missing_retry_delay_seconds: 60
+    hosted_max_attempts_per_cell_per_day: 2

@@ -20,6 +20,14 @@ collecting, so a same-day rerun keeps existing observations and skips route and
 horizon cells that already have a live quote.
 The daily archive check requires at least one live quote in each configured
 route and booking-horizon cell and reports explicit source/parser failures.
+The hosted collector opts into `--retry-missing`: one delayed recovery pass for
+MISSING cells, with at most two attempts per cell/date including restored attempts.
+It never retries explicit access, source, parser or sold-out outcomes. A source
+or parser failure suppresses the recovery pass; the two-consecutive-error stop
+remains. Both attempts remain separate canonical records. The check appends a
+per-cell outcome table to the Actions job summary before failing incomplete days.
+Feature-branch pushes do not collect fares; pull requests run isolated backend
+regression tests through `backend-tests.yml`.
 
 The index calculation is independent of collection. A source outage cannot turn a missing price into a zero-priced ticket. Every displayed index must expose its reference date, coverage, and data mode.
 

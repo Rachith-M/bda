@@ -26,4 +26,13 @@ pilot does not establish that the hosted runner can collect every cell.
 - [AeronPay's flight-search API](https://developers.aeronpay.in/reference/search-flight) documents India-oriented flight offers with INR base fare, taxes, and total fare, but requires client credentials. Its adapter is disabled until access is obtained and checked.
 - The open source [`flights` library](https://github.com/punitarani/fli) reads the public Google Flights search page without a paid fare API. A 29 September 2026 pilot returned 56 nonstop economy quotes in INR for DEL–BOM, departing 6 October. The project keeps only normalized observations, with no copied page payload. The source can change or block collection, and visible search quotes may differ from a final booking price. Google's site terms and any required permission should be assessed before a sustained or public collection campaign.
 
-The 29 September 2026 sample covers all 25 configured route and horizon cells with 842 valid quotes from one public metasearch source. It remains one day's observation, so it does not establish a trend or nationwide market coverage. The full-grid collector plans at most 25 searches per day, skips cells already quoted on that date, spaces new searches four seconds apart, and stops after two consecutive source or parser failures. The underlying library may retry individual fetches; this project adds no parallel fan-out.
+The 29 September 2026 sample covers all 25 configured route and horizon cells with 842 valid quotes from one public metasearch source. It remains one day's observation, so it does not establish a trend or nationwide market coverage. Ordinary full-grid collection plans at most 25 searches per invocation, skips cells already quoted on that date, spaces new searches four seconds apart, and stops after two consecutive source or parser failures. The underlying library may retry individual fetches; this project adds no parallel fan-out.
+
+As of 28 October, hosted collection opts into one MISSING-only recovery pass
+after a 60-second cooldown, retaining four-second pacing. The application budget
+is at most two searches per cell/date (50 for the configured grid), counting
+restored attempts on reruns. Successful cells and non-MISSING outcomes are never
+retried in this mode. Any explicit source/access/parser error suppresses the
+recovery pass. Retries stop at the Indian observation-date boundary. Original
+MISSING records remain stored even when a later quote succeeds. Persistent gaps
+still fail the strict coverage check; no unavailable price is fabricated.

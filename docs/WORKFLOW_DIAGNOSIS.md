@@ -1,5 +1,30 @@
 # GitHub workflow investigation — 5 October 2026
 
+## Follow-up: 28 October 2026
+
+Inspected current GitHub Actions jobs through the connected GitHub account:
+
+- [28 October daily run](https://github.com/Rachith-M/bda/actions/runs/40667218653):
+  collection, export and push succeeded; 580 observations saved, 15/25 cells
+  with LIVE fares, zero source/parser failures. Ten cells returned MISSING.
+- [27 October daily run](https://github.com/Rachith-M/bda/actions/runs/40478485006):
+  the same final-step failure, 551 observations saved, 17/25 LIVE cells,
+  zero source/parser failures. The missing combinations differ from 28 October.
+- Daily collection passed on 22-24 October; weekly archive analytics passed
+  on 25 October. The recurring failures are incomplete coverage, not Git pushes,
+  Python installation, frontend builds or weekly Spark jobs.
+
+The change in ADR-037 adds one bounded recovery pass for MISSING cells after a
+60-second cooldown, preserves four-second pacing and every original attempt,
+and limits each cell to two attempts per day including restored archives.
+Explicit error/restricted/sold-out outcomes are not retried. Any source/parser
+failure suppresses the recovery pass. Per-cell outcomes are written to the job
+summary before the strict completeness check exits. Incomplete days still fail.
+There is no evidence that retries will recover every gap; this requires a future
+hosted run after merge. No historical archives or research databases were edited.
+All 23 isolated local backend tests pass. PR CI uses Python 3.13 on Linux and
+scripted sources; it performs no live collection.
+
 ## Follow-up: 9 October 2026
 
 The [8 October daily collection](https://github.com/Rachith-M/bda/actions/runs/37765325326)

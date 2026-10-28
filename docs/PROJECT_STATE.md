@@ -6,6 +6,16 @@ Operational five-route collection pilot with a two-day live index and optional b
 
 ## Completed
 
+- 28 October 2026 workflow repair prepared: confirmed the latest daily run
+  saved its archive then failed coverage (15/25 cells, zero source/parser
+  failures); 27 October similarly had 17/25. Weekly analytics on 25 October
+  succeeded. Added opt-in MISSING-only recovery with a 60-second cooldown,
+  four-second pacing, a persisted two-attempt cell/day budget and date-boundary
+  checks. Preserve all attempts and strict coverage failure. Added per-cell
+  Actions summaries and a backend PR test workflow; branch pushes cannot start
+  research collection. All 23 isolated local backend tests pass. Hosted recovery
+  effectiveness is unverified until the change is merged and collection runs.
+
 - 9 October 2026 crafted aviation instrument environment (ADR-036). Preserve
   all five views, the dark identity, calibrated India outline and restored
   Aerostat entrance. Added recessed graphite beds, beveled titanium edges,

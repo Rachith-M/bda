@@ -1,5 +1,24 @@
 # Decisions
 
+## ADR-037 - Bounded missing-cell recovery and explicit collection reports (28 October 2026)
+
+Recent hosted runs save their archives successfully but fail coverage because
+the source yields MISSING for varying route/horizon cells. Logs alone cannot
+distinguish a genuinely absent result from an intermittent empty response.
+Keep the complete-grid criterion. Opt the hosted collector into one delayed
+MISSING-only recovery pass, with a 60-second cooldown, four-second pacing and
+a two-attempt per-cell/day budget that includes restored attempts. Preserve
+original outcomes and actual retry timestamps. Never retry explicit access,
+source, parser or sold-out outcomes; errors suppress the recovery pass and the
+existing two-consecutive-error stop remains. Do not cross the observation day.
+
+Report every configured cell in the Actions summary before the strict check
+exits. Incomplete coverage remains a failure. Restrict push-triggered collection
+to main; add pull-request backend tests with temporary stores and scripted
+source outcomes. No source parser, index method or historical observation changes.
+This is a bounded recovery measure, not proof of source reliability or a promise
+that all future days will reach complete coverage.
+
 ## ADR-036 - Crafted aviation instrument environment (9 October 2026)
 
 Extend the current dark observatory rather than replacing its layout. A locally
