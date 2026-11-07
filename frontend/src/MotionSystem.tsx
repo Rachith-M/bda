@@ -29,6 +29,8 @@ export function useSiteMotion(root: RefObject<HTMLDivElement | null>, view: stri
         if (!entry.isIntersecting) continue;
         const element = entry.target as HTMLElement;
         observer.unobserve(element);
+        // Finder controls must not move or jump when pointer focus settles an entrance.
+        if (element.matches(".route-explorer,.route-portal")) { element.dataset.revealed="true"; continue; }
         if (!isMotionEnabled() || element.contains(document.activeElement)) continue;
         const delay = Number(element.dataset.motionDelay || 0);
         if (element.matches(".booking-column-track>span,.formula-line")) {
@@ -117,8 +119,8 @@ export function NavigationIndicator({ view }: { view: string }) {
   return <span ref={ref} className="navigation-ink" aria-hidden="true"/>;
 }
 
-export function useRowMotion(root: RefObject<HTMLTableSectionElement | null>, key: unknown) {
-  const enabled = useMotionEnabled();
+export function useRowMotion(root: RefObject<HTMLTableSectionElement | null>, key: unknown, animate = true) {
+  const enabled = useMotionEnabled() && animate;
   const positions = useRef(new Map<Element, DOMRect>());
   useLayoutEffect(() => {
     const next = new Map<Element, DOMRect>(), animations: Animation[] = [];

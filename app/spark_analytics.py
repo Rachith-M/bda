@@ -11,6 +11,7 @@ from pathlib import Path
 
 from app.archive import load_archive
 from app.config import HORIZONS, ROUTES
+from app.domestic import airport_map
 
 
 def build_analytics(archive_dir: Path, output_dir: Path) -> None:
@@ -60,11 +61,14 @@ def build_analytics(archive_dir: Path, output_dir: Path) -> None:
             .withColumnRenamed("departure_day", "departure_date"))
         # The canonical archive was checked above. These checks also catch a
         # Spark schema/coercion mismatch instead of silently dropping rows.
+        known_airports = sorted(set(airport_map()) | {r[key] for r in ROUTES for key in ("origin", "destination")})
         bad = records.filter(
             F.col("observed_date").isNull()
             | F.col("departure_date").isNull()
             | (F.datediff("departure_date", "observed_date") != F.col("horizon_days"))
-            | (~F.col("route").isin([f"{r['origin']}-{r['destination']}" for r in ROUTES]))
+            | (~F.col("origin").isin(known_airports))
+            | (~F.col("destination").isin(known_airports))
+            | (F.col("origin") == F.col("destination"))
             | (~F.col("horizon_days").isin(*HORIZONS))
             | (F.col("currency") != "INR")
             | (F.col("is_demo") != F.lit(False))

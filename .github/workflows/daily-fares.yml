@@ -2,12 +2,18 @@ name: Daily airfare collection
 
 on:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/daily-fares.yml'
   schedule:
     # 08:47 IST. Avoid the busy start of an hour on GitHub Actions.
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      discover_domestic:
+        description: 'Use remaining daily quota for up to 25 domestic discovery cells'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,8 +24,8 @@ concurrency:
 
 jobs:
   collect:
-    # The archive contains third-party research quotes; keep it private.
-    if: github.event.repository.private == true
+    # Only trusted main may collect or write private research archives.
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -32,25 +38,57 @@ jobs:
       - name: Install collector
         run: python -m pip install '.[scrape]'
       - name: Restore archived observations
+        id: restore
         run: python -m app.archive import
-      - name: Collect today's fares
+      - name: Pin Indian observation date
+        id: day
+        run: python -c "from datetime import datetime; from zoneinfo import ZoneInfo; print('date='+datetime.now(ZoneInfo('Asia/Kolkata')).date().isoformat())" >> "$GITHUB_OUTPUT"
+      - name: Collect today's fares with bounded missing recovery
         id: collect
         continue-on-error: true
-        run: python -m app.collect --source google-flights --all
-      - name: Export today's observations
-        run: python -m app.archive export
+        run: python -m app.collect --source google-flights --all --retry-missing --observation-date '${{ steps.day.outputs.date }}'
+      - name: Prepare optional domestic discovery
+        id: plan
+        if: github.event_name == 'workflow_dispatch' && inputs.discover_domestic && steps.collect.outcome == 'success'
+        continue-on-error: true
+        run: python -m app.domestic_plan --strategy balanced --output "$RUNNER_TEMP/domestic-plan.json"
+      - name: Collect planned domestic pairs
+        id: domestic
+        if: steps.plan.outcome == 'success'
+        continue-on-error: true
+        run: python -m app.domestic_collect "$RUNNER_TEMP/domestic-plan.json"
+      - name: Export observations even after a collection failure
+        id: archive
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
+        continue-on-error: true
+        run: python -m app.archive export --date '${{ steps.day.outputs.date }}'
       - name: Save dated archive to private repository
+        id: save
+        if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
+        continue-on-error: true
         run: |
           git config user.name 'airfare-archive-bot'
           git config user.email 'airfare-archive-bot@users.noreply.github.com'
-          git add -f data/live-archive/*.jsonl.gz
+          git add -f 'data/live-archive/${{ steps.day.outputs.date }}.jsonl.gz'
           if ! git diff --cached --quiet; then
-            git commit -m "Archive airfare observations $(date -u +%F)"
+            git commit -m 'Archive airfare observations ${{ steps.day.outputs.date }}'
             git push
           fi
-      - name: Check grid coverage and collection result
+      - name: Preserve archive artifact if repository save failed
+        if: ${{ !cancelled() && steps.archive.outcome == 'success' && steps.save.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: airfare-archive-${{ github.run_id }}
+          path: data/live-archive/${{ steps.day.outputs.date }}.jsonl.gz
+          if-no-files-found: error
+          retention-days: 14
+      - name: Report coverage and fail actual pipeline errors
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         run: |
-          python -m app.archive check
-          if [ '${{ steps.collect.outcome }}' != 'success' ]; then
+          python -m app.archive check --allow-missing --date '${{ steps.day.outputs.date }}' --summary-file "$GITHUB_STEP_SUMMARY"
+          if [ '${{ steps.collect.outcome }}' != 'success' ] || [ '${{ steps.archive.outcome }}' != 'success' ] || [ '${{ steps.save.outcome }}' != 'success' ]; then
+            exit 1
+          fi
+          if [ '${{ steps.plan.outcome }}' = 'failure' ] || [ '${{ steps.domestic.outcome }}' = 'failure' ]; then
             exit 1
           fi

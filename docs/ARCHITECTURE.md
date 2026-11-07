@@ -1,5 +1,30 @@
 # Architecture
 
+Local viewing defaults to the compiled Vite bundle served by Python's standard
+HTTP server on port 5173, alongside the existing API on port 8000. The frontend
+launcher installs Node packages only when rebuilding or developing; the API
+launcher reuses a healthy minimal Python environment. Collection and Spark
+extras remain optional. This local runtime change does not alter the data
+pipeline or hosted infrastructure. See ADR-042 and `WORKSPACE_SIZE.md`.
+
+`RouteWorkspace` now presents one route workflow at a time. Its default
+`RouteExperience` uses existing domestic/search APIs for intent filters, priced
+cards, shared saves, comparison and snapshot-pinned offer/window inspection.
+Research tools selects the existing `FlightSearch`, `RouteExplorer`, or full
+`DomesticExplorer`. It does not stack them or start collection. The spatial
+renderer stays mounted but is hidden outside the research-index workflow.
+Direct route entry skips the cinematic loader. See ADR-041 and
+`ROUTE_EXPERIENCE.md`; source, observation and index pipelines remain unchanged.
+
+`app.search` adds an exact read-only search over the canonical store, exposed by
+`/api/search/config` and `/api/search/quotes`. `FlightSearch.tsx` reuses the
+domestic airport directory and the finder's saved-route identities, pins one
+observation date/horizon per basket and reports each route independently.
+Downloaded `CollectionPlan` JSON can be run through `python -m app.search` using
+the existing authorized AeronPay adapter, with bounded sequential execution.
+The browser cannot start a scraper. T+21 is separate from the unchanged index
+grid. See `ROUTE_SEARCH_STRATEGY.md` and ADR-040 for scope and limitations.
+
 The pipeline is source adapter → raw observation → canonical `FlightObservation` → validation → deduplication → store → matched representative fares → route indices → aggregate index → API/dashboard.
 
 Source adapters implement one interface and never expose source-specific fields to the index module. The prototype uses a deterministic demo adapter. Live airline and OTA adapters will live under `app/scrapers/airlines/` and `app/scrapers/otas/`.
@@ -18,8 +43,21 @@ local SQLite store without changing the index pipeline.
 The hosted runner restores committed archives into its temporary store before
 collecting, so a same-day rerun keeps existing observations and skips route and
 horizon cells that already have a live quote.
-The daily archive check requires at least one live quote in each configured
-route and booking-horizon cell and reports explicit source/parser failures.
+The default daily archive check requires a live quote in each configured cell.
+The scheduled workflow opts into `--allow-missing` to report archived,
+fully-attempted MISSING/SOLD_OUT gaps as PARTIAL warnings when some live fares
+exist. Source/access/parser/validation failures, unattempted cells, no live
+coverage and pipeline/archive-save errors still fail. The Indian observation
+day is pinned before requests; a private artifact retains an export if Git save
+fails. This operational policy does not certify complete research coverage.
+The hosted collector opts into `--retry-missing`: one delayed recovery pass for
+MISSING cells, with at most two attempts per cell/date including restored attempts.
+It never retries explicit access, source, parser or sold-out outcomes. A source
+or parser failure suppresses the recovery pass; the two-consecutive-error stop
+remains. Both attempts remain separate canonical records. The check appends a
+per-cell outcome table to the Actions job summary before failing incomplete days.
+Feature-branch pushes do not collect fares; pull requests run isolated backend
+regression tests through `backend-tests.yml`.
 
 The index calculation is independent of collection. A source outage cannot turn a missing price into a zero-priced ticket. Every displayed index must expose its reference date, coverage, and data mode.
 
@@ -31,6 +69,36 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 `configs/routes.yaml` controls the initial route and horizon sample. `python -m app.collect` runs one demo batch for those combinations; `python -m app.seed_demo` creates a labeled historical demonstration series.
 
 ## Frontend workspace
+
+Nationwide discovery is a parallel metadata/query path: pinned OurAirports CSV
+selection → `configs/domestic-airports.json` → `app.domestic` → paginated
+`/api/domestic/config` and `/api/domestic/routes` → explorer and Full airport catalogue.
+Every distinct directed pair is a candidate; metadata creates no observation.
+`domestic_plan` prepares bounded search cells; `domestic_collect` executes the
+existing adapter into the canonical store/archive. Pilot and national collectors
+share a 50 application-search daily ceiling in a sequential, restored store.
+National planning is suppressed by source errors and hosted discovery requires
+an explicit manual workflow input. The fixed five-route aggregate
+is unchanged. Optional Spark analytics now recognizes directory airport pairs
+instead of rejecting every non-pilot route. Detailed scope and limitations are
+in `DOMESTIC_EXPANSION.md`.
+
+The Routes view presents its finder before the persistent spatial scene.
+`routeDiscovery.ts` performs directed city/airport and airline search, alias
+matching, origin/destination, quote budget, availability and saved-route
+filtering. Results use 12-row pages; exports include the full filtered set.
+Finder parameters use a `finder_` URL prefix, alongside the existing research
+scope. Saved route identities stay in optional browser localStorage; up to
+three routes can be compared within the current snapshot and scope.
+
+Dashboard route rows include a derived `lowest_fare`, computed from the same
+latest-per-offer LIVE sample as the displayed median. The lowest quote is
+separate from the median and matched index. It is null when unavailable.
+The canonical observation model and index formula are unchanged.
+The network scene displays at most 24 route connections, including the focused
+result; a visible caption identifies sampling when necessary. All routes remain
+searchable. Visual route studies are optional and bounded to six per page.
+No source collection or configuration expansion is part of this change.
 
 `InstrumentEnvironment.ts` supplies locally authored recessed housings to the
 existing shared scene. The atlas camera fits its bed and calibrated outline;

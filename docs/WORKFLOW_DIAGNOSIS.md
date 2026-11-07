@@ -1,5 +1,72 @@
 # GitHub workflow investigation — 5 October 2026
 
+## Follow-up: 7 November 2026
+
+The scheduled [7 November run](https://github.com/Rachith-M/bda/actions/runs/42363836816)
+successfully installed, restored, collected, exported and committed its archive:
+357 observations, 13/25 cells with LIVE quotes and zero source/parser failures.
+The [6 November run](https://github.com/Rachith-M/bda/actions/runs/42207591255)
+saved 752 observations with 22/25 LIVE cells, also with zero source/parser
+failures. Both failed only at the complete-grid check. Weekly analytics passed
+on 1 November. This is not a consequence of the local workspace cleanup.
+
+The earlier recovery fix remains in unmerged draft PR #2. Remote main still
+runs without `--retry-missing`, so those changes never affected scheduled runs.
+
+ADR-043 enables one bounded recovery pass and distinguishes operational success
+from complete research coverage. `app.archive check` remains strict by default.
+The workflow explicitly opts into `--allow-missing`: a preserved, attempted grid
+with some live fares and only MISSING/SOLD_OUT gaps emits a warning and a PARTIAL
+summary. Any source/access/parser/validation problem, unattempted cell, total
+absence of live fares, export failure or Git save failure still fails. No fare
+is invented and the report never certifies partial coverage as complete.
+
+The Indian observation day is pinned and validated before network requests.
+The archive date is explicit; archival runs after a collector error, with a
+private artifact fallback if committing the dated file fails. Wider domestic
+discovery is a manual opt-in, not part of the default schedule. Collection and
+analytics push triggers are main-only. Pull requests run backend and frontend
+regression workflows; no live collection is triggered during verification.
+
+Local validation: 87 isolated backend tests pass, including strict/partial
+coverage, total outage, source failures, invalid records, unattempted cells,
+date guards and bounded recovery. Hosted CI must pass on the published branch;
+the scheduled behavior changes only after merge into main.
+
+The publication also preserves the locally acquired 29 October reverse-route
+data. Its 1,694 records are combined with the private repository's 833 existing
+records for that date, retaining all 2,527 original canonical JSON rows by
+observation identity. No duplicate conflict was found and no price was edited.
+The two pre-existing runs used separate stores; the local run's 50-search
+count is not a global count across both machines. Future runs must restore the
+shared archive before budgeting. Local SQLite and local archive bytes remain
+unchanged; the append-only combined archive is part of the private PR.
+
+## Follow-up: 28 October 2026
+
+Inspected current GitHub Actions jobs through the connected GitHub account:
+
+- [28 October daily run](https://github.com/Rachith-M/bda/actions/runs/40667218653):
+  collection, export and push succeeded; 580 observations saved, 15/25 cells
+  with LIVE fares, zero source/parser failures. Ten cells returned MISSING.
+- [27 October daily run](https://github.com/Rachith-M/bda/actions/runs/40478485006):
+  the same final-step failure, 551 observations saved, 17/25 LIVE cells,
+  zero source/parser failures. The missing combinations differ from 28 October.
+- Daily collection passed on 22-24 October; weekly archive analytics passed
+  on 25 October. The recurring failures are incomplete coverage, not Git pushes,
+  Python installation, frontend builds or weekly Spark jobs.
+
+The change in ADR-037 adds one bounded recovery pass for MISSING cells after a
+60-second cooldown, preserves four-second pacing and every original attempt,
+and limits each cell to two attempts per day including restored archives.
+Explicit error/restricted/sold-out outcomes are not retried. Any source/parser
+failure suppresses the recovery pass. Per-cell outcomes are written to the job
+summary before the strict completeness check exits. Incomplete days still fail.
+There is no evidence that retries will recover every gap; this requires a future
+hosted run after merge. No historical archives or research databases were edited.
+All 23 isolated local backend tests pass. PR CI uses Python 3.13 on Linux and
+scripted sources; it performs no live collection.
+
 ## Follow-up: 9 October 2026
 
 The [8 October daily collection](https://github.com/Rachith-M/bda/actions/runs/37765325326)

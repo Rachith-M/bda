@@ -37,6 +37,10 @@ class ObservationStore:
             item.source_id, item.observed_at.isoformat(), item.origin, item.destination,
             item.departure_date.isoformat(), item.airline, item.flight_number or "", item.fare_family,
         )
+        # Keep every legacy ID stable, including when old archives are restored.
+        if item.condition_key() != (None, None, None, "DISPLAYED_TOTAL"):
+            import json
+            fields += (json.dumps(item.condition_key(), ensure_ascii=False),)
         return hashlib.sha256("|".join(fields).encode()).hexdigest()
 
     def insert_many(self, observations: Iterable[FlightObservation]) -> int:
@@ -58,7 +62,7 @@ class ObservationStore:
             return connection.total_changes - before
 
     def list_observations(
-        self, *, horizon: int | None = None, route: str | None = None, limit: int | None = None
+        self, *, horizon: int | None = None, route: str | None = None, limit: int | None = None, observed_date: str | None = None
     ) -> list[FlightObservation]:
         sql = "SELECT payload FROM observations WHERE 1=1"
         args: list[object] = []
@@ -68,6 +72,9 @@ class ObservationStore:
         if route is not None:
             sql += " AND route = ?"
             args.append(route)
+        if observed_date is not None:
+            sql += " AND observed_date = ?"
+            args.append(observed_date)
         sql += " ORDER BY observed_date DESC, id"
         if limit is not None:
             sql += " LIMIT ?"

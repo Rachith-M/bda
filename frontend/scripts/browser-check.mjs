@@ -1,5 +1,6 @@
 // Read-only integration checks. Start the API and Vite first; no collector is invoked.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -28,7 +29,7 @@ const navigate = async name => page.getByRole('link', { name, exact: true }).cli
 const snapshot = async name => {
   // Full-page captures place fixed navigation at the current scroll offset.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.screenshot({ path: new URL(name + '.png', screenshots).pathname.replace(/^\/(.:\/)/, '$1'), fullPage: true });
+  await page.screenshot({ path: fileURLToPath(new URL(name + '.png', screenshots)), fullPage: true });
 };
 try {
   await page.goto(base);
@@ -43,7 +44,7 @@ try {
   assert(await page.locator('.signal-panel').evaluate(panel => panel.clientWidth >= panel.parentElement.clientWidth - 3), 'Analytical stage fills its available width');
   await page.getByRole('button', { name: /^Select / }).first().hover();
   await visible(page.locator('.network-route-preview'));
-  await page.locator('.network-panel').screenshot({ path: new URL('revamp-network-detail.png', screenshots).pathname.replace(/^\/(.:\/)/, '$1') });
+  await page.locator('.network-panel').screenshot({ path: fileURLToPath(new URL('revamp-network-detail.png', screenshots)) });
   await page.locator('h1').hover();
   assert(await page.locator('.network-route-preview').isVisible(), 'Connection inspector retains a useful route when the pointer leaves');
   const downloadEvent = page.waitForEvent('download');
