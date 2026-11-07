@@ -10,7 +10,7 @@ const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,he
 page.on('pageerror',e=>errors.push(e.message));
 const root=()=>page.getByRole('region',{name:'Domestic route catalogue',exact:true});
 const rows=()=>root().locator('[data-domestic-route]');
-const settle=async()=>{await root().getByText('Searching domestic airport pairsâ€¦',{exact:true}).waitFor({state:'hidden'});};
+const settle=async()=>{await root().getByText('Searching domestic airport pairs…',{exact:true}).waitFor({state:'hidden'});};
 const reset=async()=>{const b=page.getByRole('button',{name:'Reset finder',exact:true});if(await b.count())await b.click();await settle();};
 await mkdir('../.preview/domestic',{recursive:true});
 try {
@@ -18,11 +18,11 @@ try {
  assert(config.airport_count>=100);assert.equal(config.candidate_pairs,config.airport_count*(config.airport_count-1));
  await page.goto(base+'/?network=catalogue#routes');await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});await rows().first().waitFor();
  assert.equal(await rows().count(),12);assert(await page.getByRole('region',{name:'Domestic route catalogue',exact:true}).isVisible());
- await page.getByLabel('Search domestic routes').fill('Bangalore to Delhi');await settle();assert.equal(await rows().count(),1);assert.equal(await rows().first().getAttribute('data-domestic-route'),'BLR-DEL');assert.match(await rows().first().innerText(),/Not collected/);assert.equal(await rows().first().locator('.lowest-quote').innerText(),'â€”');
+ await page.getByLabel('Search domestic routes').fill('Bangalore to Delhi');await settle();assert.equal(await rows().count(),1);assert.equal(await rows().first().getAttribute('data-domestic-route'),'BLR-DEL');assert.match(await rows().first().innerText(),/Not collected/);assert.equal(await rows().first().locator('.lowest-quote').innerText(),'—');
  await reset();await page.getByLabel('Departure city or airport').fill('DEL');await page.getByLabel('Arrival city or airport').fill('BLR');await settle();assert.equal(await rows().first().getAttribute('data-domestic-route'),'DEL-BLR');assert.match(await rows().first().innerText(),/Quoted on this date/);
  await page.getByRole('button',{name:'Swap origin and destination'}).click();await settle();assert.equal(await rows().first().getAttribute('data-domestic-route'),'BLR-DEL');
  await page.getByRole('button',{name:'Inspect BLR-DEL',exact:true}).click();await page.getByText('No recorded quotes for this snapshot',{exact:true}).waitFor();await page.keyboard.press('Escape');
- await reset();await page.getByRole('button',{name:/Find lower fares/}).click();await settle();assert.equal(await rows().count(),5);assert((await rows().locator('.lowest-quote').allTextContents()).every(v=>v!=='â€”'));
+ await reset();await page.getByRole('button',{name:/Find lower fares/}).click();await settle();assert.equal(await rows().count(),5);assert((await rows().locator('.lowest-quote').allTextContents()).every(v=>v!=='—'));
  await page.getByLabel('Maximum quoted fare').fill('0');await settle();assert.equal(await rows().count(),0);await reset();
  const first=await rows().first().getAttribute('data-domestic-route');await page.getByRole('button',{name:`Save ${first}`,exact:true}).click();await page.getByRole('button',{name:/^Saved routes/}).click();await settle();assert.equal(await rows().count(),1);
  await page.reload();await rows().first().waitFor();assert.equal(await rows().count(),1);await reset();

@@ -25,7 +25,7 @@ the existing authorized AeronPay adapter, with bounded sequential execution.
 The browser cannot start a scraper. T+21 is separate from the unchanged index
 grid. See `ROUTE_SEARCH_STRATEGY.md` and ADR-040 for scope and limitations.
 
-The pipeline is source adapter â†’ raw observation â†’ canonical `FlightObservation` â†’ validation â†’ deduplication â†’ store â†’ matched representative fares â†’ route indices â†’ aggregate index â†’ API/dashboard.
+The pipeline is source adapter → raw observation → canonical `FlightObservation` → validation → deduplication → store → matched representative fares → route indices → aggregate index → API/dashboard.
 
 Source adapters implement one interface and never expose source-specific fields to the index module. The prototype uses a deterministic demo adapter. Live airline and OTA adapters will live under `app/scrapers/airlines/` and `app/scrapers/otas/`.
 
@@ -71,8 +71,8 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 ## Frontend workspace
 
 Nationwide discovery is a parallel metadata/query path: pinned OurAirports CSV
-selection â†’ `configs/domestic-airports.json` â†’ `app.domestic` â†’ paginated
-`/api/domestic/config` and `/api/domestic/routes` â†’ explorer and Full airport catalogue.
+selection → `configs/domestic-airports.json` → `app.domestic` → paginated
+`/api/domestic/config` and `/api/domestic/routes` → explorer and Full airport catalogue.
 Every distinct directed pair is a candidate; metadata creates no observation.
 `domestic_plan` prepares bounded search cells; `domestic_collect` executes the
 existing adapter into the canonical store/archive. Pilot and national collectors

@@ -26,7 +26,7 @@ export function matchesAirport(code:string, city:string, query:string) {
 }
 export function matchesRoute(route:RouteIdentity & {airlines?:string[]}, query:string):boolean {
   // An explicit separator means a directed connection. Unordered words search all fields.
-  const directed=query.trim().replace(/^from\s+/i,"").split(/\s+to\s+|\s*[â†’â€“â€”>-]+\s*/i);
+  const directed=query.trim().replace(/^from\s+/i,"").split(/\s+to\s+|\s*[→–—>-]+\s*/i);
   if(directed.length===2 && directed.every(s=>s.trim()))
     return matchesAirport(route.origin,route.origin_name,directed[0]) && matchesAirport(route.destination,route.destination_name,directed[1]);
   if(/^from\s+/i.test(query))return matchesAirport(route.origin,route.origin_name,query.replace(/^from\s+/i,""));

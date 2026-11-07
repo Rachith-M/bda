@@ -5,7 +5,7 @@ const airports=[{code:'BLR',city:'Bengaluru',name:'Kempegowda'},{code:'DEL',city
 test('plain language, aliases, exact airports and direction',()=>{
   assert.equal(resolveRoute('Bangalore to New Delhi','','',airports).route,'BLR-DEL');
   assert.equal(resolveRoute('DEL-BLR','','',airports).route,'DEL-BLR');
-  assert.equal(resolveRoute('DEL â†’ BLR','','',airports).route,'DEL-BLR');
+  assert.equal(resolveRoute('DEL → BLR','','',airports).route,'DEL-BLR');
   assert.equal(resolveRoute('','BLR','DEL',airports).route,'BLR-DEL');
   assert.equal(resolveRoute('Delhi to Delhi','','',airports).route,null);
   assert.equal(resolveRoute('Delhi Mumbai','','',airports).route,null);

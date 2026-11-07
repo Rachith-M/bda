@@ -1,4 +1,4 @@
-# GitHub workflow investigation â€” 5 October 2026
+# GitHub workflow investigation — 5 October 2026
 
 ## Follow-up: 7 November 2026
 
@@ -86,10 +86,10 @@ to have a LIVE fare and no source/parser failures (ADR-010).
 
 - [5 October run](https://github.com/Rachith-M/bda/actions/runs/37297687038):
   23/25 cells with LIVE fares, zero source/parser failures, 788 canonical
-  observations saved. DELâ€“CCU T+7 and BLRâ€“HYD T+30 returned MISSING.
+  observations saved. DEL–CCU T+7 and BLR–HYD T+30 returned MISSING.
 - [1 October run](https://github.com/Rachith-M/bda/actions/runs/36848049636):
-  21/25 cells with LIVE fares, zero source/parser failures. DELâ€“BOM T+15/T+30,
-  DELâ€“BLR T+45 and DELâ€“CCU T+1 returned MISSING.
+  21/25 cells with LIVE fares, zero source/parser failures. DEL–BOM T+15/T+30,
+  DEL–BLR T+45 and DEL–CCU T+1 returned MISSING.
 - Daily runs on 2, 3 and 4 October passed.
 - [4 October archive analytics run](https://github.com/Rachith-M/bda/actions/runs/37196330529)
   passed, as did initial analytics runs on 1 October.

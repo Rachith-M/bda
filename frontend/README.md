@@ -18,7 +18,7 @@ See [lean startup and cleanup](../docs/WORKSPACE_SIZE.md).
 ## Workspace
 
 Routes now starts with the [simple explorer](../docs/ROUTE_EXPERIENCE.md): one
-intent field (`Delhi to anywhere under â‚¹10,000`), priced cards, shared saves,
+intent field (`Delhi to anywhere under ₹10,000`), priced cards, shared saves,
 three-way comparison and five-window offer inspection. Direct route links skip
 the cinematic loader. Research tools exposes the existing exact search/basket,
 index table and complete airport catalogue independently. Their deep links are
@@ -224,7 +224,7 @@ Installed Chrome/Edge/Chromium is detected; set `BROWSER_PATH` when needed.
 Screenshots are saved to the ignored `.preview/` directory.
 
 Checks cover navigation, active filters, sorting, focus restoration, CSV scope,
-Marchâ€“May 2020 missing history, June 2020's published value, custom-range
+March–May 2020 missing history, June 2020's published value, custom-range
 validation, 320/360/390/430/768/1024/1280/1440px layouts, axe WCAG A/AA checks,
 mobile focus cycling, skip-link routing, command keyboard controls, offline
 recovery, and empty/error states. They do not replace manual screen-reader or

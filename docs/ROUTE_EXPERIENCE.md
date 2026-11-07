@@ -14,8 +14,8 @@ intro; the other views keep their existing presentation.
 
 ## Primary journey
 
-- Type `Bangalore to Delhi`, `from Bengaluru`, `under â‚¹8,000`, or
-  `Delhi to anywhere under â‚¹10,000`. A small deterministic grammar extracts
+- Type `Bangalore to Delhi`, `from Bengaluru`, `under ₹8,000`, or
+  `Delhi to anywhere under ₹10,000`. A small deterministic grammar extracts
   budgets and origin intent; city aliases and airport matching use the existing
   server directory. This is not an AI service or an unrestricted language model.
 - Inspect the visible filter chips to see what was understood. Remove one chip
@@ -74,7 +74,7 @@ prices. Exports contain the complete filtered result, not just the current page.
 uses the disposable fixture API for default hierarchy, first-screen results,
 queries/budgets, saves and reloads, comparison limits/dock, window/offer details,
 explicit missing outcomes, full exports of 13,340 pairs, paging, errors/retry,
-research-tool access and automated WCAG/mobile scans at 320â€“1440px. Existing
+research-tool access and automated WCAG/mobile scans at 320–1440px. Existing
 finder, catalogue and exact-search browser suites continue through their new
 explicit entry points. Screenshots are ignored under `.preview/explorer/`.
 Automated scans do not replace physical-device and screen-reader review.

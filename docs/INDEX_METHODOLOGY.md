@@ -7,7 +7,7 @@ grid. Index calculations, coverage disclosure, weights and missing-value
 treatment are unchanged. See ADR-043.
 
 The guided fare search is independent of the published research basket. MoSPI's
-[January 2026 Expert Group report, Â§3.9](https://mospi.gov.in/uploads/documents/documents/1769772756099-1769670534541-Export_report_CPI_%281%29.pdf)
+[January 2026 Expert Group report, §3.9](https://mospi.gov.in/uploads/documents/documents/1769772756099-1769670534541-Export_report_CPI_%281%29.pdf)
 recommends 21-day domestic and 60-day international advance purchase. Domestic
 T+21 is a separate searchable/collectable stratum; it does not change or fill the
 existing five research horizons. International T+60 remains a separate planned

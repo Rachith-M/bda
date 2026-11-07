@@ -25,7 +25,7 @@ Search results retain their executed scope even if the form changes afterward.
 
 ## Official guidance, verified on 30 October 2026
 
-The [MoSPI January 2026 Expert Group report, Â§3.9, printed page 14
+The [MoSPI January 2026 Expert Group report, §3.9, printed page 14
 (PDF page 20)](https://mospi.gov.in/uploads/documents/documents/1769772756099-1769670534541-Export_report_CPI_%281%29.pdf)
 recommends advance purchase of **21 days domestic / 60 days international**, using
 popular routes supplied by DGCA. These are recommendations for CPI 2024 price
@@ -109,7 +109,7 @@ international routes, T+60 and weights separately before any explicit aggregatio
 | --- | --- | --- |
 | AeronPay | [Official search API](https://developers.aeronpay.in/reference/search-flight) requires client ID and secret; documents one-way, adults, direct filter, cabin/date and INR fares | Existing adapter reused by downloadable collection plans; fixtures pass. Needs authorized credentials, provider terms/quota confirmation and a real pilot. Credentials alone are not proof of permission for research reuse. |
 | Google Flights | Existing installed `flights` transport uses a backing web endpoint, not an authorized bulk API. [Google terms](https://policies.google.com/terms) and applicable service/access rules must be assessed. A robots check is not a licence. | Historical observations and legacy pilot tools preserved. New search performs no Google requests and plan runner rejects this source. Sustained automatic access remains unresolved. |
-| Air India | [Official terms, Â§7](https://www.airindia.com/in/en/terms-and-condition.html) require express written permission for automated monitoring/copying | No direct adapter or implied authorization. Obtain written permission or an authorized distribution feed first. |
+| Air India | [Official terms, §7](https://www.airindia.com/in/en/terms-and-condition.html) require express written permission for automated monitoring/copying | No direct adapter or implied authorization. Obtain written permission or an authorized distribution feed first. |
 | Air India Express | [Official terms of use](https://www.airindiaexpress.com/termsofuse) identify prior written consent for automated screen capture; the current page is client-rendered and its full body was not extractable in this audit | No direct adapter. Recheck the full terms and obtain permission before integration. |
 | Other airline/OTA portals | No source-specific permitted method or credentials verified in this task | Not connected. Do not infer permission from publicly visible fares or an open-source scraper. |
 | Demo simulator | Local deterministic test data | Retained and visibly labeled; never pooled with live data |
@@ -127,13 +127,13 @@ network request was made while implementing this feature.
 1. Restore validated archives into the intended live store. Check source
    authorization, credentials, provider quota, basket version and existing
    attempt counts. Run only one collector against a synchronized store.
-2. Use a stable daily window, recommended **08:45â€“09:15 IST**, consistent with
+2. Use a stable daily window, recommended **08:45–09:15 IST**, consistent with
    the existing 08:47 schedule. Daily research sampling exposes volatility;
    a weekly CPI-aligned extract can be derived separately. Record actual times
    and missed windows rather than backdating. Rotate or balance route order
    in a documented manner if a larger panel cannot fit the window.
-3. Routes â†’ enter a connection or build the saved basket â†’ choose a horizon in
-   Research settings â†’ select route or basket â†’ download collection plan.
+3. Routes → enter a connection or build the saved basket → choose a horizon in
+   Research settings → select route or basket → download collection plan.
    A plan is a reusable specification. It deliberately has no historical date;
    execution determines that day's departure as IST date + exact horizon.
 4. Configure the authorized provider credentials in the local process, then run

@@ -7,13 +7,13 @@ export function readBasket():string[] {
 }
 export function resolveAirport(value:string, airports:Airport[]):Airport|undefined {
   const text=normalize(value);if(!text)return;
-  const exact=airports.find(a=>a.code.toLowerCase()===text||normalize(`${a.code} â€” ${a.city} â€” ${a.name}`)===text);
+  const exact=airports.find(a=>a.code.toLowerCase()===text||normalize(`${a.code} — ${a.city} — ${a.name}`)===text);
   if(exact)return exact;
   const matches=airports.filter(a=>normalize(a.city)===text||normalize(a.name)===text);
   return matches.length===1?matches[0]:undefined;
 }
 export function resolveRoute(plain:string, from:string, to:string, airports:Airport[]):{route:string|null;error:string} {
-  let parts=[from,to];if(plain.trim())parts=plain.trim().replace(/^from\s+/i,"").split(/\s+to\s+|\s*[â†’>â€“â€”-]\s*/i);
+  let parts=[from,to];if(plain.trim())parts=plain.trim().replace(/^from\s+/i,"").split(/\s+to\s+|\s*[→>–—-]\s*/i);
   if(parts.length!==2)return {route:null,error:"Use Bengaluru to Delhi, or choose From and To."};
   const a=resolveAirport(parts[0],airports),b=resolveAirport(parts[1],airports);
   if(!a||!b)return {route:null,error:"Choose exact airports in From and To. Cities with several airports need an airport code."};

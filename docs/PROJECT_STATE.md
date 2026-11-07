@@ -552,7 +552,7 @@ candidate catalogue with bounded acquisition planning.
   the contour retains 99.21% overlap with the supplied reference. Spatial checks
   independently compare actual column extents with API median-fare ratios,
   exercise absent-price geometry, verify published interval updates and native
-  route-ticket snapshots, and fit all five fare columns at 320â€“430px. Desktop and
+  route-ticket snapshots, and fit all five fare columns at 320–430px. Desktop and
   mobile captures were inspected. The API remains healthy with 1,681 records.
   Physical-device frame rates and hosted Core Web Vitals remain unmeasured; lazy
   Three.js/ECharts chunks retain size advisories (614/502 kB, 158/171 kB gzip).
@@ -579,7 +579,7 @@ candidate catalogue with bounded acquisition planning.
 - Canonical observation, demo adapter, local store, index, API, and custom dashboard created.
 - CSV importer added for validated external observations.
 - Optional AeronPay adapter and parser mapping added; credentials are unavailable.
-- Optional Google Flights web adapter added. A 29 September 2026 pilot stored 56 DELâ€“BOM T+7 observations in `data/live-observations.sqlite3` with parser version `google-flights-2`. The first parser sample is preserved separately in `data/live-probe-parser1.sqlite3` after correcting the library's `_6E` enum name to carrier code `6E`.
+- Optional Google Flights web adapter added. A 29 September 2026 pilot stored 56 DEL–BOM T+7 observations in `data/live-observations.sqlite3` with parser version `google-flights-2`. The first parser sample is preserved separately in `data/live-probe-parser1.sqlite3` after correcting the library's `_6E` enum name to carrier code `6E`.
 - Full-grid collection now covers all five routes and five booking horizons. The 29 September 2026 live database contains 842 valid Google Flights search observations across all 25 cells; no cells were missing or unavailable in that run.
 - A separate 2022 historical reference snapshot was obtained from the publisher's Aertrip CSV. `data/historical-reference.sqlite3` contains 2,906 valid fares and one preserved rejected row; the publisher states only a 5 February 2022 collection date. It is excluded from the live index.
 - The private daily collector is active in `Rachith-M/bda`. Its first hosted run on 29 September 2026 succeeded: it restored all 842 archived observations, skipped the 25 already covered cells, and reported 25/25 live-fare cells with zero source/parser failures. The 29 September pilot is committed as `data/live-archive/2026-09-29.jsonl.gz` (8,748 bytes). A scheduled run that fetches new fares from GitHub's network has not happened yet.
@@ -628,15 +628,15 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   now share contours traced from the supplied India reference (mainland plus
   14 islands), frontend airport calibration and complete camera fitting.
   Independent pixel-fixture overlap is 99.21%. Build, geometry, browser and
-  motion checks passed, including WCAG scans, 320â€“1920px layouts, canvas/site
+  motion checks passed, including WCAG scans, 320–1920px layouts, canvas/site
   pause, portal dialogs, filtering, context loss and reduced motion. Physical
   GPU/device smoothness and hosted Core Web Vitals remain unmeasured. Lazy
   Three.js/ECharts size advisories remain. No observation/API/index changes.
 
 - 5 October 2026 workflow investigation: the daily runs on 1 and 5 October
   failed only the strict coverage check, after successfully saving archives.
-  The latest run saved 788 records but had 23/25 LIVE cells (DELâ€“CCU T+7 and
-  BLRâ€“HYD T+30 MISSING). Daily runs on 2â€“4 October and archive analytics on
+  The latest run saved 788 records but had 23/25 LIVE cells (DEL–CCU T+7 and
+  BLR–HYD T+30 MISSING). Daily runs on 2–4 October and archive analytics on
   4 October passed. See WORKFLOW_DIAGNOSIS.md. No source retry or alert-policy
   change was made during the investigation.
 
@@ -645,7 +645,7 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   motion includes sliding navigation, viewport reveals, coverage/bar drawing,
   row reordering, dialogs and accordions, with a site-wide pause and device
   reduced-motion support. Gujarat/Kutch's schematic coast is shared by SVG
-  and WebGL, filled continuously and fitted within 320â€“1920px viewports.
+  and WebGL, filled continuously and fitted within 320–1920px viewports.
   The 3D scene persists through filters without stale fares/indices and
   restores keyboard route focus. TypeScript/build and read-only browser/motion
   suites passed, including automated WCAG checks and controlled request delays.
@@ -657,14 +657,14 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   animated route arcs and symbolic flight markers, orbit interaction and
   reversible layer separation. Real WebGL browser checks passed for replay,
   pause/RAF suspension, orbit/reset, context loss, keyboard fallback, reduced
-  motion and 320â€“1920px overflow checks. Scene screenshots were inspected.
+  motion and 320–1920px overflow checks. Scene screenshots were inspected.
   Data contracts, observations and statistical methodology are unchanged.
   The dynamically loaded scene adds a roughly 150kB gzip chunk; physical GPU,
   hosted performance and screen-reader checks remain outstanding.
 
 - 5 October 2026 frontend verification: TypeScript/production build passed;
   read-only browser checks passed for filters, sorting, scoped CSV exports,
-  quote inspection, historical gaps, 320â€“1440px layouts, automated WCAG A/AA
+  quote inspection, historical gaps, 320–1440px layouts, automated WCAG A/AA
   checks, dialog focus cycling/restoration, skip links, command keys, offline,
   partial data and refresh/error recovery. All seven backend regression tests
   passed using an isolated temporary test directory. Desktop and mobile

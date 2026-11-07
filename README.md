@@ -4,7 +4,7 @@ SIH26056 prototype for collecting comparable domestic airfare observations and p
 
 ## Components
 
-**Routes â†’ Guided fare search** accepts â€œBengaluru to Delhiâ€ or exact airports,
+**Routes → Guided fare search** accepts “Bengaluru to Delhi” or exact airports,
 previews a one-adult/economy/one-way/nonstop INR search and checks saved routes
 together. It searches recorded observations, with exact dates, timestamps,
 condition warnings, failure states and CSV export. Research settings include
@@ -91,7 +91,7 @@ $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
 .venv\Scripts\python -m uvicorn app.api:app --reload
 ```
 
-Start the frontend as usual to view the live research database. The `AIRFARE_DB_PATH` setting must be present in the API terminal too. A pilot on 29 September 2026 collected 56 DELâ€“BOM nonstop economy observations for departure on 6 October 2026. This is a search result sample, not a verified booking price. Google Flights exposes a displayed total here but does not provide a reliable base fare and tax split or fare-family label, so those components are left unknown. The first collected day establishes an index base of 100; daily changes appear only after later collection runs. Keep the route, horizon, passenger, cabin, and source settings consistent across days.
+Start the frontend as usual to view the live research database. The `AIRFARE_DB_PATH` setting must be present in the API terminal too. A pilot on 29 September 2026 collected 56 DEL–BOM nonstop economy observations for departure on 6 October 2026. This is a search result sample, not a verified booking price. Google Flights exposes a displayed total here but does not provide a reliable base fare and tax split or fare-family label, so those components are left unknown. The first collected day establishes an index base of 100; daily changes appear only after later collection runs. Keep the route, horizon, passenger, cabin, and source settings consistent across days.
 
 The dashboard lists the airline codes observed on each route and lets you filter the fare and index by airline. "All observed airlines" pools the carriers returned by the selected search source; it is not a guarantee that every airline or flight was captured.
 
@@ -112,7 +112,7 @@ The job validates each canonical archive and writes `observations/` (partitioned
 
 On Windows, Spark Parquet writing also requires a compatible Hadoop `winutils.exe`. The private [archive analytics workflow](.github/workflows/archive-analytics.yml) runs the same job on Linux each Sunday and can be started manually from GitHub Actions. It uploads a 14-day Parquet artifact; dated source archives remain in the private repository.
 
-To collect the complete configured set of five routes Ã— five booking horizons on a day, run:
+To collect the complete configured set of five routes × five booking horizons on a day, run:
 
 ```powershell
 $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"

@@ -68,5 +68,5 @@ try {
   await page.getByLabel('Fare search origin').focus();await page.keyboard.press('Tab');
   assert.equal(await page.getByRole('button',{name:'Reverse fare search direction'}).evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(errors,[]);
-  console.log('PASS: plain-language search, real demo responses, exact unavailable states, shared basket persistence, 21-day isolation, executable plan and CSV export, failure/retry, loading/cancel, keyboard, WCAG and 320â€“1440px fitting.');
+  console.log('PASS: plain-language search, real demo responses, exact unavailable states, shared basket persistence, 21-day isolation, executable plan and CSV export, failure/retry, loading/cancel, keyboard, WCAG and 320–1440px fitting.');
 } finally {await browser.close();}

@@ -64,6 +64,6 @@ try{
  await page.getByRole('button',{name:'Refresh data',exact:true}).click();
  const unavailable=page.locator(`.route-study[data-route-study="${first.route}"][data-available=false]`);await unavailable.waitFor();
  assert.equal(await unavailable.locator('.study-signal').count(),0,'Unavailable fares have no illuminated traveling signal');
- assert(!(await page.locator('.route-portal').first().textContent()).includes('â‚¹0'),'Missing fare is never replaced by zero');
+ assert(!(await page.locator('.route-portal').first().textContent()).includes('₹0'),'Missing fare is never replaced by zero');
  assert.deepEqual(errors,[]);console.log('PASS: endpoint focus, shared geography, distinct paths, unique gradients, motion suspension, accessible tickets, responsive fitting and unavailable fares.');
 }finally{await browser.close();}

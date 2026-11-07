@@ -5,9 +5,9 @@ export const AIRLINES: Record<string, string> = { "6E": "IndiGo", AI: "Air India
 export const airlineName = (code: string) => AIRLINES[code] || code;
 const fareFormatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const quoteFormatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
-export const quoteMoney = (value: number | null | undefined) => value == null ? "â€”" : quoteFormatter.format(value);
-export const money = (value: number | null | undefined) => value == null ? "â€”" : fareFormatter.format(value);
-export const number = (value: number | null | undefined, digits = 1) => value == null ? "â€”" : value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+export const quoteMoney = (value: number | null | undefined) => value == null ? "—" : quoteFormatter.format(value);
+export const money = (value: number | null | undefined) => value == null ? "—" : fareFormatter.format(value);
+export const number = (value: number | null | undefined, digits = 1) => value == null ? "—" : value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const dateLabel = (value: string | null | undefined, monthOnly = false) => value ? new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-IN", { ...(monthOnly ? {} : { day: "2-digit" as const }), month: "short", year: "numeric", timeZone: "UTC" }) : "No observation";
 export const sourceName = (source: string) => ({ "google-flights": "Google Flights", "demo-simulator": "Demo simulator", aeronpay: "AeronPay" }[source] || source);
 
@@ -19,7 +19,7 @@ export async function getJson<T>(path: string, signal: AbortSignal): Promise<T> 
   } catch (error) {
     if (signal.aborted) throw error;
     if (error instanceof DOMException && error.name === "TimeoutError") throw new Error("The data service took too long to respond. Try refreshing this view.");
-    if (error instanceof TypeError) throw new Error("Couldnâ€™t connect to the data service. Check your connection and that the API is running, then try again.");
+    if (error instanceof TypeError) throw new Error("Couldn’t connect to the data service. Check your connection and that the API is running, then try again.");
     if (error instanceof SyntaxError) throw new Error("The data service returned an unreadable response. Please try again.");
     throw error;
   }

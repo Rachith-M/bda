@@ -18,7 +18,7 @@ export default function RouteFinder({data,filters,onChange,savedCount,onBrowseAl
       <label><span>FROM</span><input aria-label="Departure city or airport" list={listId} value={filters.from} placeholder="Any origin" onChange={e=>update({from:e.target.value})} autoComplete="off"/></label>
       <button className="finder-swap" aria-label="Swap origin and destination" disabled={!filters.from&&!filters.to} onClick={()=>update({from:filters.to,to:filters.from})}><Icon name="sort" size={18}/></button>
       <label><span>TO</span><input aria-label="Arrival city or airport" list={listId} value={filters.to} placeholder="Anywhere in this network" onChange={e=>update({to:e.target.value})} autoComplete="off"/></label>
-      <label><span>MAXIMUM QUOTED FARE / â‚¹</span><input aria-label="Maximum quoted fare" type="number" min="0" step="any" inputMode="decimal" value={filters.budget} placeholder="Any budget" onChange={e=>update({budget:e.target.value})} aria-invalid={!validBudget(filters.budget)||undefined} aria-describedby={!validBudget(filters.budget)?budgetError:helpId}/></label>
+      <label><span>MAXIMUM QUOTED FARE / ₹</span><input aria-label="Maximum quoted fare" type="number" min="0" step="any" inputMode="decimal" value={filters.budget} placeholder="Any budget" onChange={e=>update({budget:e.target.value})} aria-invalid={!validBudget(filters.budget)||undefined} aria-describedby={!validBudget(filters.budget)?budgetError:helpId}/></label>
       <datalist id={listId}>{[...airports].sort((a,b)=>a[1].localeCompare(b[1])).map(([code,city])=><option key={code} value={code}>{city}</option>)}</datalist>
     </div>
     {!validBudget(filters.budget)&&<p id={budgetError} className="finder-error" role="alert">Enter a budget of zero or more.</p>}
@@ -36,7 +36,7 @@ export default function RouteFinder({data,filters,onChange,savedCount,onBrowseAl
 export function RouteComparison<T extends Pick<RouteRow,"route"|"origin"|"destination"|"origin_name"|"destination_name"|"lowest_fare"|"fare"|"airlines"|"available">>({routes,data,onRemove,onClear,onInspect}:{routes:T[];data:DashboardData;onRemove:(code:string)=>void;onClear:()=>void;onInspect:(route:T,element:HTMLElement)=>void}) {
   return <section className="route-comparison" aria-label="Route comparison">
     <div className="comparison-heading"><div><span className="eyebrow">SIDE BY SIDE / {routes.length} OF 3</span><h3>Compare the connections.</h3></div><button className="text-button" onClick={onClear}>Clear comparison<Icon name="close" size={14}/></button></div>
-    <p>Same snapshot Â· {dateLabel(data.latest_date)} Â· T+{data.horizon} Â· {data.airline==="ALL"?"All observed airlines":data.airline}</p>
+    <p>Same snapshot · {dateLabel(data.latest_date)} · T+{data.horizon} · {data.airline==="ALL"?"All observed airlines":data.airline}</p>
     <div className="comparison-cards">{routes.map(r=><article key={r.route}><div><button className="comparison-route" onClick={e=>onInspect(r,e.currentTarget)}>{r.origin}<Icon name="arrow" size={14}/>{r.destination}</button><button className="icon-button" aria-label={`Remove ${r.route} from comparison`} onClick={()=>onRemove(r.route)}><Icon name="close" size={14}/></button></div><span>{r.origin_name} to {r.destination_name}</span><dl><div><dt>Lowest quote</dt><dd>{quoteMoney(quoted(r)?r.lowest_fare:null)}</dd></div><div><dt>Route median</dt><dd>{money(r.fare)}</dd></div><div><dt>Observed airlines</dt><dd>{r.airlines.length}</dd></div></dl>{!quoted(r)&&<small>No quote available in this snapshot.</small>}</article>)}</div>
   </section>;
 }

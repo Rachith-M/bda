@@ -8,7 +8,7 @@ const find=(filters={})=>findRoutes(routes,{...DEFAULT_FINDER,...filters});
 test('city aliases, multiple words, direction and carrier codes',()=>{
  assert.equal(find({search:'Delhi to Bombay'})[0].route,'DEL-BOM');
  assert.equal(find({search:'DEL-BOM'})[0].route,'DEL-BOM');
- assert.equal(find({search:'Mumbai â†’ New Delhi'})[0].route,'BOM-DEL');
+ assert.equal(find({search:'Mumbai → New Delhi'})[0].route,'BOM-DEL');
  assert.equal(find({search:'Bangalore Delhi'})[0].route,'BLR-DEL');
  assert.equal(find({search:'from bangalore'})[0].route,'BLR-DEL');
  assert.equal(find({search:'to delhi'}).length,2);

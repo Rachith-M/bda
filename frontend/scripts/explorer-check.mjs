@@ -20,7 +20,7 @@ try{
   assert(await page.getByRole('heading',{name:'Where to?',level:1,exact:true}).isVisible());
   assert(!(await page.locator('.filter-strip').isVisible()));assert(!(await page.locator('.atlas-experience').isVisible()));
   assert(await cards().first().evaluate(e=>e.getBoundingClientRect().top<innerHeight),'Useful results in the first viewport');
-  await page.getByLabel('Explore routes',{exact:true}).fill('Delhi to anywhere under â‚¹10,000');await settle();
+  await page.getByLabel('Explore routes',{exact:true}).fill('Delhi to anywhere under ₹10,000');await settle();
   assert(await cards().count()>0);assert((await cards().evaluateAll(es=>es.map(e=>e.dataset.exploreRoute))).every(r=>r.startsWith('DEL-')));
   assert.match(await page.locator('.explore-applied').innerText(),/10,000/);
   await page.getByRole('button',{name:'Clear all',exact:true}).click();await settle();
@@ -50,7 +50,7 @@ try{
   await page.getByRole('button',{name:'All airport pairs',exact:true}).click();await settle();assert.equal(await cards().count(),1);assert.match(await cards().first().innerText(),/No price yet/);
   await page.getByRole('button',{name:'Inspect BLR-DEL',exact:true}).click();await page.getByText('No recorded offer for this window.',{exact:true}).waitFor();await page.keyboard.press('Escape');
   await clear();await page.getByRole('button',{name:'All airport pairs',exact:true}).click();await settle();assert.equal(await cards().count(),12);
-  await page.getByRole('button',{name:'Next',exact:true}).click();await settle();assert.match(await page.getByRole('navigation',{name:'Explorer pages'}).innerText(),/13â€“24/);
+  await page.getByRole('button',{name:'Next',exact:true}).click();await settle();assert.match(await page.getByRole('navigation',{name:'Explorer pages'}).innerText(),/13–24/);
   const event=page.waitForEvent('download');await page.getByRole('button',{name:'Export explorer results',exact:true}).click();assert.equal((await readFile(await(await event).path(),'utf8')).trim().split('\r\n').length,13341);
   await page.getByRole('button',{name:'With fares',exact:true}).click();await settle();
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:1000});await page.evaluate(()=>scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`No overflow at ${width}`);audit=await page.evaluate(()=>axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));assert.deepEqual(audit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[]);await page.screenshot({path:`../.preview/explorer/explorer-${width}.png`,fullPage:true});}

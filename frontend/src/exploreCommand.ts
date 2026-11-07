@@ -1,6 +1,6 @@
 /** Small, explicit grammar: airport search stays deterministic and local. */
 export function exploreCommand(value: string) {
-  const budgetPattern = /(?:under|below|up to|less than|â‚¹|rs\.?|inr)\s*(?:â‚¹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k)?\b/i;
+  const budgetPattern = /(?:under|below|up to|less than|₹|rs\.?|inr)\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k)?\b/i;
   const match = value.match(budgetPattern);
   const amount = match ? Number(match[1].replaceAll(",", "")) * (match[2] ? 1000 : 1) : null;
   let query = value.replace(budgetPattern, "").replace(/\b(?:cheapest|flights?|routes?)\b/gi, "").trim();

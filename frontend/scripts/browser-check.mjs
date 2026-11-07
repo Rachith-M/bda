@@ -162,10 +162,10 @@ try {
   // Native offline events retain a loaded snapshot and explain recovery.
   await visible(page.locator('.metric-grid'));
   await page.context().setOffline(true);
-  await visible(page.getByText('Youâ€™re offline.', { exact: true }));
+  await visible(page.getByText('You’re offline.', { exact: true }));
   assert(await page.locator('.metric-grid').isVisible());
   await page.context().setOffline(false);
-  await page.getByText('Youâ€™re offline.', { exact: true }).waitFor({ state: 'hidden' });
+  await page.getByText('You’re offline.', { exact: true }).waitFor({ state: 'hidden' });
   await page.keyboard.press('Control+k');
   await page.getByLabel('Search workspace').fill('quality');
   await page.keyboard.press('ArrowDown');
@@ -184,8 +184,8 @@ try {
   } }));
   await page.reload();
   await visible(page.locator('.fare-cell').first());
-  assert.match(await page.locator('.fare-cell').first().innerText(), /â€”/);
-  assert.match(await page.locator('.index-cell').first().innerText(), /â€”/);
+  assert.match(await page.locator('.fare-cell').first().innerText(), /—/);
+  assert.match(await page.locator('.index-cell').first().innerText(), /—/);
   assert(await page.getByText('No quote', { exact: true }).isVisible());
   await accessibility();
   await page.unroute('**/api/dashboard?**');
@@ -218,5 +218,5 @@ try {
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await visible(page.locator('.historical-chart svg').first());
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  console.log('PASS: navigation, filters, sorting, quote dialog, focus, CSV, historical gaps, 320â€“1440px layouts, WCAG checks, mobile focus trap, skip link, command keyboard controls, offline, empty and failure states.');
+  console.log('PASS: navigation, filters, sorting, quote dialog, focus, CSV, historical gaps, 320–1440px layouts, WCAG checks, mobile focus trap, skip link, command keyboard controls, offline, empty and failure states.');
 } finally { await browser.close(); }

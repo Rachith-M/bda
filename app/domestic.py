@@ -110,7 +110,7 @@ def search_domestic(observations: list[FlightObservation], *, horizon: int = 7, 
             attempts[code].add(item.status.value)
     airports = directory()["airports"]
     # Explicit direction takes precedence over unordered search words.
-    directed = re.split(r"\s+to\s+|\s*[â†’â€“â€”>-]+\s*", re.sub(r"^from\s+", "", query.strip(), flags=re.I), flags=re.I)
+    directed = re.split(r"\s+to\s+|\s*[→–—>-]+\s*", re.sub(r"^from\s+", "", query.strip(), flags=re.I), flags=re.I)
     directional = len(directed) == 2 and all(s.strip() for s in directed)
     q_from = directed[0] if directional else re.sub(r"^from\s+", "", query, flags=re.I) if re.match(r"^from\s+", query, re.I) else ""
     q_to = directed[1] if directional else re.sub(r"^to\s+", "", query, flags=re.I) if re.match(r"^to\s+", query, re.I) else ""

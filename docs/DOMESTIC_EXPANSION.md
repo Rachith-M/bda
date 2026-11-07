@@ -11,14 +11,14 @@ observations. This is a bounded first sample, not a nationwide sweep. See the
 The pinned OurAirports snapshot retrieved on 29 October 2026 has **116 Indian
 airports** satisfying all of: `iso_country=IN`, `scheduled_service=yes`, an
 airport type of small/medium/large, and a three-letter uppercase IATA code.
-It produces **13,340 directed candidate pairs**, including both DELâ€“BLR and
-BLRâ€“DEL. Same-airport pairs are excluded. Across five booking horizons there
+It produces **13,340 directed candidate pairs**, including both DEL–BLR and
+BLR–DEL. Same-airport pairs are excluded. Across five booking horizons there
 are **66,700 candidate search cells**.
 
 The source is community-maintained metadata, not an official timetable. This
 is coverage of the eligible snapshot, not a claim that it lists every currently
 operating Indian airport or that every pair has a nonstop flight. Airport
-classification as â€œinternationalâ€ does not exclude its domestic connections.
+classification as “international” does not exclude its domestic connections.
 Connecting itineraries remain outside the existing nonstop fare definition.
 
 Primary sources:
@@ -38,7 +38,7 @@ The application never downloads airport data during a normal search.
 
 ## Search strategies
 
-Open Routes for the priced-card explorer. Research tools â†’ Full airport catalogue
+Open Routes for the priced-card explorer. Research tools → Full airport catalogue
 opens the complete candidate table; Research index table remains independent.
 
 | Intent | Best starting point | Interpretation |
@@ -48,7 +48,7 @@ opens the complete candidate table; Research index table remains independent.
 | Destinations into a city | Set To; leave From blank | Both directions exist as separate candidate identities. |
 | Budget discovery | Set maximum quoted INR fare and booking window | Excludes unpriced pairs; never replaces an unknown fare with zero. |
 | A particular carrier | Catalogue airline filter | Uses observed carrier data; an empty result does not prove the airline has no service. |
-| Coverage expansion | â€œNever collectedâ€ / Explore collection gaps | Finds candidate cells for collection planning, not bargains. |
+| Coverage expansion | “Never collected” / Explore collection gaps | Finds candidate cells for collection planning, not bargains. |
 | Compare alternatives | Select up to three pairs | Uses one pinned snapshot date, horizon, carrier scope and data mode. |
 
 Search accepts aliases such as Bangalore/Bengaluru, Bombay/Mumbai,
@@ -155,8 +155,8 @@ paging/exports, fixed-basket independence, quotas, source stops, stale plans,
 duplicate cells and midnight. Browser checks use temporary demo data, never
 new live observations, and exercise all 13,340 candidates.
 
-The 29 October local fixture measurements returned approximately 30â€“62 ms for
-an exact directed query, 31â€“66 ms for an origin query, and 228â€“484 ms for
+The 29 October local fixture measurements returned approximately 30–62 ms for
+an exact directed query, 31–66 ms for an origin query, and 228–484 ms for
 quote/budget and broad queries. Responses contained at most 12 rows. These are local API
 samples over a small observation store, not production latency or load guarantees.
 Raw measurements/screenshots are ignored under `.preview/domestic/`.
