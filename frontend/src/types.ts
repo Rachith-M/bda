@@ -7,6 +7,7 @@ export type RouteRow = {
   origin_xy: [number, number];
   destination_xy: [number, number];
   fare: number | null;
+  lowest_fare: number | null;
   index: number | null;
   available: boolean;
   airlines: string[];

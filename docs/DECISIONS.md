@@ -1,5 +1,165 @@
 # Decisions
 
+## ADR-043 - Report partial collection without certifying complete coverage (7 November 2026)
+
+Recurring daily failures are MISSING-only coverage gaps after successful archive
+preservation; the recovery draft was never merged. Activate bounded MISSING
+recovery, retain the shared 50-search/day ceiling and report every configured
+cell. The default archive check keeps its complete-grid requirement.
+
+Allow the scheduled workflow to opt into `--allow-missing`: only an entirely
+attempted and archived grid with at least one LIVE cell and no outcomes beyond
+LIVE/MISSING/SOLD_OUT may succeed with an explicit PARTIAL warning. Any source,
+access, parser or validation outcome, unattempted cell or zero live coverage
+fails. Export, collector and Git-save errors remain job failures. Pin the Indian
+observation date, reject a changed day before requests, and retain an archive
+artifact if saving to the private repository fails.
+
+This supersedes ADR-037's operational failure treatment for persistent
+MISSING-only gaps. It does not relax strict research completeness, change
+indices/weights, certify a partial grid or replace unavailable prices. Make
+national discovery manual opt-in and keep data-writing workflows main-only.
+Test source and dashboard changes on PRs before merging; do not rewrite older
+archives. See `WORKFLOW_DIAGNOSIS.md` for run evidence.
+
+## ADR-042 - Run compiled dashboard with a minimal local environment (7 November 2026)
+
+The workspace had grown to 1.12 GiB, dominated by two unusable environments,
+optional Spark jars, generated visual/browser artifacts and Node development
+packages. Preserve source and all research/provenance files; remove generated
+material only after checking consumers, base interpreters and active processes.
+
+Serve the compiled dashboard locally with Python instead of requiring the Vite
+development server for viewing. Keep the working core Python environment;
+restore frontend packages from the lockfile only for a rebuild or development.
+Keep Spark and source integrations optional. Add explicit launchers and a
+workspace-bounded cleanup script. Preserve database/archive bytes and validate
+the built app before removing its build tools. This changes local startup,
+not the model, index, collection policy or public deployment architecture.
+
+## ADR-041 - One primary route journey with progressive research tools (30 October 2026)
+
+Replace the stacked search/basket/catalogue/finder introduction with a primary
+priced-card explorer. Use a deterministic intent/budget field, visible scope
+chips, an optional filter panel, shared saves and a three-route comparison dock.
+Offer inspection compares five separately dated booking windows at one pinned
+observation date and discloses fare conditions on demand. Do not infer current
+booking availability, future prices or equivalence of unknown inclusions.
+
+Keep exact search/baskets, the fixed-index table and the complete candidate
+catalogue as separate Research tools workflows. Preserve their APIs, histories,
+exports, T+21 scope and saved identities. Deep links keep their filters; old
+finder links without a network continue to open the index table. The primary
+view opens with actual priced pairs and can explicitly reveal unpriced ones.
+
+Direct Routes entry bypasses the opening cinema. Hide the existing research
+scene outside the index-table workflow while preserving its mounted renderer.
+Use existing icons and CSS instead of another GPU context. No collection,
+canonical-model, formula, index-weight or historical-data changes are included.
+See `ROUTE_EXPERIENCE.md` for the interaction and verification contracts.
+
+## ADR-040 - Exact recorded-fare search and authorized basket plans (30 October 2026)
+
+Extend the existing Routes view and saved route identities rather than adding
+another application or collection store. Pin observation date, horizon and
+filters across a sequential basket. Search reads canonical history with explicit
+uncollected/failed states and withdrawal-aware latest-offer selection; it never
+starts a web scraper. Download reusable plans for the existing AeronPay API
+adapter; require authorized credentials, pace requests and preserve all outcomes.
+
+Verify MoSPI's January 2026 report Â§3.9: T+21 domestic / T+60 international is
+the Expert Group recommendation. Add domestic T+21 only to search/plan scope;
+retain T+1/7/15/30/45 collection grid and historical fixed-index basket. Leave
+international collection pending an explicit separate directory/specification.
+
+Add nullable condition metadata and explicit baseline passenger/ticket/stop
+fields to canonical JSON. Preserve IDs of every legacy default record. Distinct
+known conditions enter distinct store IDs, offer identities and matched cells;
+do not match an old product to changed baggage/refund/payment/price-basis terms.
+Exclude non-economy from baseline fare calculations. Keep the formula, weights
+and existing default-history values. Unknown terms remain a disclosed research
+limitation. Review warnings never delete prices or fabricate unavailable fares.
+The original index's LIVE selection remains; withdrawal-aware supersession is
+scoped to exact search pending a separate historical-index interpretation change.
+
+## ADR-039 - Nationwide candidate catalogue with budgeted discovery (29 October 2026)
+
+Add every directed distinct-airport pair in a pinned, provenance-labelled
+Indian scheduled-service IATA airport directory. Classify these as candidates,
+not verified nonstop services. Metadata is a separate public-domain path and
+does not create fare observations. Keep the five-route research basket fixed.
+National quotes remain canonical observations but are excluded from its ALL
+aggregate. Do not infer reverse prices, interpolate gaps, mix dates, or claim
+that a directory entry proves flight availability.
+
+Serve nationwide search through a paginated API and a separate Domestic catalogue
+tab, with explicit uncollected/no-quote/current-quote states, one pinned snapshot,
+full filtered exports, saved pairs and bounded comparison. Exact directed queries,
+origin/destination facets, quote budget and observed-only sorting are distinct
+strategies; discovery gaps are not treated as cheap fares.
+
+Add reviewed plans for reverse-first, focused and rotating/least-attempted
+discovery. Cap plans at 25 and share a 50 application-search daily ceiling with
+the pilot, using restored observations and sequential collection. Preserve
+four-second pacing, source-error stops and date boundaries. National planning
+is suppressed after explicit source/access/parser errors. Archive every actual
+attempt; unattempted/error cells and the pilot's strict live coverage still
+fail. A national MISSING/SOLD_OUT result completes that discovery cell without
+inventing a price or asserting no service exists. Scheduled
+discovery runs after the pilot using only remaining quota when deployed.
+Use adapter-reported local airport capability when preparing acquisition plans;
+unsupported codes remain visible in the catalogue without scheduling invalid
+requests. Airport metadata membership and source collection capability are
+separate claims.
+
+Exhaustive same-day coverage is infeasible under this pilot budget. A verified
+nonstop schedule graph plus authorized feed/coverage assessment is required for
+frequent nationwide pricing. See `DOMESTIC_EXPANSION.md` for scope and evidence.
+
+## ADR-038 - Route discovery before collection expansion (29 October 2026)
+
+Prepare the existing workspace for a larger route sample before adding searches.
+Put a dedicated finder ahead of the spatial introduction on Routes, retaining
+all five views, the dark observatory, exact observations and existing scope.
+Support directed city/airport queries and familiar city aliases, origins with
+any destination, destinations with any origin, budget and availability filters,
+lowest-quote and median sorting, optional local saved routes and three-route
+comparison. Do not infer reverse routes or uncollected connections.
+
+Expose a route's lowest observed quote as a separate dashboard field, using
+the latest valid offer sample underlying the median. Missing remains null.
+Lowest quote, representative median and route index have distinct labels;
+comparisons use the same snapshot, booking horizon, carrier and data mode.
+Do not change the statistical method, base days, collection or historical stores.
+
+Bound list rendering to 12 results per page and optional route art to six.
+Exports cover all filtered results, not only the page. Cap spatial network
+connections at 24 with explicit sampling disclosure and include a previewed
+result in the scene. Command search shows at most eight route suggestions and
+can open the full finder. Finder URL state coexists with research filters;
+saved route IDs are local browser preferences with graceful storage failure.
+Use isolated fixtures and explicitly simulated large networks to verify scale;
+they are not research observations or evidence of expanded collection coverage.
+
+## ADR-037 - Bounded missing-cell recovery and explicit collection reports (28 October 2026)
+
+Recent hosted runs save their archives successfully but fail coverage because
+the source yields MISSING for varying route/horizon cells. Logs alone cannot
+distinguish a genuinely absent result from an intermittent empty response.
+Keep the complete-grid criterion. Opt the hosted collector into one delayed
+MISSING-only recovery pass, with a 60-second cooldown, four-second pacing and
+a two-attempt per-cell/day budget that includes restored attempts. Preserve
+original outcomes and actual retry timestamps. Never retry explicit access,
+source, parser or sold-out outcomes; errors suppress the recovery pass and the
+existing two-consecutive-error stop remains. Do not cross the observation day.
+
+Report every configured cell in the Actions summary before the strict check
+exits. Incomplete coverage remains a failure. Restrict push-triggered collection
+to main; add pull-request backend tests with temporary stores and scripted
+source outcomes. No source parser, index method or historical observation changes.
+This is a bounded recovery measure, not proof of source reliability or a promise
+that all future days will reach complete coverage.
+
 ## ADR-036 - Crafted aviation instrument environment (9 October 2026)
 
 Extend the current dark observatory rather than replacing its layout. A locally
@@ -446,7 +606,7 @@ responsive content region; preserve the projection inverse for ray casting.
 Maintain shared pause, reduced motion, visibility gating and resource disposal.
 No collection, API, index calculation or stored observation changes.
 
-## ADR-020 — Persistent spatial journey (6 October 2026)
+## ADR-020 â€” Persistent spatial journey (6 October 2026)
 
 Extend the existing Three.js renderer into one persistent world shared by all
 five views. Navigation changes scenes and camera composition without replacing
@@ -470,7 +630,7 @@ selection. Share pause, visibility gates and disposal with the existing renderer
 Reuse instanced geometry and skip animation work for inactive scenes. No backend,
 source adapter, API contract, stored observation or index-method change.
 
-## ADR-019 — Cinematic presentation and reference-derived map (5 October 2026)
+## ADR-019 â€” Cinematic presentation and reference-derived map (5 October 2026)
 
 Follow the user's revised direction for substantially stronger visual motion
 throughout the dark research workspace. Use procedural wire sculptures,
@@ -487,39 +647,39 @@ projection positions without changing API coordinates. Keep hex footprints
 inland and project all coastal/island vertices for camera fit. An independent
 pixel fixture protects silhouette fidelity.
 
-## ADR-001 — Common observation model
+## ADR-001 â€” Common observation model
 
 Every adapter produces `FlightObservation`; source fields stop at the adapter boundary.
 
-## ADR-002 — Raw provenance
+## ADR-002 â€” Raw provenance
 
 Store a raw payload when permitted, a parser version, and whether a record is demo data.
 
-## ADR-003 — Missing is not zero
+## ADR-003 â€” Missing is not zero
 
 Use explicit states and nullable prices.
 
-## ADR-004 — Separate horizons
+## ADR-004 â€” Separate horizons
 
 Calculate T+1, T+7, T+15, T+30, and T+45 independently.
 
-## ADR-005 — Portable first slice
+## ADR-005 â€” Portable first slice
 
 Use SQLite locally and a deterministic demo adapter so the whole pipeline can run before live-source access is selected. Keep the storage interface simple enough to migrate to PostgreSQL.
 
-## ADR-006 — Initial index
+## ADR-006 â€” Initial index
 
 Display the median payable fare per route/horizon/day. Compute each route index as a geometric mean of matched source, airline, cabin, and fare-family price relatives against the route's first observed day. Combine available routes with declared equal weights. This is a prototype choice, not a claim to reproduce MoSPI's CPI method.
 
-## ADR-007 — Custom dashboard
+## ADR-007 â€” Custom dashboard
 
 Use React, TypeScript, and custom CSS. Charts and route graphics must show the active filters and data mode.
 
-## ADR-008 — Carrier visibility
+## ADR-008 â€” Carrier visibility
 
 Keep carrier code in each observation and expose the observed carrier set for each route and horizon. Allow a carrier-specific dashboard view using the same index calculation after filtering to that carrier. Label the default as all observed carriers, since one metasearch source cannot establish exhaustive airline coverage.
 
-## ADR-009 — Historical reference snapshots
+## ADR-009 â€” Historical reference snapshots
 
 Store third-party historical snapshots in a separate reference database when their
 collection timestamp, fare definition, or sampling design is insufficient for the
@@ -527,7 +687,7 @@ daily index. Preserve the source file hash and original rows; record rejected ro
 with reasons. Do not invent an observation time to force date-only data into
 `FlightObservation`. Importing a snapshot does not create a longitudinal series.
 
-## ADR-010 — Hosted daily archive
+## ADR-010 â€” Hosted daily archive
 
 Use a scheduled private GitHub Actions workflow for the small research grid so
 collection does not depend on a personal computer being powered on. Commit one
@@ -536,15 +696,15 @@ and restore it idempotently into local SQLite. Keep archived records separate
 from the 2022 historical reference snapshot. Alert on missing cells or source
 and parser failures rather than silently declaring a day complete.
 
-## ADR-011 — Official historical airfare benchmark
+## ADR-011 â€” Official historical airfare benchmark
 
 Show MoSPI's All India Combined airfare item CPI as an external monthly benchmark, not as prior values or the baseline of the project's daily research index. Preserve the official API response, its source URL, item identity, and 2012 base year. Do not fill unpublished months or connect a future 2024-base series to the 2012-base series without an explicit linking method. Route, airline, and booking-horizon filters apply only to the research index.
 
-## ADR-012 — Spark batch analytics over preserved archives
+## ADR-012 â€” Spark batch analytics over preserved archives
 
 Use PySpark as an optional, reproducible batch analytics layer over the private dated canonical archives. Validate archive records before reading them with an explicit Spark schema. Produce partitioned Parquet observations, daily fare summaries, and collection-status summaries without changing source archives or the production index method. Refuse to overwrite a prior analytics output directory.
 
-## ADR-013 — Collection recency in the dashboard
+## ADR-013 â€” Collection recency in the dashboard
 
 Report the latest collection attempt separately from the latest computable index date. If a newer attempt yields no comparable index point, keep the last measured index visible and show the failed attempt and statuses explicitly.
 
@@ -552,7 +712,7 @@ Report the latest collection attempt separately from the latest computable index
 
 Use five focused React views with shared URL filters, a schematic route map, scoped CSV exports and accessible native dialogs. Keep the daily observed index and official monthly benchmark in separate views with independent ranges. Render measured points with straight segments and explicit calendar gaps. The redesign does not change index calculations, collection or storage.
 
-## ADR-015 — Shared frontend system and mobile data access
+## ADR-015 â€” Shared frontend system and mobile data access
 
 Keep the existing React/TypeScript, CSS and ECharts architecture. Establish one
 semantic token stylesheet for the forest/lime workspace, with explicit font
@@ -564,7 +724,7 @@ restoration. Add offline and render recovery without changing API contracts,
 index methodology, source adapters or stored observations. Verify real API
 workflows and controlled failures with read-only browser checks.
 
-## ADR-016 — Analytical stage and ice-blue visual identity
+## ADR-016 â€” Analytical stage and ice-blue visual identity
 
 Supersede the forest/lime presentation in ADR-015 with a full-width workspace,
 horizontal masthead and ink/ice-blue/cobalt system. Combine the headline index,
@@ -576,7 +736,7 @@ Igloo Inc. supplies a visual quality reference; the research UI retains direct
 data access, meaningful motion and reduced-motion behavior. No backend, source,
 index or storage contract changes.
 
-## ADR-017 — Interactive 3D motion with independent data access
+## ADR-017 â€” Interactive 3D motion with independent data access
 
 Clarify the Igloo reference as sophisticated animation rather than a palette
 reference. Add a dynamically imported Three.js network scene to the existing
@@ -591,7 +751,7 @@ Stop rendering while hidden, offscreen or paused and release GPU resources
 when leaving the scene. Verify real rendering and failure paths in a separate
 read-only motion suite; physical-device performance remains unmeasured.
 
-## ADR-018 — Dark workspace and coordinated motion
+## ADR-018 â€” Dark workspace and coordinated motion
 
 Use graphite semantic surfaces, cool white text, pale-blue accents and a
 separate amber historical benchmark. Apply the theme to all five views,

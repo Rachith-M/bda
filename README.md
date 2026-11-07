@@ -4,12 +4,54 @@ SIH26056 prototype for collecting comparable domestic airfare observations and p
 
 ## Components
 
+**Routes â†’ Guided fare search** accepts â€œBengaluru to Delhiâ€ or exact airports,
+previews a one-adult/economy/one-way/nonstop INR search and checks saved routes
+together. It searches recorded observations, with exact dates, timestamps,
+condition warnings, failure states and CSV export. Research settings include
+the separately verified MoSPI T+21 domestic recommendation. Downloaded baskets
+can collect new observations through the existing authorized AeronPay adapter
+using `python -m app.search airfare-collection-plan.json` after credentials and
+provider access are configured. No browser action launches a web scraper.
+See [route search strategy, source assessments and run instructions](docs/ROUTE_SEARCH_STRATEGY.md).
+
+To view existing live data, use these commands in two terminals:
+
+```powershell
+.\run-api.cmd
+# Second terminal:
+.\frontend\run.cmd
+```
+
+Open `http://127.0.0.1:5173/?network=domestic#routes`. The launchers use the
+existing live store and compiled dashboard. Node development dependencies are
+restored only for rebuilding or `frontend\run.cmd dev`. The working Python
+environment is `.run/runtime-py312`; the obsolete environments were removed.
+See [workspace size and cleanup](docs/WORKSPACE_SIZE.md) for the 1.12 GiB to
+61 MiB reduction and repeatable maintenance commands. Use disposable databases
+for demo seeding and automated tests.
+
+Routes now includes a **Domestic catalogue**: a pinned directory of 116 eligible
+Indian airports and 13,340 directed candidate pairs, including both directions.
+It supports exact/city searches, From/To, budget and carrier filters, saved
+pairs, comparison, server paging and full filtered CSV export. Candidate pairs
+are not verified nonstop services; prices appear only where observations exist.
+The original five-route index basket remains separate. See
+[domestic expansion and search strategies](docs/DOMESTIC_EXPANSION.md) for source
+provenance, bounded collection commands and remaining nationwide data needs.
+
 - `app/`: Python source contract, validation, SQLite observation store, index calculation, and FastAPI service.
 - `frontend/`: custom React and TypeScript dashboard.
 - `docs/`: architecture, source, data, and index decisions.
 - `configs/`: initial route and source configuration.
 
 ## Run locally
+
+The [29 October acquisition run](docs/ACQUISITION_RUN_2026-10-29.md) collected
+1,694 real fare observations for ten directed pairs across all five horizons,
+including the five reverse directions. Refresh Routes > Domestic catalogue and
+choose With quotes to see them in the local live database. The five-route
+research index basket remains unchanged. Further national coverage follows the
+[staged acquisition plan](docs/DATA_ACQUISITION_PLAN.md).
 
 ```powershell
 python -m venv .venv
@@ -49,7 +91,7 @@ $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
 .venv\Scripts\python -m uvicorn app.api:app --reload
 ```
 
-Start the frontend as usual to view the live research database. The `AIRFARE_DB_PATH` setting must be present in the API terminal too. A pilot on 29 September 2026 collected 56 DEL–BOM nonstop economy observations for departure on 6 October 2026. This is a search result sample, not a verified booking price. Google Flights exposes a displayed total here but does not provide a reliable base fare and tax split or fare-family label, so those components are left unknown. The first collected day establishes an index base of 100; daily changes appear only after later collection runs. Keep the route, horizon, passenger, cabin, and source settings consistent across days.
+Start the frontend as usual to view the live research database. The `AIRFARE_DB_PATH` setting must be present in the API terminal too. A pilot on 29 September 2026 collected 56 DELâ€“BOM nonstop economy observations for departure on 6 October 2026. This is a search result sample, not a verified booking price. Google Flights exposes a displayed total here but does not provide a reliable base fare and tax split or fare-family label, so those components are left unknown. The first collected day establishes an index base of 100; daily changes appear only after later collection runs. Keep the route, horizon, passenger, cabin, and source settings consistent across days.
 
 The dashboard lists the airline codes observed on each route and lets you filter the fare and index by airline. "All observed airlines" pools the carriers returned by the selected search source; it is not a guarantee that every airline or flight was captured.
 
@@ -70,7 +112,7 @@ The job validates each canonical archive and writes `observations/` (partitioned
 
 On Windows, Spark Parquet writing also requires a compatible Hadoop `winutils.exe`. The private [archive analytics workflow](.github/workflows/archive-analytics.yml) runs the same job on Linux each Sunday and can be started manually from GitHub Actions. It uploads a 14-day Parquet artifact; dated source archives remain in the private repository.
 
-To collect the complete configured set of five routes × five booking horizons on a day, run:
+To collect the complete configured set of five routes Ã— five booking horizons on a day, run:
 
 ```powershell
 $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
@@ -97,8 +139,25 @@ The [daily GitHub Actions workflow](.github/workflows/daily-fares.yml) can run t
 one compressed, dated canonical observation archive to a **private** repository.
 Your PC can be off; the hosted runner and repository hold the new daily data.
 The workflow refuses to run in a public repository.
+Hosted collection enables `--retry-missing`: after a 60-second cooldown it
+retries only empty MISSING cells once, retaining four-second pacing and a
+two-attempt per-cell/day budget across restored reruns (at most 50 application
+searches for the configured grid). Explicit source/access/parser/sold-out
+outcomes are not retried; a source/parser error suppresses the recovery pass.
+Original outcomes remain archived. The Actions summary lists every route/window;
+the default strict check still fails incomplete grids. The workflow explicitly
+uses `--allow-missing`: fully attempted and archived MISSING/SOLD_OUT gaps become
+a PARTIAL warning if live fares exist. Source/access/parser/validation errors,
+unattempted cells, zero live coverage and archival/save errors still fail.
+Push-triggered collection runs only on main.
 It restores committed archives before collecting, so reruns skip cells with
 same-day live quotes instead of replacing previously collected observations.
+
+Manual dispatch can opt into up to 25 national discovery searches within the
+shared 50-search/day budget; the default schedule keeps the fixed pilot.
+These changes take effect after merging the
+updated workflow and application into the hosted main branch. No nationwide
+fare collection was performed while implementing the catalogue.
 
 The workflow is active in the private `Rachith-M/bda` repository. Its first
 [hosted run](https://github.com/Rachith-M/bda/actions/runs/36539188335) on
@@ -122,8 +181,10 @@ $env:AIRFARE_DB_PATH = "data/live-observations.sqlite3"
 Import is idempotent. The dashboard can then read the updated local database.
 GitHub schedules are best effort; check the Actions page for missed or failed
 runs. The workflow marks a day incomplete unless every configured route and
-booking horizon has at least one live fare, and it reports source/parser
-failures. A missed day cannot be recreated later by searching current fares.
+booking horizon has at least one live fare. An archived, attempted partial day
+is reported as a warning; source/parser/validation problems, unattempted cells
+and total outages still fail. A missed day cannot be recreated later by
+searching current fares.
 
 ## Data integrity
 

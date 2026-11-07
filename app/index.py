@@ -9,22 +9,28 @@ from app.config import HORIZONS, ROUTES
 from app.models import FlightObservation, ObservationStatus
 
 
+def _daily_offers(
+    observations: list[FlightObservation], horizon: int
+) -> list[FlightObservation]:
+    # The latest quote wins if one offer was observed more than once in a day.
+    offers: dict[tuple, FlightObservation] = {}
+    for item in observations:
+        if item.horizon_days != horizon or item.status != ObservationStatus.LIVE or item.cabin != "ECONOMY":
+            continue
+        route = f"{item.origin}-{item.destination}"
+        key = (item.observed_at.date(), route, item.source_id, item.flight_number or item.airline, item.cabin, item.fare_family, item.condition_key())
+        if key not in offers or item.observed_at > offers[key].observed_at:
+            offers[key] = item
+    return list(offers.values())
+
+
 def _representative_fares(
     observations: list[FlightObservation], horizon: int
 ) -> dict[tuple[date, str], Decimal]:
-    # The latest quote wins if one offer was observed more than once in a day.
-    offers: dict[tuple[date, str, str, str, str], FlightObservation] = {}
-    for item in observations:
-        if item.horizon_days != horizon or item.status != ObservationStatus.LIVE:
-            continue
-        route = f"{item.origin}-{item.destination}"
-        key = (item.observed_at.date(), route, item.source_id, item.flight_number or item.airline, item.fare_family)
-        if key not in offers or item.observed_at > offers[key].observed_at:
-            offers[key] = item
     grouped: dict[tuple[date, str], list[Decimal]] = defaultdict(list)
-    for (day, route, *_), item in offers.items():
+    for item in _daily_offers(observations, horizon):
         if item.total_fare is not None:
-            grouped[(day, route)].append(item.total_fare)
+            grouped[(item.observed_at.date(), f"{item.origin}-{item.destination}")].append(item.total_fare)
     return {key: Decimal(median(values)) for key, values in grouped.items()}
 
 
@@ -33,23 +39,25 @@ def _matched_route_indices(
 ) -> dict[tuple[date, str], float]:
     # Match source, carrier, cabin, and fare family. Flights can change numbers
     # while the comparable product category stays available.
-    offers: dict[tuple[date, str, str, str, str, str], FlightObservation] = {}
+    offers: dict[tuple, FlightObservation] = {}
     for item in observations:
-        if item.horizon_days != horizon or item.status != ObservationStatus.LIVE:
+        if item.horizon_days != horizon or item.status != ObservationStatus.LIVE or item.cabin != "ECONOMY":
             continue
         route = f"{item.origin}-{item.destination}"
         key = (
             item.observed_at.date(), route, item.source_id, item.airline,
             item.flight_number or "", item.fare_family,
+            item.cabin, item.condition_key(),
         )
         if key not in offers or item.observed_at > offers[key].observed_at:
             offers[key] = item
-    cell_prices: dict[tuple[date, str, str, str, str, str], list[Decimal]] = defaultdict(list)
+    cell_prices: dict[tuple, list[Decimal]] = defaultdict(list)
     for (_, route, *_), item in offers.items():
         if item.total_fare is not None:
             cell = (
                 item.observed_at.date(), route, item.source_id, item.airline,
                 item.cabin, item.fare_family,
+                item.condition_key(),
             )
             cell_prices[cell].append(item.total_fare)
     cell_medians = {key: Decimal(median(prices)) for key, prices in cell_prices.items()}
@@ -90,6 +98,10 @@ def build_dashboard(
     # Historical demo rows may coexist with future live rows in one store. Never combine them.
     if any(not item.is_demo for item in observations):
         observations = [item for item in observations if not item.is_demo]
+    # Discovery can share this store without entering the fixed research basket,
+    # including its quote counts, statuses and source metadata.
+    observations = [item for item in observations
+                    if f"{item.origin}-{item.destination}" in configured_routes]
     selected_routes = configured_routes if route == "ALL" else [route]
     collection_days = [
         item.observed_at.date() for item in observations
@@ -115,6 +127,11 @@ def build_dashboard(
         observations = [item for item in observations if item.airline == airline]
     source_ids = sorted({item.source_id for item in observations if item.status == ObservationStatus.LIVE})
     fares = _representative_fares(observations, horizon)
+    lowest_fares: dict[tuple[date, str], Decimal] = {}
+    for item in _daily_offers(observations, horizon):
+        if item.total_fare is not None:
+            key = (item.observed_at.date(), f"{item.origin}-{item.destination}")
+            lowest_fares[key] = min(lowest_fares.get(key, item.total_fare), item.total_fare)
     route_indices = _matched_route_indices(observations, horizon)
     days = sorted({day for day, key_route in route_indices if key_route in selected_routes})
     trend = []
@@ -148,6 +165,7 @@ def build_dashboard(
             "origin_name": r["origin_name"], "destination_name": r["destination_name"],
             "origin_xy": r["origin_xy"], "destination_xy": r["destination_xy"],
             "fare": _round(fare, 0), "index": _round(index),
+            "lowest_fare": _round(lowest_fares.get((latest_day, key_route)), 2) if latest_day else None,
             "available": fare is not None,
             "airlines": sorted({
                 item.airline for item in observations

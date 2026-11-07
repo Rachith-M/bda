@@ -34,6 +34,7 @@ try{
  assert(changed>200,`Focused endpoints and lighting change actual GPU pixels on a stationary, paused scene (${changed} changed pixels)`);
  await page.getByRole('button',{name:'Resume site animations',exact:true}).evaluate(button=>button.click());
  await page.locator('.desktop-navigation').getByRole('link',{name:'Route explorer',exact:true}).click();
+ await page.locator('.finder-studies-toggle').click();
  const portals=page.locator('.route-portals');await portals.scrollIntoViewIfNeeded();
  const studies=portals.locator('.route-study');assert.equal(await studies.count(),dashboard.routes.length);
  const outline=await page.locator('.atlas-loading-schematic>path').first().getAttribute('d');
@@ -43,9 +44,10 @@ try{
  await page.waitForTimeout(900);assert(await studies.first().evaluate(el=>el.getAnimations({subtree:true}).length)>0,'Visible studies animate');
  await page.setViewportSize({width:1440,height:600});await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);
  assert(await studies.first().evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused')),'Offscreen route studies suspend their animation');
- await page.setViewportSize({width:1440,height:1100});await portals.scrollIntoViewIfNeeded();
- const portal=page.locator('.route-portal').first();await portal.click();
- const ticket=page.locator('dialog[open] .route-study');assert.equal(await ticket.getAttribute('data-route-study'),first.route,'Quote inspection retains the clicked connection');
+ await page.setViewportSize({width:1440,height:1100});await portals.locator('.route-portal').first().scrollIntoViewIfNeeded();
+ const portal=page.locator('.route-portal').first();const inspectedCode=await portal.locator('.route-study').getAttribute('data-route-study');
+ await portal.click();
+ const ticket=page.locator('dialog[open] .route-study');assert.equal(await ticket.getAttribute('data-route-study'),inspectedCode,'Quote inspection retains the clicked connection');
  const ids=await page.locator('.route-study defs [id]').evaluateAll(nodes=>nodes.map(n=>n.id));assert.equal(new Set(ids).size,ids.length,'Dialog/card gradients never share duplicate IDs');
  await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'hidden'});
  assert(await portal.evaluate(el=>el===document.activeElement),'Ticket closes and restores route-card focus');
@@ -62,6 +64,6 @@ try{
  await page.getByRole('button',{name:'Refresh data',exact:true}).click();
  const unavailable=page.locator(`.route-study[data-route-study="${first.route}"][data-available=false]`);await unavailable.waitFor();
  assert.equal(await unavailable.locator('.study-signal').count(),0,'Unavailable fares have no illuminated traveling signal');
- assert(!(await page.locator('.route-portal').first().textContent()).includes('₹0'),'Missing fare is never replaced by zero');
+ assert(!(await page.locator('.route-portal').first().textContent()).includes('â‚¹0'),'Missing fare is never replaced by zero');
  assert.deepEqual(errors,[]);console.log('PASS: endpoint focus, shared geography, distinct paths, unique gradients, motion suspension, accessible tickets, responsive fitting and unavailable fares.');
 }finally{await browser.close();}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -8,7 +9,7 @@ const browser=await chromium.launch({executablePath,headless:true,args:['--enabl
 const page=await browser.newPage({viewport:{width:1440,height:1100},reducedMotion:'no-preference'});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|WebGL/i.test(m.text()))errors.push(m.text());});
 const output=new URL('../../.preview/',import.meta.url);await mkdir(output,{recursive:true});
-const screenshot=async name=>page.locator('.atlas-viewport').screenshot({path:new URL(name+'.png',output).pathname.replace(/^\/(.:\/)/,'$1')});
+const screenshot=async name=>page.locator('.atlas-viewport').screenshot({path:fileURLToPath(new URL(name+'.png',output))});
 const ready=async()=>{await page.locator('.atlas-experience[data-ready=true]').waitFor({timeout:60000});await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});};
 const stage=page.locator('.atlas-host');
 try{
@@ -30,6 +31,7 @@ try{
  await page.getByRole('button',{name:'01 Atlas',exact:true}).click();
  for(const [chapter,label]of[['routes','Route explorer'],['history','Historical benchmark'],['quality','Data quality'],['method','Methodology']]){
   await page.locator('.desktop-navigation').getByRole('link',{name:label,exact:true}).click();
+  await page.locator('.atlas-viewport').scrollIntoViewIfNeeded();
   await page.waitForFunction(value=>document.querySelector('.atlas-host')?.dataset.chapter===value,chapter);
   assert(await canvas.evaluate(node=>node.isConnected&&node===document.querySelector('.atlas-canvas')),'Navigation preserves the original GPU canvas');
   await page.waitForTimeout(1100);await screenshot('liquid-'+chapter);
@@ -41,7 +43,7 @@ try{
   }
  }
  await page.locator('.desktop-navigation').getByRole('link',{name:'Route explorer',exact:true}).click();
- await page.getByRole('button',{name:'Inspect connection Delhi to Mumbai',exact:true}).click();
+ await page.getByRole('button',{name:'Inspect DEL-BOM',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Delhi \u2192 Mumbai',exact:true});await dialog.waitFor();
  await page.waitForFunction(()=>document.querySelector('.quote-list')||document.querySelector('.route-dialog .empty-state')||document.querySelector('.route-dialog .inline-error'));
  assert(await dialog.evaluate(el=>el.contains(document.activeElement)),'Quote inspection keeps focus inside its dialog');await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});

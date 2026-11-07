@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -41,6 +42,18 @@ class FlightObservation(BaseModel):
     status: ObservationStatus = ObservationStatus.LIVE
     is_demo: bool = False
     raw_payload: str | None = None
+    # Historical adapters used this fixed specification. Unknown inclusions stay null.
+    ticket_type: Literal["ONE_WAY"] = "ONE_WAY"
+    passengers: Literal[1] = 1
+    stops: Literal[0] = 0
+    baggage_included: str | None = None
+    refund_or_change_terms: str | None = None
+    discount_or_payment_condition: str | None = None
+    price_basis: Literal["DISPLAYED_TOTAL", "TOTAL_PAYABLE"] = "DISPLAYED_TOTAL"
+
+    def condition_key(self) -> tuple:
+        return (self.baggage_included, self.refund_or_change_terms,
+                self.discount_or_payment_condition, self.price_basis)
 
     @model_validator(mode="after")
     def check_consistency(self) -> "FlightObservation":

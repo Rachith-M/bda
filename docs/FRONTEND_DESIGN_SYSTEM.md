@@ -1,5 +1,48 @@
 # Aerostat interface system
 
+## Simple route explorer (30 October 2026)
+
+Use one quiet composition: a Where to? heading, one roomy intent field,
+three example chips, optional filters and useful price cards. Open with fares,
+not a directory of unknown prices. Keep recorded and departure dates visible.
+Warm accents identify quote prices and selected scope; unknown prices use a
+dash and clear collection wording. Show cities before codes. Do not rank a
+median while presenting it as the cheapest ticket.
+
+Expose saved pairs and a persistent three-route comparison action. Inspect a
+route with a five-window strip, exact source offers and disclosed conditions;
+the separate dates must remain explicit. Research tools reveals the full
+catalogue, exact basket search or research index independently. Hide global
+index controls and spatial art from the primary explorer. Direct entry opens
+without the cinematic wait. Native details, focus-restoring dialogs and existing
+SVG icons keep the interaction keyboard accessible and the presentation light.
+See `ROUTE_EXPERIENCE.md` for state, URL and integrity details.
+
+## Route finder (29 October 2026)
+
+Put route discovery before the spatial scene on the Routes page. A graphite
+composition carries origin, destination, swap and maximum-quote fields, with
+city/code autocomplete, lowest-quote discovery, local saved routes and explicit
+availability. Keep the current snapshot and booking window visible. Search
+accepts directed connections, multiple terms and familiar city aliases.
+
+Lowest quote has warm emphasis; the route median remains an independent research
+measure. Both appear in route records, comparisons and quote inspection. Avoid
+calling a median the cheapest ticket or implying a quote is bookable. Missing
+fares have no numeric substitute. Direction changes never create reverse routes.
+Comparison is limited to three routes in one scope. Unavailable local storage
+keeps saved routes usable for the current visit and explains persistence failure.
+
+Render at most 12 table rows and six optional visual studies at a time. Export
+all filtered results. Keep pagination, mobile save/compare controls, native
+airport suggestions, keyboard dialogs and visible focus independently usable.
+The bounded scene explicitly labels a partial network and includes the current
+preview; search and result controls expose the complete configured sample.
+Finder panels and full finder rows do not enter through moving control surfaces.
+Optional study disclosure uses an explicit keyboard button with expanded state;
+the art inside retains the shared motion preference. This keeps pointer focus
+from cancelling an ancestor entrance and moving a target as a click lands.
+
 ## Physical inspection (Oryzo study, 9 October 2026)
 
 Connection portraits use a dedicated scene region and opaque inspector. Their

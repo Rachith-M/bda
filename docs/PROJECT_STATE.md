@@ -2,9 +2,135 @@
 
 ## Current phase
 
-Operational five-route collection pilot with a two-day live index and optional batch analytics.
+Five-route research index with nine live observation dates, ten directed pairs
+collected across all five horizons, optional batch analytics, and a nationwide
+candidate catalogue with bounded acquisition planning.
 
 ## Completed
+
+- 7 November 2026 recurring hosted failures traced to incomplete quote coverage:
+  today's run saved 357 observations (13/25 LIVE cells), yesterday's 752 (22/25),
+  both without source/parser errors. The earlier recovery PR remained unmerged.
+  Added explicit operational PARTIAL warnings while preserving the default
+  strict research check, fatal source/validation/unattempted/outage conditions,
+  pinned-date collection, archive preservation/fallback and bounded retries.
+  Wider hosted discovery is manual opt-in. Added main-only data-workflow push
+  guards and frontend PR CI alongside backend CI. All 87 isolated local backend
+  tests pass. Hosted verification is reported by the PR checks; scheduled
+  behavior requires merge. See ADR-043 and `WORKFLOW_DIAGNOSIS.md`.
+
+- 7 November 2026 workspace reduced from 1.12 GiB to approximately 61.3 MiB.
+  Removed two broken Python environments, generated visual/browser artifacts,
+  isolated old test stores/caches and frontend development packages after a
+  successful build. Dashboard now runs from its 1.8 MiB compiled bundle through
+  Python; the working core environment remains. Launchers restore dependencies
+  only when needed, with repeatable workspace-bounded cleanup. All 34 protected
+  data/provenance hashes match; SQLite integrity and all 8,171 observations are
+  preserved. Built-app browser inspection, ten priced directions, offer/window
+  inspection and mobile rendering pass. See `WORKSPACE_SIZE.md` and ADR-042.
+
+- 30 October 2026 route explorer simplified into one primary journey. Replaced
+  stacked forms with a deterministic intent/budget search, priced cards, scope
+  chips, optional filters, shared saves and a visible three-route comparison
+  dock. Added snapshot-pinned five-window inspection with exact offers and
+  disclosed source/condition metadata. Existing exact search/baskets, index
+  table and complete airport catalogue remain accessible independently through
+  Research tools. Direct route links skip the cinema; the research renderer
+  remains mounted and is shown in the index-table workflow. No observations,
+  index formulas, canonical fields or collection schedules changed. Interaction,
+  URL compatibility and integrity contracts are in `ROUTE_EXPERIENCE.md`.
+  Validation: production build, 74 isolated backend tests, 17 frontend engine
+  checks and explorer/finder/catalogue/exact-search/dashboard browser suites
+  pass. Coverage includes full exports, comparison, stale-response protection,
+  keyboard/dialog focus, error/retry and WCAG/mobile fitting. Read-only live
+  preview shows ten priced directions and preserves all 8,171 observations.
+  Existing graphics chunk advisories and a TestClient deprecation remain.
+
+- 30 October 2026 standardized fare search added to the existing Routes view.
+  Reuses airport metadata and saved identities for exact plain-language searches
+  and a sequential, snapshot-pinned basket (up to 25 directions). Results expose
+  timestamps, source totals, nullable inclusions, withdrawal/unavailability and
+  comparability warnings; CSV includes non-price outcomes. Backward-compatible
+  metadata preserves historical default IDs and separates known fare conditions.
+  MoSPI's T+21 domestic/T+60 international recommendation verified; domestic T+21
+  search/authorized collection stays separate from the existing index grid.
+  Downloaded plans reuse AeronPay through a paced local runner; credentials and
+  authorized provider access remain prerequisites. Browser searches read stored
+  observations and never launch the experimental Google transport. No live
+  collection, historical-store rewrite or hosted schedule change was performed.
+  Strategy, limitations and run instructions: `ROUTE_SEARCH_STRATEGY.md`.
+  Validation: 74 isolated backend tests, 11 frontend engine checks, production
+  build, guided-search/domestic-catalogue/finder browser suites (keyboard,
+  automated WCAG scans, 320-1440px fit, unavailable/error/cancel states and
+  shared saves). Read-only live-store audit validates all 8,171 canonical IDs
+  and SQLite integrity. All five historical index trends, route medians and
+  aggregates match the repository baseline. Existing lazy chunk advisories
+  and a dependency deprecation warning remain; no live API credentials tested.
+
+- 29 October 2026 acquisition plan executed locally after user authorization.
+  The ten-direction T+7 pilot produced 341 live observations; after validation,
+  two extension batches filled all remaining horizons within the shared daily
+  budget. All 50 route/horizon cells returned live fares, adding 1,694 canonical
+  observations with zero source/parser failures. Restored 4,796 historical
+  observations from eight existing local archives before collection, preserving
+  the original 1,681 rows; the store now has 8,171 rows. Canonical validation,
+  backup/ID preservation, unchanged historical archives, SQLite integrity,
+  dated archive round-trip, all-cell API checks, fixed-basket independence and
+  real-data browser checks pass. The original research grid passes 25/25 live
+  cells; the reverse directions remain outside its index. Daily usage is 50/50,
+  so collection stopped. No unattended workflow was activated. Plan and results
+  are in `DATA_ACQUISITION_PLAN.md` and `ACQUISITION_RUN_2026-10-29.md`.
+
+- 29 October 2026 nationwide domestic candidate catalogue added. The pinned
+  OurAirports snapshot contains 116 eligible scheduled-service IATA airports,
+  13,340 directed candidate pairs and 66,700 horizon cells, including both
+  directions. This is not a verified nonstop timetable or nationwide quote
+  coverage. Added server paging/filtering/export, honest uncollected states,
+  national saved pairs/comparison and a separate catalogue tab. Fixed-index
+  basket remains five routes; no historical prices were altered or invented.
+  Added bounded reverse-first, focused and balanced/least-attempted plans and
+  shared 50-search/day accounting. Daily workflow changes prepare national
+  discovery after the pilot but require merge to activate on GitHub. No live
+  national collection was triggered during implementation. Scope, search
+  strategies, measurement and remaining feed requirements are documented in
+  `DOMESTIC_EXPANSION.md`.
+  Validation: production build, 50 backend tests, seven finder engine checks
+  and dashboard/finder/national browser suites pass. The installed collector
+  library recognizes 106 of 116 directory airports; automatic plans exclude
+  unsupported airports without shrinking the catalogue. A 25-cell compatible
+  plan was generated and validated without live requests. National discovery
+  accepts recorded MISSING/SOLD_OUT outcomes; unattempted cells and source/
+  parser/validation errors fail. The pilot still requires live coverage.
+
+- 29 October 2026 route discovery implemented before collection expansion.
+  Routes now opens with a finder for origin/destination, directed city and code
+  search, city aliases, quote budget, availability, local saved routes and up
+  to three comparable connections. Lowest observed quote is exposed separately
+  from the route median and index, with shared latest-offer deduplication and
+  null missing values. Finder state survives in URLs; saved route IDs stay in
+  the browser. Lists page at 12; exports include every filtered result. Optional
+  art is bounded to six studies and the network scene to 24 connections with
+  disclosure and focused-result inclusion. Command search is bounded and opens
+  the finder. No routes, collection requests, research data or index methods
+  changed. Validation uses temporary demo stores and simulated larger networks.
+  Production build, 26 backend tests, seven finder engine checks and browser,
+  finder, connection, spatial and instrument suites pass. Coverage includes a
+  306-route browser mock, 1,000-route engine sample, full filtered exports,
+  saved routes with blocked storage, URL recovery, comparison, actual quote
+  inspection, keyboard/WCAG scans, 320-1440px fitting and shared GPU lifecycle.
+  Finder controls remain stationary during interaction; decorative studies
+  retain pause/reduced-motion behavior. Existing large lazy chunk advisories
+  remain; physical-device performance has not been certified by these checks.
+
+- 28 October 2026 workflow repair prepared: confirmed the latest daily run
+  saved its archive then failed coverage (15/25 cells, zero source/parser
+  failures); 27 October similarly had 17/25. Weekly analytics on 25 October
+  succeeded. Added opt-in MISSING-only recovery with a 60-second cooldown,
+  four-second pacing, a persisted two-attempt cell/day budget and date-boundary
+  checks. Preserve all attempts and strict coverage failure. Added per-cell
+  Actions summaries and a backend PR test workflow; branch pushes cannot start
+  research collection. All 23 isolated local backend tests pass. Hosted recovery
+  effectiveness is unverified until the change is merged and collection runs.
 
 - 9 October 2026 crafted aviation instrument environment (ADR-036). Preserve
   all five views, the dark identity, calibrated India outline and restored
@@ -426,7 +552,7 @@ Operational five-route collection pilot with a two-day live index and optional b
   the contour retains 99.21% overlap with the supplied reference. Spatial checks
   independently compare actual column extents with API median-fare ratios,
   exercise absent-price geometry, verify published interval updates and native
-  route-ticket snapshots, and fit all five fare columns at 320–430px. Desktop and
+  route-ticket snapshots, and fit all five fare columns at 320â€“430px. Desktop and
   mobile captures were inspected. The API remains healthy with 1,681 records.
   Physical-device frame rates and hosted Core Web Vitals remain unmeasured; lazy
   Three.js/ECharts chunks retain size advisories (614/502 kB, 158/171 kB gzip).
@@ -453,7 +579,7 @@ Operational five-route collection pilot with a two-day live index and optional b
 - Canonical observation, demo adapter, local store, index, API, and custom dashboard created.
 - CSV importer added for validated external observations.
 - Optional AeronPay adapter and parser mapping added; credentials are unavailable.
-- Optional Google Flights web adapter added. A 29 September 2026 pilot stored 56 DEL–BOM T+7 observations in `data/live-observations.sqlite3` with parser version `google-flights-2`. The first parser sample is preserved separately in `data/live-probe-parser1.sqlite3` after correcting the library's `_6E` enum name to carrier code `6E`.
+- Optional Google Flights web adapter added. A 29 September 2026 pilot stored 56 DELâ€“BOM T+7 observations in `data/live-observations.sqlite3` with parser version `google-flights-2`. The first parser sample is preserved separately in `data/live-probe-parser1.sqlite3` after correcting the library's `_6E` enum name to carrier code `6E`.
 - Full-grid collection now covers all five routes and five booking horizons. The 29 September 2026 live database contains 842 valid Google Flights search observations across all 25 cells; no cells were missing or unavailable in that run.
 - A separate 2022 historical reference snapshot was obtained from the publisher's Aertrip CSV. `data/historical-reference.sqlite3` contains 2,906 valid fares and one preserved rejected row; the publisher states only a 5 February 2022 collection date. It is excluded from the live index.
 - The private daily collector is active in `Rachith-M/bda`. Its first hosted run on 29 September 2026 succeeded: it restored all 842 archived observations, skipped the 25 already covered cells, and reported 25/25 live-fare cells with zero source/parser failures. The 29 September pilot is committed as `data/live-archive/2026-09-29.jsonl.gz` (8,748 bytes). A scheduled run that fetches new fares from GitHub's network has not happened yet.
@@ -502,15 +628,15 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   now share contours traced from the supplied India reference (mainland plus
   14 islands), frontend airport calibration and complete camera fitting.
   Independent pixel-fixture overlap is 99.21%. Build, geometry, browser and
-  motion checks passed, including WCAG scans, 320–1920px layouts, canvas/site
+  motion checks passed, including WCAG scans, 320â€“1920px layouts, canvas/site
   pause, portal dialogs, filtering, context loss and reduced motion. Physical
   GPU/device smoothness and hosted Core Web Vitals remain unmeasured. Lazy
   Three.js/ECharts size advisories remain. No observation/API/index changes.
 
 - 5 October 2026 workflow investigation: the daily runs on 1 and 5 October
   failed only the strict coverage check, after successfully saving archives.
-  The latest run saved 788 records but had 23/25 LIVE cells (DEL–CCU T+7 and
-  BLR–HYD T+30 MISSING). Daily runs on 2–4 October and archive analytics on
+  The latest run saved 788 records but had 23/25 LIVE cells (DELâ€“CCU T+7 and
+  BLRâ€“HYD T+30 MISSING). Daily runs on 2â€“4 October and archive analytics on
   4 October passed. See WORKFLOW_DIAGNOSIS.md. No source retry or alert-policy
   change was made during the investigation.
 
@@ -519,7 +645,7 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   motion includes sliding navigation, viewport reveals, coverage/bar drawing,
   row reordering, dialogs and accordions, with a site-wide pause and device
   reduced-motion support. Gujarat/Kutch's schematic coast is shared by SVG
-  and WebGL, filled continuously and fitted within 320–1920px viewports.
+  and WebGL, filled continuously and fitted within 320â€“1920px viewports.
   The 3D scene persists through filters without stale fares/indices and
   restores keyboard route focus. TypeScript/build and read-only browser/motion
   suites passed, including automated WCAG checks and controlled request delays.
@@ -531,14 +657,14 @@ Five representative routes, five booking horizons, deterministic demo data, and 
   animated route arcs and symbolic flight markers, orbit interaction and
   reversible layer separation. Real WebGL browser checks passed for replay,
   pause/RAF suspension, orbit/reset, context loss, keyboard fallback, reduced
-  motion and 320–1920px overflow checks. Scene screenshots were inspected.
+  motion and 320â€“1920px overflow checks. Scene screenshots were inspected.
   Data contracts, observations and statistical methodology are unchanged.
   The dynamically loaded scene adds a roughly 150kB gzip chunk; physical GPU,
   hosted performance and screen-reader checks remain outstanding.
 
 - 5 October 2026 frontend verification: TypeScript/production build passed;
   read-only browser checks passed for filters, sorting, scoped CSV exports,
-  quote inspection, historical gaps, 320–1440px layouts, automated WCAG A/AA
+  quote inspection, historical gaps, 320â€“1440px layouts, automated WCAG A/AA
   checks, dialog focus cycling/restoration, skip links, command keys, offline,
   partial data and refresh/error recovery. All seven backend regression tests
   passed using an isolated temporary test directory. Desktop and mobile

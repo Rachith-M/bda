@@ -1,5 +1,6 @@
 // Actual render, linked inspection, real-value and lifecycle checks against the disposable fixture API.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import {existsSync} from 'node:fs';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
@@ -7,7 +8,7 @@ const executablePath=process.env.BROWSER_PATH||['C:/Program Files/Google/Chrome/
 const browser=await chromium.launch({executablePath,headless:true});
 const base=process.env.APP_URL||'http://localhost:5174';
 const folder=new URL('../../.preview/instruments/',import.meta.url);await mkdir(folder,{recursive:true});
-const file=name=>new URL(name,folder).pathname.replace(/^\/([A-Z]:)/,'$1');
+const file=name=>fileURLToPath(new URL(name,folder));
 try {
  const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[];let requests=0;
  page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error'&&/shader|THREE|WebGL/i.test(message.text()))errors.push(message.text());});

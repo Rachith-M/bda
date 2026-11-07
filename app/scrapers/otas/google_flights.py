@@ -13,6 +13,15 @@ class GoogleFlightsScraper(AirfareScraper):
     source_id = "google-flights"
     parser_version = "google-flights-2"
 
+    @staticmethod
+    def supported_airports() -> frozenset[str]:
+        """Report local library capability without sending a fare request."""
+        try:
+            from fli.models import Airport
+        except ImportError as exc:
+            raise RuntimeError('Install the free scraper dependency with pip install -e ".[scrape]"') from exc
+        return frozenset(Airport.__members__)
+
     def _failure(self, request: SearchRequest, status: ObservationStatus) -> list[FlightObservation]:
         return [FlightObservation(
             source_id=self.source_id, parser_version=self.parser_version,

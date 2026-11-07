@@ -1,14 +1,19 @@
 from __future__ import annotations
 
 import os
+from datetime import date
+from decimal import Decimal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 
 from app.config import HORIZONS, ROUTES, db_path
 from app.benchmark import read_benchmark
 from app.index import build_dashboard
 from app.store import ObservationStore
+from app.domestic import catalog_config, known_route, search_domestic, export_csv
+from app.search import search_config, search_quotes
 
 app = FastAPI(title="Airfare Price Index API", version="0.1.0")
 origins = os.getenv("AIRFARE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
@@ -33,6 +38,38 @@ def mospi_airfare_benchmark() -> dict:
         raise HTTPException(status_code=503, detail="MoSPI benchmark is unavailable") from exc
 
 
+@app.get("/api/domestic/config")
+def domestic_config() -> dict:
+    try:
+        return catalog_config()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=503, detail="Domestic airport directory is unavailable") from exc
+
+
+@app.get("/api/domestic/routes")
+def domestic_routes(
+    horizon: int = Query(7), q: str = Query("", max_length=120), origin: str = Query("", max_length=100),
+    destination: str = Query("", max_length=100), max_fare: Decimal | None = Query(None, ge=0, allow_inf_nan=False),
+    airline: str = Query("ALL", max_length=100), availability: str = Query("all"), sort: str = Query("route"),
+    saved: str | None = Query(None, max_length=4000), offset: int = Query(0, ge=0), limit: int = Query(12, ge=1, le=100),
+    snapshot: date | None = None, export: bool = False,
+):
+    try:
+        result = search_domestic(ObservationStore(db_path()).list_observations(), horizon=horizon, query=q,
+            origin=origin, destination=destination, max_fare=max_fare, airline=airline, availability=availability,
+            sort=sort, saved=None if saved is None else [code for code in saved.split(",") if code],
+            offset=offset, limit=limit, snapshot=snapshot)
+        all_rows = result.pop("_all_rows")
+        if export:
+            return Response(export_csv(all_rows, horizon=horizon, mode=result["data_mode"], airline=airline),
+                            media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="domestic-route-search.csv"'})
+        return result
+    except (OSError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=503, detail="Domestic airport directory is unavailable") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/api/dashboard")
 def dashboard(horizon: int = Query(7), route: str = Query("ALL"), airline: str = Query("ALL")) -> dict:
     try:
@@ -42,14 +79,31 @@ def dashboard(horizon: int = Query(7), route: str = Query("ALL"), airline: str =
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@app.get("/api/search/config")
+def fare_search_config() -> dict:
+    return search_config(ObservationStore(db_path()).list_observations())
+
+
+@app.get("/api/search/quotes")
+def fare_search(route: str = Query(..., max_length=7), horizon: int = 7,
+                snapshot: date | None = None, source: str = Query("ALL", max_length=100),
+                airline: str = Query("ALL", max_length=100)) -> dict:
+    try:
+        return search_quotes(ObservationStore(db_path()).list_observations(), route=route,
+                             horizon=horizon, snapshot=snapshot, source=source, airline=airline)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/api/observations")
-def observations(horizon: int = Query(7), route: str | None = None, limit: int = Query(100, ge=1, le=1000)) -> dict:
+def observations(horizon: int = Query(7), route: str | None = None, limit: int = Query(100, ge=1, le=1000), observed_date: date | None = None) -> dict:
     if horizon not in HORIZONS:
         raise HTTPException(status_code=422, detail="unsupported booking horizon")
     configured = {f"{r['origin']}-{r['destination']}" for r in ROUTES}
-    if route is not None and route not in configured:
+    if route is not None and route not in configured and not known_route(route):
         raise HTTPException(status_code=422, detail="unsupported route")
-    records = ObservationStore(db_path()).list_observations(horizon=horizon, route=route, limit=limit)
+    records = ObservationStore(db_path()).list_observations(horizon=horizon, route=route, limit=limit,
+                                                          observed_date=observed_date.isoformat() if observed_date else None)
     modes = {record.is_demo for record in records}
     mode = "empty" if not modes else "demo" if modes == {True} else "live" if modes == {False} else "mixed"
     return {"data_mode": mode, "items": [r.model_dump(mode="json", exclude={"raw_payload"}) for r in records]}

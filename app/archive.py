@@ -76,13 +76,48 @@ def grid_summary(records: list[FlightObservation]) -> tuple[int, int, int]:
     return len(expected), len(quoted & expected), len(failed & expected)
 
 
+def collection_health(records: list[FlightObservation]) -> str:
+    """Distinguish preserved quote gaps from a failed collection pipeline."""
+    expected = {(f"{r['origin']}-{r['destination']}", h) for r in ROUTES for h in HORIZONS}
+    outcomes: dict[tuple[str, int], set[ObservationStatus]] = {cell: set() for cell in expected}
+    for item in records:
+        cell = (f"{item.origin}-{item.destination}", item.horizon_days)
+        if cell in outcomes:
+            outcomes[cell].add(item.status)
+    accepted = {ObservationStatus.LIVE, ObservationStatus.MISSING, ObservationStatus.SOLD_OUT}
+    if (not expected or any(not states or not states.issubset(accepted) for states in outcomes.values())
+            or not any(ObservationStatus.LIVE in states for states in outcomes.values())):
+        return "failed"
+    return "complete" if all(ObservationStatus.LIVE in states for states in outcomes.values()) else "partial"
+
+
+def grid_report(records: list[FlightObservation], observed_date: date) -> str:
+    expected, quoted, failed = grid_summary(records)
+    lines = [f"## Airfare collection: {observed_date}", "",
+             f"{quoted}/{expected} cells with live fares; {failed} source/parser failures.", "",
+             f"Collection health: **{collection_health(records).upper()}**. Missing fares remain unavailable.", "",
+             "| Route | Horizon | Recorded outcomes |", "| --- | --- | --- |"]
+    for route in ROUTES:
+        code = f"{route['origin']}-{route['destination']}"
+        for horizon in HORIZONS:
+            statuses = sorted({item.status.value for item in records
+                if f"{item.origin}-{item.destination}" == code and item.horizon_days == horizon})
+            lines.append(f"| {code} | T+{horizon} | {', '.join(statuses) or 'NOT_ATTEMPTED'} |")
+    lines.extend(["", "Original attempts are retained. Missing fares are never zero. The default strict check requires complete coverage.", ""])
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("export", "import", "check"))
     parser.add_argument("--directory", type=Path, default=Path("data/live-archive"))
     parser.add_argument("--db", type=Path, default=None)
     parser.add_argument("--date", type=date.fromisoformat, default=None)
+    parser.add_argument("--summary-file", type=Path, default=None, help="Append the check report to a GitHub Actions step summary")
+    parser.add_argument("--allow-missing", action="store_true", help="With check, warn on archived MISSING/SOLD_OUT gaps; source errors, unattempted cells and zero live coverage still fail")
     args = parser.parse_args()
+    if args.allow_missing and args.command != "check":
+        parser.error("--allow-missing requires check")
     store = ObservationStore(args.db or db_path())
 
     if args.command == "import":
@@ -102,9 +137,18 @@ def main() -> None:
         print(f"Wrote {path}")
         return
 
-    expected, quoted, failed = grid_summary(load_archive(path))
+    records = load_archive(path)
+    report = grid_report(records, observed_date)
+    print(report)
+    if args.summary_file is not None:
+        with args.summary_file.open("a", encoding="utf-8") as summary:
+            summary.write(report)
+    expected, quoted, failed = grid_summary(records)
     print(f"{observed_date}: {quoted}/{expected} cells with live fares; {failed} source/parser failures.")
-    if quoted != expected or failed:
+    health = collection_health(records)
+    if args.allow_missing and health == "partial":
+        print(f"::warning title=Partial airfare coverage::{quoted}/{expected} cells have live fares. All cells were attempted and archived; MISSING/SOLD_OUT gaps remain unavailable. No complete-grid result is certified.")
+    elif health == "failed" or quoted != expected or failed:
         raise SystemExit(1)
 
 

@@ -1,5 +1,6 @@
 // Read-only integration checks. Start the API and Vite first; no collector is invoked.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -28,7 +29,7 @@ const navigate = async name => page.getByRole('link', { name, exact: true }).cli
 const snapshot = async name => {
   // Full-page captures place fixed navigation at the current scroll offset.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.screenshot({ path: new URL(name + '.png', screenshots).pathname.replace(/^\/(.:\/)/, '$1'), fullPage: true });
+  await page.screenshot({ path: fileURLToPath(new URL(name + '.png', screenshots)), fullPage: true });
 };
 try {
   await page.goto(base);
@@ -43,7 +44,7 @@ try {
   assert(await page.locator('.signal-panel').evaluate(panel => panel.clientWidth >= panel.parentElement.clientWidth - 3), 'Analytical stage fills its available width');
   await page.getByRole('button', { name: /^Select / }).first().hover();
   await visible(page.locator('.network-route-preview'));
-  await page.locator('.network-panel').screenshot({ path: new URL('revamp-network-detail.png', screenshots).pathname.replace(/^\/(.:\/)/, '$1') });
+  await page.locator('.network-panel').screenshot({ path: fileURLToPath(new URL('revamp-network-detail.png', screenshots)) });
   await page.locator('h1').hover();
   assert(await page.locator('.network-route-preview').isVisible(), 'Connection inspector retains a useful route when the pointer leaves');
   const downloadEvent = page.waitForEvent('download');
@@ -161,10 +162,10 @@ try {
   // Native offline events retain a loaded snapshot and explain recovery.
   await visible(page.locator('.metric-grid'));
   await page.context().setOffline(true);
-  await visible(page.getByText('You’re offline.', { exact: true }));
+  await visible(page.getByText('Youâ€™re offline.', { exact: true }));
   assert(await page.locator('.metric-grid').isVisible());
   await page.context().setOffline(false);
-  await page.getByText('You’re offline.', { exact: true }).waitFor({ state: 'hidden' });
+  await page.getByText('Youâ€™re offline.', { exact: true }).waitFor({ state: 'hidden' });
   await page.keyboard.press('Control+k');
   await page.getByLabel('Search workspace').fill('quality');
   await page.keyboard.press('ArrowDown');
@@ -183,8 +184,8 @@ try {
   } }));
   await page.reload();
   await visible(page.locator('.fare-cell').first());
-  assert.match(await page.locator('.fare-cell').first().innerText(), /—/);
-  assert.match(await page.locator('.index-cell').first().innerText(), /—/);
+  assert.match(await page.locator('.fare-cell').first().innerText(), /â€”/);
+  assert.match(await page.locator('.index-cell').first().innerText(), /â€”/);
   assert(await page.getByText('No quote', { exact: true }).isVisible());
   await accessibility();
   await page.unroute('**/api/dashboard?**');
@@ -217,5 +218,5 @@ try {
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await visible(page.locator('.historical-chart svg').first());
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  console.log('PASS: navigation, filters, sorting, quote dialog, focus, CSV, historical gaps, 320–1440px layouts, WCAG checks, mobile focus trap, skip link, command keyboard controls, offline, empty and failure states.');
+  console.log('PASS: navigation, filters, sorting, quote dialog, focus, CSV, historical gaps, 320â€“1440px layouts, WCAG checks, mobile focus trap, skip link, command keyboard controls, offline, empty and failure states.');
 } finally { await browser.close(); }
