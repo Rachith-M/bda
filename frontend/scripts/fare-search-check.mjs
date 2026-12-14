@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 const executablePath=process.env.BROWSER_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/chromium'].find(existsSync);
-const base=process.env.APP_URL||'http://127.0.0.1:5184';
+const base=process.env.APP_URL||'http://localhost:5174';
 const browser=await chromium.launch({executablePath,headless:true,args:['--enable-unsafe-swiftshader']});
 const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:1440,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
@@ -12,7 +12,7 @@ const root=()=>page.getByRole('region',{name:'Guided fare search',exact:true});
 const run=async()=>{await root().getByRole('button',{name:/^Search (recorded fares|saved basket)/}).click();await root().getByText('Search complete. Recorded fares are snapshots, not booking confirmations.',{exact:true}).waitFor();};
 await mkdir('../.preview/fare-search',{recursive:true});
 try {
-  await page.goto(base+'/?network=search#routes');await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});
+  await page.goto(base+'/?network=search#routes');await page.locator('.boot[data-done=true]').waitFor({state:'attached',timeout:30000});
   await root().getByRole('button',{name:'Search recorded fares',exact:true}).waitFor({state:'visible'});
   await root().getByLabel('Route in plain language').fill('Delhi to Mumbai');
   await root().getByLabel('Route in plain language').press('Enter');

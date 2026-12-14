@@ -1,5 +1,30 @@
 # Decisions
 
+## ADR-044 - One continuous sky as the interface (14 December 2026)
+
+The dashboard had accumulated fourteen stylesheets and about thirty visual
+modules from successive directions (atlas, liquid, observatory, instruments).
+Replace them with one concept: a single flight from dawn to night, drawn by one
+WebGL scene behind every page.
+
+- `frontend/src/world/` owns the scene. About 92,000 grains (42,000 on small
+  screens) morph between five shapes: an airliner, India with the configured
+  routes, the index series, the booking windows and the MoSPI series.
+- Native scroll moves between the shapes. There is no scroll hijacking.
+- The last four shapes are charts. Arc height is route median fare, ridge height
+  is the index, column height is fare from a zero base, and spiral radius is the
+  MoSPI CPI with one turn per year. Clouds, airliner and map relief are
+  illustrative, and the page says so.
+- Every plotted value is also in the document as text or a control. The page
+  works without WebGL, after GPU loss, with motion paused and with reduced motion.
+- Tool pages use the same sky as a header, with an opaque sheet over it. The sky
+  stops drawing when covered.
+
+This supersedes the presentation parts of ADR-014 to ADR-036, including the
+startup film, globe, perspective controls, observation playback and generated
+route miniatures. ADR-041's explorer journey and URLs stay. API, canonical model,
+observations, index methodology and collection are unchanged.
+
 ## ADR-043 - Report partial collection without certifying complete coverage (7 November 2026)
 
 Recurring daily failures are MISSING-only coverage gaps after successful archive

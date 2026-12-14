@@ -14,11 +14,10 @@ const clear=async()=>{const b=page.getByRole('button',{name:'Clear all',exact:tr
 const tools=async name=>{await page.locator('.route-tools>summary').click();await page.getByRole('button',{name,exact:false}).click();};
 await mkdir('../.preview/explorer',{recursive:true});
 try{
-  await page.goto(base+'/#routes');await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});await cards().first().waitFor();
+  await page.goto(base+'/#routes');await page.locator('.boot[data-done=true]').waitFor({state:'attached',timeout:30000});await cards().first().waitFor();
   assert.equal(await cards().count(),5);assert.equal(await page.locator('.flight-search').count(),0);assert.equal(await page.locator('.route-finder').count(),0);
-  assert.equal(await page.locator('.departure-loader').count(),0,'Direct route searches do not wait for the cinematic intro');
   assert(await page.getByRole('heading',{name:'Where to?',level:1,exact:true}).isVisible());
-  assert(!(await page.locator('.filter-strip').isVisible()));assert(!(await page.locator('.atlas-experience').isVisible()));
+  assert(!(await page.locator('.filter-strip').isVisible()));
   assert(await cards().first().evaluate(e=>e.getBoundingClientRect().top<innerHeight),'Useful results in the first viewport');
   await page.getByLabel('Explore routes',{exact:true}).fill('Delhi to anywhere under ₹10,000');await settle();
   assert(await cards().count()>0);assert((await cards().evaluateAll(es=>es.map(e=>e.dataset.exploreRoute))).every(r=>r.startsWith('DEL-')));
@@ -32,7 +31,7 @@ try{
   await page.getByRole('button',{name:'With fares',exact:true}).click();await settle();
   for(const box of (await page.getByRole('checkbox',{name:/^Compare /}).all()).slice(0,3))await box.check();
   assert.equal(await page.locator('.comparison-cards article').count(),3);assert(await page.getByRole('checkbox',{name:/^Compare /}).nth(3).isDisabled());
-  assert(await page.locator('.explore-compare-dock').isVisible());await page.getByRole('button',{name:'View comparison',exact:true}).click();assert(await page.getByRole('heading',{name:'Compare the connections.',exact:true}).isVisible());
+  assert(await page.locator('.explore-compare-dock').isVisible());await page.getByRole('button',{name:'View comparison',exact:true}).click();assert(await page.getByRole('heading',{name:'Comparison',exact:true}).isVisible());
   await page.getByRole('button',{name:'Clear comparison',exact:true}).click();
   await page.route('**/api/domestic/routes?**',r=>new URL(r.request().url()).searchParams.get('horizon')==='30'?r.abort():r.continue());
   await page.getByRole('button',{name:'View DEL-BOM fares',exact:true}).click();await page.locator('.inspector-offer').first().waitFor();
@@ -62,7 +61,7 @@ try{
   const independent=await context.newPage();independent.on('pageerror',e=>errors.push(e.message));
   await independent.route('**/api/dashboard?**',async route=>{const response=await route.fetch(),data=await response.json();await route.fulfill({json:{...data,data_mode:'empty',routes:[],trend:[],latest_date:null,collection_date:null,latest_collection_has_no_index:false,summary:{...data.summary,index:null,coverage:0}}});});
   await independent.goto(base+'/#routes');await independent.locator('[data-explore-route]').first().waitFor();
-  assert.equal(await independent.getByRole('heading',{name:'The first observation starts here.',exact:true}).count(),0);await independent.close();
+  assert.equal(await independent.getByRole('heading',{name:'No fares recorded yet',exact:true}).count(),0);await independent.close();
   assert.deepEqual(errors,[]);
   console.log('PASS: simple default, first-screen results, intent/budget search, shared saves, comparison, dated window inspector, honest gaps, pagination/full export, WCAG/mobile, failures and progressive research tools.');
 }finally{await browser.close();}

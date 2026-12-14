@@ -1,15 +1,10 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Dialog from "./Dialog";
 import Icon from "./Icon";
 import { airlineName, dateLabel, downloadCsv, getJson, money, quoteMoney, number, sourceName } from "./lib";
 import type { DashboardData, RouteRow } from "./types";
-import { useRowMotion } from "./MotionSystem";
-import { RoutePortals } from "./CinematicUI";
-import { transition } from "./transitions";
-import RouteStudy from "./RouteStudy";
 import RouteFinder, { RouteComparison } from "./RouteFinder";
 import { DEFAULT_FINDER, findRoutes, PAGE_SIZE, quoted, readFinder, writeFinder, type FinderFilters } from "./routeDiscovery";
-import "./route-finder.css";
 import { SAVED_EVENT } from "./fareSearchEngine";
 
 function savedRoutes():string[] {
@@ -23,8 +18,6 @@ export default function RouteExplorer({ data, onSelect, onPreview, compact = fal
   const [storageNotice,setStorageNotice]=useState("");
   const [comparison,setComparison]=useState<string[]>([]);
   const [page,setPage]=useState(0);
-  const [studiesOpen,setStudiesOpen]=useState(false);
-  const studiesId=useId();
   const resultsHeading=useRef<HTMLDivElement>(null);
   const updateFilters=(value:FinderFilters)=>{setFilters(value);setPage(0);onPreview?.(null);};
   const toggleSaved=(code:string)=>{
@@ -43,15 +36,14 @@ export default function RouteExplorer({ data, onSelect, onPreview, compact = fal
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const source = useRef<HTMLElement | null>(null);
-  const openRoute = (row: RouteRow | null, element: HTMLElement) => { source.current=element;transition(()=>setSelected(row),element); };
-  const closeRoute = () => transition(()=>setSelected(null),source.current,true);
+  const openRoute = (row: RouteRow | null, element: HTMLElement) => { source.current=element;setSelected(row); };
+  const closeRoute = () => setSelected(null);
   const rows = useMemo(()=>findRoutes(data.routes,filters,saved),[data.routes,filters,saved]);
   const pageCount=Math.max(1,Math.ceil(rows.length/PAGE_SIZE)),currentPage=Math.min(page,pageCount-1);
   const pageRows=rows.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE);
   const compared=data.routes.filter(r=>comparison.includes(r.route));
   const changePage=(value:number)=>{setPage(value);onPreview?.(null);resultsHeading.current?.focus({preventScroll:true});resultsHeading.current?.scrollIntoView({block:"start",behavior:"instant"});};
   const body = useRef<HTMLTableSectionElement>(null);
-  useRowMotion(body, pageRows, compact);
   useEffect(() => { setSelected(null); }, [data.route, data.airline, data.horizon, data.latest_date, data.data_mode]);
   useEffect(() => {
     if (!selected) return;
@@ -66,12 +58,11 @@ export default function RouteExplorer({ data, onSelect, onPreview, compact = fal
   const exportRoutes = () => downloadCsv(`aerostat-routes-t${data.horizon}-${data.latest_date || "empty"}.csv`, [["date", "route", "airlines", "lowest_quoted_fare_inr", "representative_fare_inr", "route_index", "horizon_days", "data_mode", "airline_scope"], ...rows.map(r => [data.latest_date, r.route, r.airlines.join(" | "), quoted(r)?r.lowest_fare:null, r.fare, r.index, data.horizon, data.data_mode,data.airline])]);
   return <section className="surface route-explorer" aria-label="Route explorer">
     {!compact&&<RouteFinder data={data} filters={filters} onChange={updateFilters} savedCount={saved.length} onBrowseAll={onBrowseAll}/>}
-    <div className="panel-heading" ref={resultsHeading} tabIndex={-1}><div><span className="eyebrow">{compact?"THE NETWORK, IN NUMBERS":"YOUR CONNECTIONS"}</span><h2>{compact ? "Routes at a glance" : `${rows.length} matching ${rows.length===1?"route":"routes"}`}</h2></div><div className="finder-result-actions">{compact&&onBrowseAll&&<button className="button button-quiet" onClick={onBrowseAll}><Icon name="search" size={16}/>Open route finder</button>}<button className="button button-quiet" type="button" aria-label="Export routes" title="Export routes" onClick={exportRoutes} disabled={!rows.length}><Icon name="download" size={16}/><span>Export routes</span></button></div></div>
+    <div className="panel-heading" ref={resultsHeading} tabIndex={-1}><div><h2>{compact ? "Routes at a glance" : `${rows.length} matching ${rows.length===1?"route":"routes"}`}</h2></div><div className="finder-result-actions">{compact&&onBrowseAll&&<button className="button button-quiet" onClick={onBrowseAll}><Icon name="search" size={16}/>Open route finder</button>}<button className="button button-quiet" type="button" aria-label="Export routes" title="Export routes" onClick={exportRoutes} disabled={!rows.length}><Icon name="download" size={16}/><span>Export routes</span></button></div></div>
     <div className="table-toolbar"><label className="search-field"><Icon name="search" size={17}/><input type="search" value={filters.search} onChange={e=>updateFilters({...filters,search:e.target.value})} placeholder="Try Delhi to Mumbai, BLR or IndiGo" aria-label="Search routes"/></label><label className="sort-field"><Icon name="sort" size={16}/><select aria-label="Sort routes" value={filters.sort} onChange={e=>updateFilters({...filters,sort:e.target.value})}><option value="route">Route A–Z</option><option value="quote-asc">Lowest quoted fare</option><option value="fare-asc">Lowest median first</option><option value="fare-desc">Highest median first</option><option value="index-desc">Highest index first</option></select></label></div>
     {!compact&&<p className="finder-result-note" role="status">{rows.length} of {data.routes.length} routes match · Compare up to 3 connections or save them for later. Saved routes stay in this browser.</p>}
     {storageNotice&&<p className="finder-result-note" role="status">{storageNotice}</p>}
     {!compact&&compared.length>0&&<RouteComparison routes={compared} data={data} onRemove={toggleCompare} onClear={()=>setComparison([])} onInspect={openRoute}/>}
-    {!compact&&rows.length>0&&<div className="finder-studies"><button className="finder-studies-toggle" aria-expanded={studiesOpen} aria-controls={studiesId} onClick={()=>setStudiesOpen(value=>!value)}>Preview these connections<Icon name="chevron" size={14}/></button><div id={studiesId} hidden={!studiesOpen}><RoutePortals routes={pageRows.slice(0,6)} onPreview={onPreview} onSelect={(route,element)=>openRoute(data.routes.find(r=>r.route===route)||null,element)}/></div></div>}
     <div className="table-scroll"><table className="route-table" role="table"><caption className="sr-only">Observed routes for T+{data.horizon} on {dateLabel(data.latest_date)}</caption><thead role="rowgroup"><tr role="row"><th scope="col">Connection</th><th scope="col">Observed carriers</th><th scope="col" className="align-right">Lowest quote</th><th scope="col" className="align-right">Route median</th><th scope="col" className="align-right">Route index</th><th scope="col">Coverage</th><th scope="col"><span className="sr-only">Inspect route</span></th></tr></thead><tbody role="rowgroup" ref={body}>{pageRows.map((r, i) => <tr role="row" key={r.route} data-connection={r.route} onPointerEnter={()=>onPreview?.(r.route)} onPointerLeave={()=>onPreview?.(null)} onFocus={()=>onPreview?.(r.route)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))onPreview?.(null);}}>
       <td role="cell"><div className="connection"><span className="route-glyph"><Icon name="plane" size={17}/></span><div><button type="button" className="route-title" onClick={e => openRoute(r,e.currentTarget)}>{r.origin}<span>→</span>{r.destination}</button><small>{r.origin_name} to {r.destination_name}</small></div><span className="row-no">{String(currentPage*PAGE_SIZE + i + 1).padStart(2, "0")}</span></div></td>
       <td role="cell" data-label="Observed carriers"><div className="carrier-stack">{r.airlines.length ? r.airlines.map(code => <span key={code} className={`carrier carrier-${code}`} title={airlineName(code)} aria-label={airlineName(code)}>{code}</span>) : <span className="muted">No carriers</span>}</div></td>
@@ -82,7 +73,7 @@ export default function RouteExplorer({ data, onSelect, onPreview, compact = fal
     {pageCount>1&&<nav className="finder-pagination" aria-label="Route result pages"><button className="button button-quiet" disabled={currentPage===0} onClick={()=>changePage(currentPage-1)}>Previous</button><span>Page {currentPage+1} of {pageCount} · {currentPage*PAGE_SIZE+1}–{Math.min((currentPage+1)*PAGE_SIZE,rows.length)} of {rows.length}</span><button className="button button-quiet" disabled={currentPage===pageCount-1} onClick={()=>changePage(currentPage+1)}>Next</button></nav>}
     <div className="panel-footer"><span>{rows.length} of {data.routes.length} routes · {dateLabel(data.latest_date)}</span><span>One-way · Adult economy · Nonstop</span></div>
     <Dialog open={selected !== null} onClose={closeRoute} title={selected ? `${selected.origin_name} → ${selected.destination_name}` : "Route details"} className="route-dialog">
-      {selected && <><div className="route-ticket"><div><span className="eyebrow">ORIGIN</span><strong>{selected.origin}</strong><span>{selected.origin_name}</span></div><div className="ticket-flight"><RouteStudy route={selected}/><span>Nonstop · T+{data.horizon}</span></div><div><span className="eyebrow">DESTINATION</span><strong>{selected.destination}</strong><span>{selected.destination_name}</span></div></div>
+      {selected && <><div className="route-ticket"><span>{selected.origin} to {selected.destination}, nonstop, {data.horizon} {data.horizon===1?"day":"days"} before departure</span></div>
         <div className="drawer-stats"><div><span>Lowest observed quote</span><strong>{quoteMoney(quoted(selected)?selected.lowest_fare:null)}</strong></div><div><span>Representative fare</span><strong>{money(selected.fare)}</strong></div><div><span>Route index</span><strong>{number(selected.index)}</strong></div><div><span>Snapshot</span><strong>{dateLabel(data.latest_date)}</strong></div></div>
         <div className="drawer-section-head"><div><h3>Behind the fare</h3><p>Observed search quotes for this snapshot. Final booking prices may differ.</p></div><button type="button" className="button button-dark" onClick={() => { onSelect(selected.route); setSelected(null); }}>Focus route<Icon name="arrow" size={16}/></button></div>
         {pending ? <div className="loading-line" role="status">Loading fare observations…</div> : error ? <div className="inline-error" role="alert">{error}<button type="button" onClick={() => setRetry(v => v + 1)}>Retry</button></div> : quotes.length ? <div className="quote-list">{quotes.map((q, i) => <article className="quote" key={`${q.source_id}-${q.observed_at}-${q.flight_number}-${i}`}><span className={`carrier carrier-${q.airline}`}>{q.airline}</span><div><strong>{airlineName(q.airline)}</strong><small>{q.flight_number || "Flight number unavailable"} · Departs {dateLabel(q.departure_date)}</small></div><div className="quote-price"><strong>{money(q.total_fare == null ? null : Number(q.total_fare))}</strong><small>{q.status === "LIVE" ? sourceName(q.source_id) : q.status.replaceAll("_", " ")}</small></div></article>)}</div> : <div className="empty-state small"><h3>No matching quote records</h3><p>No returned records match this date and the active filters.</p></div>}

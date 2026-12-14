@@ -70,6 +70,28 @@ The private repository's weekly Linux Actions job runs this batch and uploads th
 
 ## Frontend workspace
 
+### Current frontend structure (ADR-044, 14 December 2026)
+
+Descriptions below of Atlas, Departure, Observatory, Globe, Instrument, Spatial,
+Cinematic, LightStudy and RouteStudy modules are historical; those files are gone.
+The data, search and catalogue descriptions still apply.
+
+| Module | Role |
+| --- | --- |
+| `App.tsx` | Hash views, filters, requests, masthead, search and menu dialogs |
+| `Sky.tsx` | Loads the scene on demand, passes it data, sets `html[data-gl]` |
+| `Flight.tsx` | The five overview chapters; maps native scroll to a chapter value |
+| `world/World.ts` | Renderer, morphing grains, route and index lines, clouds, bloom, quality |
+| `world/shapes.ts` | Turns API rows into grain positions and shared chart scales |
+| `world/poses.ts` | Camera, light and cloud settings per chapter and page, wide and upright |
+| `world/shaders.ts`, `world/noise.ts` | GLSL and the generated cloud noise volume |
+| `aero.css`, `tools.css` | Tokens, shell and flight; working surfaces |
+
+`World` never fetches data. DOM labels follow its projected anchors each frame
+without React renders. Resolution drops, never content, when frames run long.
+
+### Earlier notes
+
 Nationwide discovery is a parallel metadata/query path: pinned OurAirports CSV
 selection → `configs/domestic-airports.json` → `app.domestic` → paginated
 `/api/domestic/config` and `/api/domestic/routes` → explorer and Full airport catalogue.

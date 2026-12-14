@@ -1,29 +1,47 @@
-import LightStudy from "./LightStudy";
-import Icon, { type IconName } from "./Icon";
 import { dateLabel, sourceName } from "./lib";
 import type { DashboardData } from "./types";
 
-export function Quality({data,focus="all",onFocus}:{data:DashboardData;focus?:"all"|"available"|"unavailable";onFocus?:(value:"all"|"available"|"unavailable")=>void}) {
-  const statuses = Object.entries(data.collection_statuses || {});
-  const total = statuses.reduce((sum,[,count])=>sum+count,0);
-  const coverage = data.summary.total_routes ? data.summary.coverage/data.summary.total_routes*100 : 0;
-  return <div className="quality-grid"><section className="surface quality-overview"><div className="panel-heading"><div><span className="eyebrow">COVERAGE AT A GLANCE</span><h2>The quality of this snapshot</h2></div><Icon name="shield" size={24}/></div><div className="quality-score"><div className="coverage-ring large"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="49" fill="none" stroke="var(--chart-track)" strokeWidth="9"/><circle className="coverage-meter" cx="56" cy="56" r="49" fill="none" strokeWidth="9" strokeLinecap="round" strokeDasharray="308" strokeDashoffset={308 * (1 - Math.min(100, Math.max(0, coverage)) / 100)}/></svg><span>{Math.round(coverage)}<small>%</small></span></div><div><h3>{data.summary.coverage} of {data.summary.total_routes} routes matched</h3><p>Each matched route has at least one comparable source, airline, cabin and fare category against its reference day.</p></div></div><dl className="quality-facts"><div><dt>Latest collection attempt</dt><dd>{dateLabel(data.collection_date)}</dd></div><div><dt>Latest priced index</dt><dd>{dateLabel(data.latest_date)}</dd></div><div><dt>Observed index dates</dt><dd>{data.trend.length}</dd></div><div><dt>Data mode</dt><dd>{data.data_mode === "demo" ? "Simulated demonstration" : "Observed search quotes"}</dd></div></dl><div className="coverage-inspection"><span className="eyebrow">INSPECT ROUTE AVAILABILITY</span><div role="group" aria-label="Coverage lens focus">{([['all','All routes'],['available','With fares'],['unavailable','Without fares']] as const).map(([value,label])=><button key={value} aria-pressed={focus===value} onClick={()=>onFocus?.(value)}>{label}<span>{data.routes.filter(r=>value==="all"||r.available===(value==="available")).length}</span></button>)}</div><div className="availability-register" aria-live="polite">{data.routes.filter(r=>focus==="all"||r.available===(focus==="available")).map(r=><span key={r.route} className={r.available?"available":"unavailable"}>{r.route}<i/></span>)}{!data.routes.some(r=>focus==="all"||r.available===(focus==="available"))&&<span>No routes in this availability group.</span>}</div><p>Highlights the route nodes in the 3D lens. Fare availability is separate from matched index coverage.</p></div></section><section className="surface"><div className="panel-heading"><div><span className="eyebrow">COLLECTION HEALTH</span><h2>Every outcome, accounted for</h2><p>{dateLabel(data.collection_date)} · All carriers in selected routes and window</p></div></div><div className="status-list">{statuses.length?statuses.map(([status,count])=><div key={status}><span className={`status-mark ${status==="LIVE"?"good":"warning"}`}><Icon name={status==="LIVE"?"check":"info"} size={16}/></span><span>{status==="LIVE"?"Valid observed fares":status.toLowerCase().replaceAll("_"," ")}</span><strong>{count.toLocaleString("en-IN")}</strong><small>{total?Math.round(count/total*100):0}%</small><span className="status-quantity-track" aria-hidden="true"><i style={{width:`${total?count/total*100:0}%`}}/></span></div>):<p className="muted">No collection outcomes are available.</p>}</div><div className="quality-outcome-art" aria-hidden="true"><LightStudy variant="lens"/><div className="outcome-orbit"><i/><i/><i/><i/><i/></div><strong>{total.toLocaleString("en-IN")}</strong><span>COLLECTION OUTCOMES</span><div className="outcome-spectrum">{statuses.map(([status,count])=><i key={status} style={{flex:count}} className={status==="LIVE"?"good":"warning"}/>)}</div></div><div className="panel-footer"><span>Failures remain explicit. Missing fares are never zero.</span></div></section><section className="surface sources-panel"><div className="panel-heading"><div><span className="eyebrow">KNOW YOUR SOURCES</span><h2>Where the signal comes from</h2></div></div>{data.source_ids.map(source=><div className="source-row" key={source}><span className="source-icon"><Icon name="globe"/></span><div><h3>{sourceName(source)}</h3><p>{data.data_mode==="demo"?"Deterministic simulated observations":"Public search quotes · INR · Nonstop economy"}</p></div><span className="badge badge-neutral">{data.data_mode==="demo"?"Demo":"Research source"}</span></div>)}<div className="quality-limits"><Icon name="info"/><p>Observed coverage is limited to the configured route sample and the flights returned by each source. Search quotes can differ from checkout prices. Equal route weights and a short history limit wider market conclusions.</p></div></section></div>;
+const outcomes: Record<string, string> = {
+  LIVE: "Fare recorded", MISSING: "No fare returned", SOLD_OUT: "Sold out", PARSER_ERROR: "Result could not be read", SOURCE_UNAVAILABLE: "Source unavailable",
+  ACCESS_RESTRICTED: "Access restricted", INVALID: "Failed validation", OUTLIER: "Flagged as an outlier", STALE: "Out of date",
+};
+
+export function Quality({ data }: { data: DashboardData }) {
+  const statuses = Object.entries(data.collection_statuses || {}).sort((a, b) => b[1] - a[1]), total = statuses.reduce((sum, [, count]) => sum + count, 0);
+  return <div className="quality">
+    <section className="quality-lead"><h2>{data.summary.coverage} of {data.summary.total_routes} routes matched their first day</h2>
+      <p>A route counts towards the index only when the same airline, cabin and fare type was also seen on its reference day.</p>
+      <ul className="coverage-routes">{data.routes.map(r => <li key={r.route} data-available={r.available}><span>{r.origin_name} to {r.destination_name}</span><b>{r.available ? "Fare recorded" : "No fare"}</b></li>)}</ul></section>
+    <section className="quality-outcomes"><h2>{total.toLocaleString("en-IN")} results on {dateLabel(data.collection_date)}</h2>
+      <p>All airlines in the selected routes and booking window. A missing fare stays missing. It is never stored as zero.</p>
+      {statuses.length ? <dl>{statuses.map(([status, count]) => <div key={status} data-good={status === "LIVE"}><dt>{outcomes[status] || status.toLowerCase().replaceAll("_", " ")}</dt><dd>{count.toLocaleString("en-IN")}</dd><i aria-hidden="true"><b style={{ width: `${total ? Math.max(.6, count / total * 100) : 0}%` }}/></i></div>)}</dl> : <p>No collection results are available.</p>}</section>
+    <section className="quality-facts"><h2>About this snapshot</h2><dl>
+      <div><dt>Latest attempt</dt><dd>{dateLabel(data.collection_date)}</dd></div><div><dt>Latest index</dt><dd>{dateLabel(data.latest_date)}</dd></div>
+      <div><dt>Days in the index</dt><dd>{data.trend.length}</dd></div><div><dt>Source</dt><dd>{data.source_ids.map(sourceName).join(", ") || "None"}</dd></div>
+      <div><dt>Kind of data</dt><dd>{data.data_mode === "demo" ? "Simulated" : "Public search quotes"}</dd></div></dl>
+      <p>Coverage is limited to these routes and to the flights each source returns. Search quotes can differ from the checkout price. Equal route weights and a short history limit what this says about the wider market.</p></section>
+  </div>;
 }
 
-export function Methodology({selectedStep=-1,onStep}:{selectedStep?:number;onStep?:(step:number)=>void}) {
-  const steps = [
-    {title:"Observe",icon:"search",text:"Capture the source, airline, route, departure date and fare at the time of collection. Preserve the source and parser version."},
-    {title:"Standardize",icon:"filter",text:"Use one-way, adult economy, nonstop INR fares. Keep T+1, T+7, T+15, T+30 and T+45 booking horizons separate."},
-    {title:"Match",icon:"route",text:"Take median fares within source, airline, cabin and fare-family cells. Compare the same cells with the route’s first observed day."},
-    {title:"Measure",icon:"chart",text:"Calculate the geometric mean of matched price relatives. Combine the available route indices with declared equal weights."},
-  ];
-  return <><section className="method-hero"><div><span className="eyebrow">THE RESEARCH FRAMEWORK</span><h2>A price is a point.<br/>Context makes it a signal.</h2><p>Every number has a source, a reference and a defined scope. The aim is to understand airfare pressure through comparable observations.</p></div><div className="formula-art"><LightStudy/><span>ROUTE PRICE INDEX</span><strong>100 × <i>G</i></strong><span>GEOMETRIC MEAN OF MATCHED PRICE RELATIVES</span><div className="formula-line"/><small>Reference day = 100</small></div></section><div className="method-steps">{steps.map((step,i)=><article className={`surface method-step ${selectedStep===i?"inspected":""}`} key={step.title}><div><span className="step-number">0{i+1}</span><Icon name={step.icon as IconName} size={25}/></div><h3><button aria-label={`Inspect ${step.title.toLowerCase()} stage`} aria-pressed={selectedStep===i} onClick={()=>onStep?.(selectedStep===i?-1:i)}>{step.title}<Icon name="arrow" size={16}/></button></h3><p>{step.text}</p></article>)}</div><section className="surface methodology-notes"><div className="panel-heading"><div><span className="eyebrow">READ THE NUMBERS WELL</span><h2>What this index tells you</h2></div></div>{[
-    ["What does 108.5 mean?","An index of 108.5 indicates a price level 8.5% above that series’ reference level of 100. A change of 8.5 index points is different from an 8.5% change against any other previous index value."],
-    ["How are routes weighted?","Available matched routes currently have equal weights. Coverage is reported at each date. A change in the set of represented routes can affect the aggregate, so read changes alongside coverage."],
-    ["Why separate booking windows?","A T+7 fare is observed seven days before departure. Mixing it with a T+1 quote can introduce booking-time effects into a price comparison. Every window has its own index."],
-    ["What happens when data is missing?","Unavailable, restricted, invalid and sold-out observations have explicit states. They never become zero-priced fares. Dates without index observations remain gaps."],
-    ["How does the MoSPI chart relate?","The historical chart is MoSPI’s official monthly airfare item CPI with 2012=100. The daily research index has its own reference dates. The two series are displayed independently."],
-    ["Is this an official CPI or a booking service?","This is a research prototype for Indian airfare observation. The displayed fares are source search quotes, with no checkout verification or promise of bookability. It is not an official CPI release."],
-  ].map(([title,body])=><details key={title}><summary>{title}<Icon name="chevron" size={17}/></summary><p>{body}</p></details>)}</section></>;
+const steps = [
+  ["Observe", "Record the source, airline, route, departure date and fare at the moment of collection, along with the version of the parser that read it."],
+  ["Standardise", "Keep one-way, adult, economy, nonstop fares in rupees. Fares seen 1, 7, 15, 30 and 45 days ahead stay in separate series."],
+  ["Match", "Take the median fare for each source, airline, cabin and fare type. Compare it with the same group on the route’s first day."],
+  ["Measure", "Take the geometric mean of the matched price changes, then average the routes with equal weights."],
+];
+const questions = [
+  ["What does 108.5 mean?", "Prices are 8.5% above the reference day, which is set to 100. A move of 8.5 points from any other value is not an 8.5% change."],
+  ["How are routes weighted?", "Every matched route counts equally. When the set of matched routes changes from one day to the next, the index can move for that reason alone, so read it alongside coverage."],
+  ["Why keep booking windows apart?", "A fare seen a week ahead and a fare seen the day before are different products. Mixing them would add booking-time effects to the price change."],
+  ["What happens when data is missing?", "Unavailable, restricted, invalid and sold-out results each have their own label. None become a zero fare, and days without an index stay blank."],
+  ["How does the MoSPI series relate?", "It is the official monthly airfare CPI, where 2012 is 100. The Aerostat index has its own reference day. The two are shown separately and never combined."],
+  ["Is this an official CPI, or a booking site?", "Neither. It is a research prototype. The fares are search quotes that have not been checked at payment."],
+];
+export function Methodology() {
+  return <div className="method">
+    <ol className="method-steps">{steps.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
+    <figure className="formula"><div role="math" aria-label="Route index equals 100 times the geometric mean of fare today divided by fare on the reference day, over matched groups">
+      <span>Route index</span><b>=</b><span>100</span><b>×</b><em>geometric<br/>mean</em><span className="fraction"><i>fare today</i><i>fare on the first day</i></span></div><figcaption>Calculated over matched groups only. The first day of each series is 100.</figcaption></figure>
+    <section className="questions"><h2>Reading the number</h2><div>{questions.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+  </div>;
 }
-

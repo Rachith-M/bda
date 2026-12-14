@@ -16,7 +16,7 @@ await mkdir('../.preview/domestic',{recursive:true});
 try {
  const config=await(await page.request.get(api+'/api/domestic/config')).json();
  assert(config.airport_count>=100);assert.equal(config.candidate_pairs,config.airport_count*(config.airport_count-1));
- await page.goto(base+'/?network=catalogue#routes');await page.locator('.departure-loader').waitFor({state:'detached',timeout:30000});await rows().first().waitFor();
+ await page.goto(base+'/?network=catalogue#routes');await page.locator('.boot[data-done=true]').waitFor({state:'attached',timeout:30000});await rows().first().waitFor();
  assert.equal(await rows().count(),12);assert(await page.getByRole('region',{name:'Domestic route catalogue',exact:true}).isVisible());
  await page.getByLabel('Search domestic routes').fill('Bangalore to Delhi');await settle();assert.equal(await rows().count(),1);assert.equal(await rows().first().getAttribute('data-domestic-route'),'BLR-DEL');assert.match(await rows().first().innerText(),/Not collected/);assert.equal(await rows().first().locator('.lowest-quote').innerText(),'—');
  await reset();await page.getByLabel('Departure city or airport').fill('DEL');await page.getByLabel('Arrival city or airport').fill('BLR');await settle();assert.equal(await rows().first().getAttribute('data-domestic-route'),'DEL-BLR');assert.match(await rows().first().innerText(),/Quoted on this date/);

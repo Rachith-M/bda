@@ -1,5 +1,7 @@
 # Globe geography
 
+> Historical. The globe and `globeGeography.ts` were removed in ADR-044.
+
 The globe is a geographic perspective of the configured domestic route sample.
 It does not add international collection, overseas observations, flights in
 progress, terrain or weather data. Availability and fares come from the existing

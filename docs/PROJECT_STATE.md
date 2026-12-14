@@ -2,11 +2,32 @@
 
 ## Current phase
 
-Five-route research index with nine live observation dates, ten directed pairs
+Five-route research index with forty live observation dates, ten directed pairs
 collected across all five horizons, optional batch analytics, and a nationwide
 candidate catalogue with bounded acquisition planning.
 
 ## Completed
+
+- 14 December 2026 interface rebuild (ADR-044): one WebGL sky, five scroll
+  chapters and restyled tool pages replace the previous visual modules. Verified
+  with the isolated fixture API: production build, three unit suites, explorer,
+  finder, catalogue, fare-search and `check:ui` browser checks, including
+  automated WCAG A/AA rules, 320 to 1440px layouts, paused and reduced motion, no
+  WebGL, GPU loss and service failure. Scrolling measured about 17 ms per frame
+  (p95 18 ms) in headless Chrome on an integrated Intel Arc 130V GPU. Physical
+  phones, Safari, Firefox and manual screen-reader use are untested. Contrast of
+  text directly over the sky was checked by eye, since automated rules cannot
+  read canvas. No observation, API or index change.
+
+- 7 November 2026 private GitHub archives synchronized to the local dashboard
+  database using the existing canonical archive importer. Verified all 40 remote
+  archive Git blob hashes and canonical records before importing; added 18,132
+  observations to the existing 8,171, producing 26,303 total (26,175 LIVE and
+  128 MISSING) across 29 September through 7 November. All original database
+  rows remain byte-for-byte unchanged, and SQLite integrity passes. A consistent
+  database backup and replaced local archive backups are preserved under the
+  ignored `.run/archive-sync-20261107-201005-007245/backup` directory. This is a
+  restore of collected observations, with no new source requests or index changes.
 
 - 7 November 2026 recurring hosted failures traced to incomplete quote coverage:
   today's run saved 357 observations (13/25 LIVE cells), yesterday's 752 (22/25),

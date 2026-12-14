@@ -9,8 +9,8 @@ scene. Several unrelated filters looked like they controlled the same results.
 The default is now one explorer with one command field and priced route cards.
 Users can start with a known direction, an origin, or an amount, and immediately
 see saved routes, compare up to three alternatives or inspect the actual offers.
-The first results fit in the desktop viewport. Direct links skip the cinematic
-intro; the other views keep their existing presentation.
+The first results fit in the desktop viewport. Direct links open
+on the explorer without any introduction to watch.
 
 ## Primary journey
 
@@ -46,7 +46,7 @@ Research tools exposes one workflow at a time:
 | --- | --- | --- |
 | Explore routes | Cards, quick intent, saving, comparison and offer inspection | `domestic` or default |
 | Exact fare search & baskets | Pinned historical scope, T+21, source filters, sequential basket, plans and detailed CSV | `search` |
-| Research index table | Original five-route median/index analysis and research map | `sample` |
+| Research index table | Original five-route median/index analysis | `sample` |
 | Full airport catalogue | Complete candidate table, collection gaps and full export | `catalogue` |
 
 Old explicit `network=domestic` links open the new explorer and preserve their
@@ -56,9 +56,8 @@ open the research table. Explorer state uses `domestic_` parameters and
 Command navigation opens the primary explorer. Research tools dismisses on
 Escape or an outside pointer; dialogs retain focus restoration and trapping.
 
-The research map stays mounted and is hidden outside the index-table workflow.
-No second GPU renderer or visual dependency was added. Primary interactions
-remain stationary; the new visuals are CSS and existing SVG icons.
+Since ADR-044 the research map is the shared sky in the page header. Hovering or
+focusing a row in the research index table highlights that route in it.
 
 ## Integrity and verification
 
