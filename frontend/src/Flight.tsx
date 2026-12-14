@@ -126,7 +126,7 @@ export default function Flight({ data, history, world, loading, entered, routeOp
       <div className="copy copy-top"><h2><Rise>{trend.length > 1 ? `${trend.length} days of fares, as a mountain range.` : "The index starts with one day."}</Rise></h2>
         <div className="reading" aria-live="polite"><strong>{number(reading?.index)}</strong><span>{reading ? <>{dateLabel(reading.date)}<br/>{reading.coverage} of {reading.total_routes} routes matched</> : "No index recorded"}</span></div></div>
       <div className="copy copy-floor">
-        {peak && <p>The summit is {number(peak.index)}, recorded on {dateLabel(peak.date)}. The dashed line is 100, the first day of collection.</p>}
+        {peak && <p>The summit is {number(peak.index)}, recorded on {dateLabel(peak.date)}{peak.coverage < peak.total_routes && <strong> from only {peak.coverage} of {peak.total_routes} routes, so treat it with caution</strong>}. The dashed line is 100, the first day of collection.</p>}
         <div className="index-controls">
           {trend.length > 1 && <label className="day-slider"><span>Inspect a day</span><input type="range" min={0} max={trend.length - 1} value={Math.max(0, trend.findIndex(p => p.date === reading?.date))} aria-valuetext={reading ? `${dateLabel(reading.date)}, index ${number(reading.index)}` : undefined} onChange={e => setDay(trend[Number(e.target.value)].date)}/></label>}
           <label><span>Route</span><select aria-label="Route" value={route} onChange={e => onRoute(e.target.value)}><option value="ALL">All routes</option>{routeOptions.map(r => <option key={`${r.origin}-${r.destination}`} value={`${r.origin}-${r.destination}`}>{r.origin_name} to {r.destination_name}</option>)}</select></label>

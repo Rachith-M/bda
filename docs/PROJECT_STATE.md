@@ -8,6 +8,16 @@ candidate catalogue with bounded acquisition planning.
 
 ## Completed
 
+- 14 December 2026 data refresh: imported the hosted archives to 13 December into
+  the local store, adding 22,123 observations for 48,426 in total. All 26,303
+  earlier rows are unchanged and SQLite integrity passes. No archives exist for
+  1 and 10 December. A local Google Flights run the same day returned nothing for
+  all 25 cells, twice (50 searches). Uniform emptiness on these routes indicates a
+  refused or undecodable response, not absent fares, yet the adapter records it as
+  MISSING because `flights` 0.9.0 returns None for both. The 50 records were set
+  aside in `.run/failed-local-collection-2026-12-14.jsonl`, since they displaced
+  the last good snapshot. Separating these outcomes is an open issue.
+
 - 14 December 2026 interface rebuild (ADR-044): one WebGL sky, five scroll
   chapters and restyled tool pages replace the previous visual modules. Verified
   with the isolated fixture API: production build, three unit suites, explorer,
