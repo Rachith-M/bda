@@ -11,6 +11,9 @@ Put `SERPAPI_API_KEY=...` in the ignored `.env` file, then run:
 .\refresh-fares.cmd --full   # every booking window: 25 searches
 ```
 
+For the daily routine, run `.\update-data.ps1`. It imports the archives from GitHub,
+fetches today's live fares once, and compares the two sources.
+
 The free plan has 250 searches a month. These fares appear in the fare pages and
 stay out of the index; see ADR-045 in `docs/DECISIONS.md`.
 

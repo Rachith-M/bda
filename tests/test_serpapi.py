@@ -108,6 +108,16 @@ def test_refresh_covers_every_route_and_can_repeat(tmp_path):
     assert store.count() == 2 * len(ROUTES), "A later refresh adds observations and replaces none"
 
 
+def test_once_daily_needs_every_route(tmp_path):
+    store = ObservationStore(tmp_path / "t.sqlite3")
+    day = datetime.now(IST).date()
+    run(Scripted([Status.LIVE, Status.ACCESS_RESTRICTED]), store)
+    assert not refresh_module.collected_today(store, "serpapi-google-flights", day, (7,))
+    run(Scripted([Status.LIVE] * 5), store)
+    assert refresh_module.collected_today(store, "serpapi-google-flights", day, (7,))
+    assert not refresh_module.collected_today(store, "serpapi-google-flights", day, (1, 7))
+
+
 def test_refresh_stops_at_the_first_source_failure(tmp_path):
     scraper = Scripted([Status.LIVE, Status.ACCESS_RESTRICTED])
     assert run(scraper, ObservationStore(tmp_path / "t.sqlite3")) == (1, len(ROUTES))

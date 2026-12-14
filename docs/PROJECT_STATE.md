@@ -10,7 +10,9 @@ candidate catalogue with bounded acquisition planning.
 
 - 14 December 2026 live fares through SerpApi (ADR-045): 25 of 25 cells returned
   fares. Parser, quota, outage and index-isolation tests use synthetic responses
-  and temporary stores; the Python suite passes 109 tests.
+  and temporary stores; the Python suite passes 113 tests.
+- Daily routine `update-data.ps1` and the source comparison (ADR-046). On
+  14 December the sources shared 0 of the 10 days needed, so they stay separate.
 
 - 14 December 2026 data refresh: imported the hosted archives to 13 December into
   the local store, adding 22,123 observations for 48,426 in total. All 26,303

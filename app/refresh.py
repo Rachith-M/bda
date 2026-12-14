@@ -30,6 +30,13 @@ def searches_today(store: ObservationStore, source_id: str, day) -> int:
                 for r in store.list_observations(observed_date=day.isoformat()) if r.source_id == source_id})
 
 
+def collected_today(store: ObservationStore, source_id: str, day, horizons) -> bool:
+    """True when every requested cell already has a live fare on this date."""
+    have = {(r.origin, r.destination, r.horizon_days) for r in store.list_observations(observed_date=day.isoformat())
+            if r.source_id == source_id and r.status == ObservationStatus.LIVE}
+    return all((r["origin"], r["destination"], h) in have for r in ROUTES for h in horizons)
+
+
 async def refresh(scraper, store: ObservationStore, horizons=(7,), *, pause: float = 1.0) -> tuple[int, int]:
     """Return (cells with live fares, cells planned). Stops at the first source failure."""
     day = datetime.now(IST).date()
@@ -68,6 +75,7 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--horizon", type=int, nargs="+", choices=HORIZONS, default=[7])
     group.add_argument("--full", action="store_true", help="Every booking window")
+    parser.add_argument("--once-daily", action="store_true", help="Do nothing if today already has these fares")
     parser.add_argument("--db", type=Path, default=Path(os.getenv("AIRFARE_DB_PATH") or "data/live-observations.sqlite3"))
     args = parser.parse_args()
     key = api_key()
@@ -75,8 +83,12 @@ def main() -> None:
         parser.error("set SERPAPI_API_KEY in the local .env file")
     scraper = SerpApiFlightsScraper(key)
     horizons = HORIZONS if args.full else tuple(dict.fromkeys(args.horizon))
+    store = ObservationStore(args.db if args.db.is_absolute() else ROOT / args.db)
+    if args.once_daily and collected_today(store, scraper.source_id, datetime.now(IST).date(), horizons):
+        print("Today's live fares are already stored.")
+        return
     try:
-        live, planned = asyncio.run(refresh(scraper, ObservationStore(args.db if args.db.is_absolute() else ROOT / args.db), horizons))
+        live, planned = asyncio.run(refresh(scraper, store, horizons))
     except RuntimeError as error:
         raise SystemExit(str(error)) from None
     print(f"{live} of {planned} cells have live fares. Searches left on the plan: {scraper.searches_left()}.")

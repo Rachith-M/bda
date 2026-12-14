@@ -1,5 +1,23 @@
 # Decisions
 
+## ADR-046 - Rule for linking the two fare sources, set in advance (14 December 2026)
+
+SerpApi fares may enter the index only after an overlap test. The rule was fixed
+before any day had been observed by both sources. Compare the same flight, route
+and date at T+7, and require all of:
+
+- 10 shared days, every configured route, and 10 matched flights per route-day;
+- an overall median price ratio within 1% of equal;
+- at least 90% of route-days within 3%.
+
+`python -m app.compare_sources` applies the rule and reports WAIT, LINK or
+KEEP_SEPARATE. It changes nothing. A LINK result still needs a reviewed
+methodology change. The sources run at different hours, so part of any gap is
+ordinary price movement; do not loosen the limits to fit a result.
+
+`update-data.ps1` imports hosted archives, refreshes T+7 once a day (about 150 of
+the plan's 250 monthly searches) and prints the comparison.
+
 ## ADR-045 - On-demand live fares through SerpApi, kept apart from the index (14 December 2026)
 
 The Google Flights library returned nothing for 50 local searches on 14 December,
