@@ -8,6 +8,10 @@ candidate catalogue with bounded acquisition planning.
 
 ## Completed
 
+- 14 December 2026 live fares through SerpApi (ADR-045): 25 of 25 cells returned
+  fares. Parser, quota, outage and index-isolation tests use synthetic responses
+  and temporary stores; the Python suite passes 109 tests.
+
 - 14 December 2026 data refresh: imported the hosted archives to 13 December into
   the local store, adding 22,123 observations for 48,426 in total. All 26,303
   earlier rows are unchanged and SQLite integrity passes. No archives exist for
@@ -16,7 +20,8 @@ candidate catalogue with bounded acquisition planning.
   refused or undecodable response, not absent fares, yet the adapter records it as
   MISSING because `flights` 0.9.0 returns None for both. The 50 records were set
   aside in `.run/failed-local-collection-2026-12-14.jsonl`, since they displaced
-  the last good snapshot. Separating these outcomes is an open issue.
+  the last good snapshot. ADR-045 now records such runs
+  as source failures.
 
 - 14 December 2026 interface rebuild (ADR-044): one WebGL sky, five scroll
   chapters and restyled tool pages replace the previous visual modules. Verified

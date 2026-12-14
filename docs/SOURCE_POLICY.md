@@ -1,5 +1,10 @@
 # Source policy
 
+SerpApi (14 December 2026, ADR-045) is a paid search API with a free plan of 250
+searches a month. It retrieves Google Flights results, so its terms, and Google's,
+should be reviewed before publishing this data or collecting at scale. Canonical
+fares and a short per-flight extract are kept; booking tokens are not.
+
 The 7 November workflow change adds bounded recovery and explicit operational
 coverage warnings, not permission for broader source access. Default scheduled
 collection remains the fixed pilot; national discovery requires a manual opt-in

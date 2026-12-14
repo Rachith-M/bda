@@ -1,5 +1,28 @@
 # Decisions
 
+## ADR-045 - On-demand live fares through SerpApi, kept apart from the index (14 December 2026)
+
+The Google Flights library returned nothing for 50 local searches on 14 December,
+and gives the same None for a refused session and an absent fare. Add SerpApi's
+documented Google Flights search as source `serpapi-google-flights`, run on demand
+by `python -m app.refresh` (`refresh-fares.cmd`).
+
+- The index matches prices within one source, so these fares do not enter it. A
+  link needs days observed by both sources and its own methodology decision.
+  They do appear in the fare explorer, exact search and quality pages.
+- When both sources cover one day, the fare medians shown pool them. Index values
+  are unaffected, which a test enforces.
+- Check the remaining plan quota before searching, cap use at 50 searches a day and
+  stop at the first source failure. The API never starts a search.
+- The provider takes its key in the query string. Read it only from the environment
+  or `.env`, and never log or raise a URL.
+- Only the provider's explicit "no results" is MISSING. Other errors are failures.
+
+In the existing collector, a run of ten or more searches with no fare at all is now
+stored as SOURCE_UNAVAILABLE, not MISSING. It does not stop early, because the
+22 November run recovered after 33 empty answers. Older archives are unchanged: all
+50 outcomes of 18 November were empty and should be read as an outage.
+
 ## ADR-044 - One continuous sky as the interface (14 December 2026)
 
 The dashboard had accumulated fourteen stylesheets and about thirty visual

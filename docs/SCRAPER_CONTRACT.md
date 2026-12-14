@@ -1,5 +1,10 @@
 # Scraper contract
 
+> `serpapi-google-flights-1`: one adult, economy, one way, nonstop, INR. Unpriced
+> listings are skipped, never stored as zero. Airline codes come from the flight
+> number, matching `google-flights`.
+
+
 Hosted full-grid runs can pin `--observation-date`; a date other than today's
 Indian date is rejected before requests. The opt-in archive operational policy
 distinguishes fully recorded MISSING/SOLD_OUT gaps from source, access, parser,

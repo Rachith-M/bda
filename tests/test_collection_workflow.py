@@ -92,6 +92,38 @@ def test_persistent_missing_is_bounded_across_reruns(isolated_grid):
     assert run(ScriptedScraper([]), retry_missing=True) == 0
 
 
+def test_a_run_with_no_fares_at_all_is_a_source_failure(isolated_grid, monkeypatch):
+    store, _, _ = isolated_grid
+    monkeypatch.setattr(collect, "ROUTES", tuple({"origin": "DEL", "destination": code} for code in ("BOM", "BLR", "CCU")))
+    monkeypatch.setattr(collect, "HORIZONS", (1, 7, 15, 30, 45))
+    assert run(ScriptedScraper([Status.MISSING] * 30), retry_missing=True) == 30
+    assert {r.status for r in store.list_observations()} == {Status.SOURCE_UNAVAILABLE}
+    assert all(r.total_fare is None for r in store.list_observations())
+
+
+def test_a_run_that_recovers_late_keeps_its_fares_and_gaps(isolated_grid, monkeypatch):
+    store, _, _ = isolated_grid
+    monkeypatch.setattr(collect, "ROUTES", tuple({"origin": "DEL", "destination": code} for code in ("BOM", "BLR", "CCU")))
+    monkeypatch.setattr(collect, "HORIZONS", (1, 7, 15, 30, 45))
+    assert run(ScriptedScraper([Status.MISSING] * 18 + [Status.LIVE] * 12), retry_missing=True) == 30
+    statuses = [r.status for r in store.list_observations()]
+    assert statuses.count(Status.LIVE) == 12 and statuses.count(Status.MISSING) == 18
+
+
+def test_an_interrupted_run_keeps_attempts_already_made(isolated_grid):
+    store, _, _ = isolated_grid
+
+    class Breaks(ScriptedScraper):
+        async def collect(self, request):
+            if self.requests:
+                raise KeyboardInterrupt
+            return await super().collect(request)
+
+    with pytest.raises(KeyboardInterrupt):
+        run(Breaks([Status.MISSING]))
+    assert [r.status for r in store.list_observations()] == [Status.MISSING]
+
+
 def test_recovery_is_opt_in_and_can_resume_an_initial_attempt(isolated_grid):
     store, waits, _ = isolated_grid
     assert run(ScriptedScraper([Status.MISSING, Status.LIVE])) == 2

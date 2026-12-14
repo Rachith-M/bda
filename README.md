@@ -2,6 +2,18 @@
 
 SIH26056 prototype for collecting comparable domestic airfare observations and publishing a daily research index. Demo observations are always labeled. An optional zero-cost Google Flights collector can gather current public search quotes for a small research sample.
 
+## Live fares now
+
+Put `SERPAPI_API_KEY=...` in the ignored `.env` file, then run:
+
+```powershell
+.\refresh-fares.cmd          # every route, 7 days ahead: 5 searches
+.\refresh-fares.cmd --full   # every booking window: 25 searches
+```
+
+The free plan has 250 searches a month. These fares appear in the fare pages and
+stay out of the index; see ADR-045 in `docs/DECISIONS.md`.
+
 ## Components
 
 **Routes → Guided fare search** accepts “Bengaluru to Delhi” or exact airports,

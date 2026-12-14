@@ -8,6 +8,14 @@ sources:
     enabled: false
     parser_version: aeronpay-1
     credentials: [AERONPAY_CLIENT_ID, AERONPAY_CLIENT_SECRET]
+  serpapi-google-flights:
+    kind: licensed_search_api
+    enabled: true
+    parser_version: serpapi-google-flights-1
+    credentials: [SERPAPI_API_KEY]
+    collection: on_demand
+    daily_application_search_budget: 50
+    enters_index: false
   google-flights:
     kind: public_web_search
     enabled: true

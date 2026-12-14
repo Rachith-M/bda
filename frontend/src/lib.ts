@@ -9,7 +9,7 @@ export const quoteMoney = (value: number | null | undefined) => value == null ? 
 export const money = (value: number | null | undefined) => value == null ? "—" : fareFormatter.format(value);
 export const number = (value: number | null | undefined, digits = 1) => value == null ? "—" : value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 export const dateLabel = (value: string | null | undefined, monthOnly = false) => value ? new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-IN", { ...(monthOnly ? {} : { day: "2-digit" as const }), month: "short", year: "numeric", timeZone: "UTC" }) : "No observation";
-export const sourceName = (source: string) => ({ "google-flights": "Google Flights", "demo-simulator": "Demo simulator", aeronpay: "AeronPay" }[source] || source);
+export const sourceName = (source: string) => ({ "google-flights": "Google Flights", "serpapi-google-flights": "Google Flights via SerpApi", "demo-simulator": "Demo simulator", aeronpay: "AeronPay" }[source] || source);
 
 export async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   try {
