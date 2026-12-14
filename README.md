@@ -12,7 +12,8 @@ Put `SERPAPI_API_KEY=...` in the ignored `.env` file, then run:
 ```
 
 For the daily routine, run `.\update-data.ps1`. It imports the archives from GitHub,
-fetches today's live fares once, and compares the two sources.
+fetches today's live fares if the hosted job has not, and compares the two sources.
+The hosted job needs the repository secret `SERPAPI_API_KEY`; see ADR-047.
 
 The free plan has 250 searches a month. These fares appear in the fare pages and
 stay out of the index; see ADR-045 in `docs/DECISIONS.md`.

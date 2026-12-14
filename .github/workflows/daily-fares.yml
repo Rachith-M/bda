@@ -27,7 +27,7 @@ jobs:
     # Only trusted main may collect or write private research archives.
     if: github.event.repository.private == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       AIRFARE_DB_PATH: data/hosted-run.sqlite3
     steps:
@@ -82,6 +82,41 @@ jobs:
           path: data/live-archive/${{ steps.day.outputs.date }}.jsonl.gz
           if-no-files-found: error
           retention-days: 14
+      # The second source runs after the index archive is saved and never fails the job.
+      - name: Refresh SerpApi fares once a day
+        id: serpapi
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: |
+          if [ -z "$SERPAPI_API_KEY" ]; then
+            echo "::warning title=SerpApi skipped::Add the SERPAPI_API_KEY repository secret to collect these fares."
+            exit 0
+          fi
+          if compgen -G 'data/live-archive-serpapi/*.jsonl.gz' > /dev/null; then
+            python -m app.archive import --source serpapi-google-flights
+          fi
+          status=0
+          python -m app.refresh --once-daily || status=$?
+          echo "attempted=true" >> "$GITHUB_OUTPUT"
+          exit $status
+      - name: Save SerpApi archive to private repository
+        id: serpapi_save
+        if: ${{ !cancelled() && steps.serpapi.outputs.attempted == 'true' }}
+        continue-on-error: true
+        run: |
+          python -m app.archive export --source serpapi-google-flights --date '${{ steps.day.outputs.date }}'
+          git config user.name 'airfare-archive-bot'
+          git config user.email 'airfare-archive-bot@users.noreply.github.com'
+          git add -f 'data/live-archive-serpapi/${{ steps.day.outputs.date }}.jsonl.gz'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Archive SerpApi observations ${{ steps.day.outputs.date }}'
+            git push
+          fi
+      - name: Warn when SerpApi fares were not collected or saved
+        if: ${{ !cancelled() && (steps.serpapi.outcome == 'failure' || steps.serpapi_save.outcome == 'failure') }}
+        run: echo "::warning title=SerpApi incomplete::Today's SerpApi fares are incomplete. The index source is unaffected."
       - name: Report coverage and fail actual pipeline errors
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         run: |

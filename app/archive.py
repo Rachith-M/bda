@@ -15,6 +15,8 @@ from app.store import ObservationStore
 
 
 SOURCE_ID = "google-flights"
+# Each source keeps its own directory, so index archives stay single-source.
+DIRECTORIES = {SOURCE_ID: Path("data/live-archive"), "serpapi-google-flights": Path("data/live-archive-serpapi")}
 ERROR_STATES = {
     ObservationStatus.SOURCE_UNAVAILABLE,
     ObservationStatus.ACCESS_RESTRICTED,
@@ -26,7 +28,7 @@ def archive_path(directory: Path, observed_date: date) -> Path:
     return directory / f"{observed_date.isoformat()}.jsonl.gz"
 
 
-def load_archive(path: Path) -> list[FlightObservation]:
+def load_archive(path: Path, source_id: str = SOURCE_ID) -> list[FlightObservation]:
     observed_date = date.fromisoformat(path.name.removesuffix(".jsonl.gz"))
     records: list[FlightObservation] = []
     with gzip.open(path, "rt", encoding="utf-8") as handle:
@@ -35,7 +37,7 @@ def load_archive(path: Path) -> list[FlightObservation]:
                 item = FlightObservation.model_validate_json(line)
             except Exception as exc:
                 raise ValueError(f"{path}:{line_number}: invalid observation") from exc
-            if item.observed_at.date() != observed_date or item.source_id != SOURCE_ID or item.is_demo:
+            if item.observed_at.date() != observed_date or item.source_id != source_id or item.is_demo:
                 raise ValueError(f"{path}:{line_number}: wrong date, source, or data mode")
             records.append(item)
     if not records:
@@ -43,14 +45,14 @@ def load_archive(path: Path) -> list[FlightObservation]:
     return records
 
 
-def export_day(store: ObservationStore, directory: Path, observed_date: date) -> Path:
+def export_day(store: ObservationStore, directory: Path, observed_date: date, source_id: str = SOURCE_ID) -> Path:
     records = [
         item for item in store.list_observations()
         if item.observed_at.date() == observed_date
-        and item.source_id == SOURCE_ID and not item.is_demo
+        and item.source_id == source_id and not item.is_demo
     ]
     if not records:
-        raise ValueError(f"No {SOURCE_ID} observations for {observed_date}")
+        raise ValueError(f"No {source_id} observations for {observed_date}")
     records.sort(key=ObservationStore.observation_id)
     directory.mkdir(parents=True, exist_ok=True)
     destination = archive_path(directory, observed_date)
@@ -110,7 +112,8 @@ def grid_report(records: list[FlightObservation], observed_date: date) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("export", "import", "check"))
-    parser.add_argument("--directory", type=Path, default=Path("data/live-archive"))
+    parser.add_argument("--source", choices=tuple(DIRECTORIES), default=SOURCE_ID)
+    parser.add_argument("--directory", type=Path, default=None, help="Defaults to the source's own directory")
     parser.add_argument("--db", type=Path, default=None)
     parser.add_argument("--date", type=date.fromisoformat, default=None)
     parser.add_argument("--summary-file", type=Path, default=None, help="Append the check report to a GitHub Actions step summary")
@@ -118,6 +121,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.allow_missing and args.command != "check":
         parser.error("--allow-missing requires check")
+    if args.command == "check" and args.source != SOURCE_ID:
+        parser.error("check covers the index source's full grid only")
+    args.directory = args.directory or DIRECTORIES[args.source]
     store = ObservationStore(args.db or db_path())
 
     if args.command == "import":
@@ -126,14 +132,14 @@ def main() -> None:
             raise SystemExit(f"No dated archives in {args.directory}")
         inserted = 0
         for path in paths:
-            inserted += store.insert_many(load_archive(path))
+            inserted += store.insert_many(load_archive(path, args.source))
         print(f"Read {len(paths)} archives; inserted {inserted} new observations.")
         return
 
     observed_date = args.date or datetime.now(ZoneInfo("Asia/Kolkata")).date()
     path = archive_path(args.directory, observed_date)
     if args.command == "export":
-        path = export_day(store, args.directory, observed_date)
+        path = export_day(store, args.directory, observed_date, args.source)
         print(f"Wrote {path}")
         return
 

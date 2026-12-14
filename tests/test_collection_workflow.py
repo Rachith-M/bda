@@ -264,6 +264,32 @@ def test_complete_grid_passes_strict_check(isolated_grid, tmp_path, monkeypatch,
     assert archive.collection_health(store.list_observations()) == "complete"
 
 
+def test_each_source_keeps_its_own_archive(isolated_grid, tmp_path):
+    store, _, _ = isolated_grid
+    run(ScriptedScraper([Status.LIVE, Status.LIVE]))
+    other = store.list_observations()[0].model_copy(update={"source_id": "serpapi-google-flights"})
+    store.insert_many([other])
+    main = archive.export_day(store, tmp_path / "index", STAMP.date())
+    second = archive.export_day(store, tmp_path / "second", STAMP.date(), "serpapi-google-flights")
+    assert len(archive.load_archive(main)) == 2
+    assert archive.load_archive(second, "serpapi-google-flights") == [other]
+    with pytest.raises(ValueError, match="source"):
+        archive.load_archive(second)
+
+
+def test_serpapi_step_cannot_endanger_the_index_archive_or_leak_its_key():
+    from app.config import ROOT
+    import yaml
+    text = (ROOT / ".github/workflows/daily-fares.yml").read_text()
+    steps = yaml.safe_load(text)["jobs"]["collect"]["steps"]
+    ids = [s.get("id") for s in steps]
+    assert ids.index("save") < ids.index("serpapi") < ids.index("serpapi_save")
+    for name in ("serpapi", "serpapi_save"):
+        assert steps[ids.index(name)]["continue-on-error"] is True
+    assert "--once-daily" in steps[ids.index("serpapi")]["run"]
+    assert text.count("secrets.") == 1 and "SERPAPI_API_KEY" in steps[ids.index("serpapi")]["env"]
+
+
 def test_data_workflows_only_collect_on_main_and_discovery_requires_opt_in():
     from app.config import ROOT
     import yaml

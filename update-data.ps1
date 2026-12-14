@@ -12,10 +12,14 @@ $failed = $false
 git fetch --quiet origin main
 if ($LASTEXITCODE -eq 0) {
     if (Test-Path "$cache.zip") { Remove-Item "$cache.zip" }
-    git archive --format=zip -o "$cache.zip" FETCH_HEAD data/live-archive
+    $folders = @(git ls-tree -d --name-only FETCH_HEAD data/live-archive data/live-archive-serpapi)
+    git archive --format=zip -o "$cache.zip" FETCH_HEAD $folders
     if ($LASTEXITCODE -eq 0) {
         Expand-Archive "$cache.zip" $cache -Force
         & $python -m app.archive import --db $db --directory "$cache/data/live-archive"
+        if ($LASTEXITCODE -eq 0 -and $folders -contains 'data/live-archive-serpapi') {
+            & $python -m app.archive import --source serpapi-google-flights --db $db --directory "$cache/data/live-archive-serpapi"
+        }
     }
 }
 if ($LASTEXITCODE -ne 0) { Write-Output 'Hosted archives were not updated.'; $failed = $true }
