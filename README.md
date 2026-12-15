@@ -30,7 +30,9 @@ using `python -m app.search airfare-collection-plan.json` after credentials and
 provider access are configured. No browser action launches a web scraper.
 See [route search strategy, source assessments and run instructions](docs/ROUTE_SEARCH_STRATEGY.md).
 
-To view existing live data, use these commands in two terminals:
+To view existing live data, double-click `start.cmd`. It starts the data service
+and the website in two minimised windows, reuses either if it is already running,
+and opens the dashboard. Close those windows to stop it. Or use two terminals:
 
 ```powershell
 .\run-api.cmd
