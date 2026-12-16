@@ -1,5 +1,26 @@
 # Decisions
 
+## ADR-048 - Insights page and read-only Query tab (16 December 2026)
+
+Add exploratory analytics (`app/insights.py`, `GET /api/insights`) and a SQL console
+(`app/query.py`, `GET /api/query/schema`, `POST /api/query`). Neither feeds the index.
+
+- Insights compare fares within one route, and usually one booking window: festival
+  premiums against departures 2 to 5 weeks away outside every festival window,
+  reported only when half the window was observed; a booking curve restricted to
+  departure dates seen at all five windows; weekday and airline positions against the
+  same day's median; the daily fare spread; departure hour where the source reports it.
+  Each flight counts once per day, at its lowest fare. Missing, failed and demo results
+  are excluded, never zero.
+- Festival windows live in `configs/festivals.yaml` with a source for each date. The
+  Chhath window also holds the post-Diwali return rush; the page says so.
+- The Query tab gives four tables (`observations`, `daily_fares`, `status_counts`,
+  `festivals`) built fresh from the live store. It runs Spark SQL when PySpark and Java
+  are installed and SQLite otherwise, and reports which engine ran. Queries must be one
+  SELECT or WITH statement; SQLite also runs under an authorizer that allows reads only,
+  a 20-second limit and a 1,000-row cap. The service binds to 127.0.0.1 only.
+- `app/spark_query.py` and `app/spark_analytics.py` (Parquet from archives) are unchanged.
+
 ## ADR-047 - Collect SerpApi fares in the hosted job (14 December 2026)
 
 The daily GitHub job also runs `app.refresh --once-daily` (T+7, five searches)

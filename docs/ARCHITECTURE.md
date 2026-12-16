@@ -64,6 +64,8 @@ The index calculation is independent of collection. A source outage cannot turn 
 The official MoSPI airfare CPI benchmark is a separate read-only data path: a preserved item-index API response in `data/mospi-airfare-cpi-2012.json` is validated by `app.benchmark`, served by `/api/benchmark/mospi-airfare`, and charted independently. It never enters `FlightObservation`, the SQLite observation store, or the research index calculation.
 
 `app.spark_analytics` reads validated, dated canonical archives as a separate batch path. It writes partitioned observation Parquet plus daily median-fare and status-count Parquet datasets. Those files are derived research output; the archives remain the durable source, and the daily index continues to use the documented matched-cell method. Spark does not infer missing prices or merge booking horizons.
+
+The Insights page (`app.insights`) and the Query tab (`app.query`) read the live store and never write to it or to the index. The Query tab gives Spark SQL or SQLite the same four tables, built in memory from canonical observations (ADR-048).
 The private repository's weekly Linux Actions job runs this batch and uploads the derived Parquet datasets as a short-lived artifact. It does not publish source archives or alter the collector's schedule.
 
 `configs/routes.yaml` controls the initial route and horizon sample. `python -m app.collect` runs one demo batch for those combinations; `python -m app.seed_demo` creates a labeled historical demonstration series.

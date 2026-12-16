@@ -31,6 +31,8 @@ export const VIEWS: Record<string, Station> = {
   routes: { shape: "india", pose: { ...dawn, eye: [-5, 12, 18.5], look: [0, 0, 0], fov: 37, shift: [.24, -.26], tall: [.95, -.25], spin: 0, size: .062, cloud: [-3.6, -1.1, .58] } },
   history: { shape: "archive", pose: { ...night, eye: [0, 5.4, 19], look: [0, 0, 0], fov: 37, shift: [.24, -.16], tall: [1, -.26], spin: 1, size: .056, cloud: [-8, -4.6, .56] } },
   quality: { shape: "ridge", pose: { ...day, eye: [-11, 5.4, 20], look: [0, 1.3, 0], fov: 37, shift: [.25, -.08], tall: [1.05, -.2], spin: 0, size: .064, cloud: [-3.2, -.7, .58] } },
+  insights: { shape: "windows", pose: { ...dusk, eye: [-5.6, 3, 18], look: [0, 1.9, 0], fov: 37, shift: [.24, -.12], tall: [1.1, -.2], spin: 0, size: .06, cloud: [-3.4, -.6, .58] } },
+  query: { shape: "ridge", pose: { ...gold, eye: [8, 4.4, 19], look: [0, 1.6, 0], fov: 37, shift: [.24, -.1], tall: [1.02, -.2], spin: 0, size: .062, cloud: [-3, -.5, .58] } },
   method: { shape: "airliner", pose: { ...gold, eye: [-15, 3.4, 9], look: [0, 0, 0], fov: 37, shift: [.23, -.17], tall: [.86, -.26], spin: 0, size: .064, cloud: [-5, -2, .6] } },
 };
 

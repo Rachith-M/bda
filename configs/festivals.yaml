@@ -1,0 +1,30 @@
+# Festival departure windows used by the Insights page and the query tables.
+# Dates were checked on 16 December 2026 against the sources listed. Regional
+# observance varies by a day; windows include the usual travel days around each.
+schema_version: 1
+festivals:
+  - id: dussehra
+    name: Dussehra
+    date: 2026-10-20
+    window: [2026-10-16, 2026-10-22]
+    source: https://www.drikpanchang.com/hindu-festivals/dussehra/dussehra.html
+  - id: diwali
+    name: Diwali
+    date: 2026-11-08
+    window: [2026-11-04, 2026-11-11]
+    source: https://www.officeholidays.com/holidays/india/diwali
+  - id: chhath
+    name: Chhath Puja
+    date: 2026-11-15
+    window: [2026-11-13, 2026-11-16]
+    source: https://www.officeholidays.com/countries/india/chhath-puja.php
+  - id: christmas-new-year
+    name: Christmas and New Year
+    date: 2026-12-25
+    window: [2026-12-19, 2027-01-03]
+    source: https://www.officeholidays.com/countries/india/2026
+  - id: sankranti
+    name: Makar Sankranti and Pongal
+    date: 2027-01-15
+    window: [2027-01-12, 2027-01-17]
+    source: https://www.drikpanchang.com/sankranti/sankranti.html?year=2027

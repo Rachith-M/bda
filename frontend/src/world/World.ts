@@ -245,7 +245,7 @@ export class World {
   private pair(): { a: ShapeName; b: ShapeName; t: number; nearest: ShapeName } {
     let a: ShapeName, b: ShapeName, t = 0;
     if (this.view === "overview") { const i = Math.min(CHAPTERS.length - 2, Math.floor(this.current)); a = CHAPTERS[i].shape; b = CHAPTERS[i + 1].shape; t = clamp((this.current - i - .16) / .68); } // A chapter holds its whole shape while its copy is up.
-    else a = b = VIEWS[this.view].shape;
+    else a = b = (VIEWS[this.view] || VIEWS.quality).shape;
     const nearest = t < .5 ? a : b;
     if (this.travel < 1 && this.from) return { a: this.from.shape, b: nearest, t: this.travel, nearest: this.travel < .5 ? this.from.shape : nearest };
     return { a, b, t, nearest };
@@ -296,7 +296,7 @@ export class World {
     if (this.view === "overview") {
       const i = Math.min(CHAPTERS.length - 2, Math.floor(this.current)), t = clamp(this.current - i);
       aim = blend(frameOf(CHAPTERS[i].pose, clamp(.5 + t)), frameOf(CHAPTERS[i + 1].pose, clamp(t - .5)), ease(t)); passing = Math.sin(Math.PI * ease(t));
-    } else aim = frameOf(VIEWS[this.view].pose);
+    } else aim = frameOf((VIEWS[this.view] || VIEWS.quality).pose);
     if (this.travel < 1 && this.from) { aim = blend(this.from.frame, aim, ease(this.travel)); passing = Math.sin(Math.PI * ease(this.travel)); }
     this.frame = aim;
     const v = aim.v, S = SLOTS, near = (value: number, to: number, rate: number) => still ? to : value + (to - value) * (1 - Math.exp(-dt * rate));

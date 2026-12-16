@@ -12,12 +12,16 @@ import { isMotionEnabled, setMotionPaused, useMotionEnabled } from "./motion";
 import { matchesRoute } from "./routeDiscovery";
 
 const HistoricalBenchmark = lazy(() => import("./HistoricalBenchmark"));
+const Insights = lazy(() => import("./Insights"));
+const QueryConsole = lazy(() => import("./QueryConsole"));
 const views = [
   { id: "overview", label: "Overview", title: "", text: "" },
   { id: "routes", label: "Find a fare", title: "Where to?", text: "Fares recorded between Indian airports. Nothing here is a booking." },
+  { id: "insights", label: "Insights", title: "What moves a fare", text: "Festivals, booking time, weekdays and airlines, measured on every fare recorded so far." },
   { id: "history", label: "Official history", title: "Airfare CPI since 2014", text: "Published monthly by MoSPI, on a 2012 base. A separate series from the Aerostat index." },
   { id: "quality", label: "Data quality", title: "Collected and missed", text: "Every attempt in the latest collection, including the ones that came back empty." },
   { id: "method", label: "Method", title: "How a fare becomes an index", text: "Four steps, from a search result to one comparable number." },
+  { id: "query", label: "Query", title: "Ask the data", text: "Read-only SQL over every recorded fare, with Spark SQL when it is installed." },
 ] as const;
 type View = typeof views[number]["id"];
 type Config = { horizons: number[]; routes: Array<Pick<RouteRow, "origin" | "destination" | "origin_name" | "destination_name">> };
@@ -108,7 +112,7 @@ export default function App() {
             <header className="page-head"><h1>{current.title}</h1><p>{current.text}</p></header>
             <div className="sheet" ref={sheet}><div className="sheet-inner">
               {alert}
-              {data?.data_mode === "demo" && view !== "history" && view !== "method" && <p className="demo-notice"><Icon name="info" size={17}/>Demonstration data. Every fare and index value here is simulated.</p>}
+              {data?.data_mode === "demo" && !["history", "method", "insights", "query"].includes(view) && <p className="demo-notice"><Icon name="info" size={17}/>Demonstration data. Every fare and index value here is simulated.</p>}
               {(view === "quality" || view === "routes") && <section className="filter-strip" aria-label="Filters">
                 <label><span>Route</span><select aria-label="Route" value={route} onChange={e => selectRoute(e.target.value)}><option value="ALL">All routes</option>{routes.map(r => <option key={`${r.origin}-${r.destination}`} value={`${r.origin}-${r.destination}`}>{r.origin_name} to {r.destination_name}</option>)}</select></label>
                 <label><span>Airline</span><select aria-label="Airline" value={airline} onChange={e => setAirline(e.target.value)}><option value="ALL">All airlines</option>{(data?.available_airlines || []).map(code => <option value={code} key={code}>{airlineName(code)}</option>)}</select></label>
@@ -122,6 +126,8 @@ export default function App() {
               {view === "quality" && scoped && (scoped.data_mode === "empty" ? <div className="empty-state"><h3>No fares recorded yet</h3><p>Run a collection, then refresh. The official history is available in the meantime.</p><button className="button button-solid" onClick={() => navigate("history")}>Open the official history</button></div> : <Quality data={scoped}/>)}
               {view === "history" && <Suspense fallback={<div className="page-loading" role="status"><span className="skeleton"/><span className="sr-only">Loading the official series</span></div>}><HistoricalBenchmark key={refresh} selectedDate={month} onInspect={setMonth}/></Suspense>}
               {view === "method" && <Methodology/>}
+              {(view === "insights" || view === "query") && <Suspense fallback={<div className="page-loading" role="status"><span className="skeleton"/><span className="sr-only">Loading</span></div>}>
+                {view === "insights" ? <Insights key={refresh} routes={routes}/> : <QueryConsole/>}</Suspense>}
             </div>
             <footer className="foot"><p>Aerostat is a research index, not an official CPI release. Quotes can differ at checkout.</p><nav aria-label="Footer">{views.map(link)}</nav></footer></div>
           </div>}

@@ -8,6 +8,11 @@ candidate catalogue with bounded acquisition planning.
 
 ## Completed
 
+- 16 December 2026 Insights page (festival wave and premiums, fare runway, booking
+  curve, week rhythm, fare clock, airline positions, fare corridor) and Query tab
+  (ADR-048). Spark is not installed on the development laptop, so queries there run
+  on SQLite. The Python suite passes 142 tests.
+
 - 14 December 2026 live fares through SerpApi (ADR-045): 25 of 25 cells returned
   fares. Parser, quota, outage and index-isolation tests use synthetic responses
   and temporary stores; the Python suite passes 115 tests.

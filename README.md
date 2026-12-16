@@ -2,6 +2,19 @@
 
 SIH26056 prototype for collecting comparable domestic airfare observations and publishing a daily research index. Demo observations are always labeled. An optional zero-cost Google Flights collector can gather current public search quotes for a small research sample.
 
+## Insights and Query
+
+The **Insights** tab shows festival premiums, how fares rise as departure nears,
+weekday and departure-hour effects, airline positions and daily fare spreads. The
+**Query** tab runs read-only SQL over every recorded fare; examples are built in.
+It uses Spark SQL when PySpark and Java are installed, and SQLite otherwise:
+
+```powershell
+.run\runtime-py312\Scripts\python.exe -m pip install "pyspark>=4.2,<4.3"   # plus Java 17 or later
+```
+
+Festival dates are in `configs/festivals.yaml`. See ADR-048 in `docs/DECISIONS.md`.
+
 ## Live fares now
 
 Put `SERPAPI_API_KEY=...` in the ignored `.env` file, then run:

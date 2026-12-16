@@ -6,7 +6,9 @@ from decimal import Decimal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import Response
+from pydantic import BaseModel, Field
 
 from app.config import HORIZONS, ROUTES, db_path
 from app.benchmark import read_benchmark
@@ -14,10 +16,57 @@ from app.index import build_dashboard
 from app.store import ObservationStore
 from app.domestic import catalog_config, known_route, search_domestic, export_csv
 from app.search import search_config, search_quotes
+from app.insights import build_insights
+from app.query import QueryEngine, schema as query_schema
 
 app = FastAPI(title="Airfare Price Index API", version="0.1.0")
 origins = os.getenv("AIRFARE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(GZipMiddleware, minimum_size=2048)
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+_engine = QueryEngine()
+_insights: dict = {}
+
+
+def _store_version():
+    stat = db_path().stat()
+    return (str(db_path()), stat.st_mtime_ns, stat.st_size)
+
+
+class QueryRequest(BaseModel):
+    sql: str = Field(min_length=1, max_length=8000)
+    engine: str = "auto"
+    limit: int = Field(200, ge=1, le=1000)
+
+
+@app.get("/api/insights")
+def insights() -> dict:
+    try:
+        version = _store_version()
+        if _insights.get("version") != version:
+            _insights.update(version=version, value=build_insights(ObservationStore(db_path()).list_observations()))
+        return _insights["value"]
+    except (OSError, ValueError, KeyError) as exc:
+        raise HTTPException(status_code=503, detail="Insights are unavailable") from exc
+
+
+@app.get("/api/query/schema")
+def query_tables() -> dict:
+    return query_schema()
+
+
+@app.post("/api/query")
+def query(request: QueryRequest) -> dict:
+    try:
+        _engine.load(_store_version(), lambda: ObservationStore(db_path()).list_observations())
+        return _engine.run(request.sql, engine=request.engine, limit=request.limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:  # Spark analysis errors arrive as engine-specific types.
+        raise HTTPException(status_code=422, detail=str(exc).splitlines()[0][:300] or "The query failed") from exc
 
 
 @app.get("/api/health")
