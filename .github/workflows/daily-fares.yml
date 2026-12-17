@@ -88,10 +88,10 @@ jobs:
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         continue-on-error: true
         env:
-          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY || secrets.SERP_API_KEY }}
         run: |
           if [ -z "$SERPAPI_API_KEY" ]; then
-            echo "::warning title=SerpApi skipped::Add the SERPAPI_API_KEY repository secret to collect these fares."
+            echo "::warning title=SerpApi skipped::Add the SERPAPI_API_KEY (or SERP_API_KEY) repository secret to collect these fares."
             exit 0
           fi
           if compgen -G 'data/live-archive-serpapi/*.jsonl.gz' > /dev/null; then

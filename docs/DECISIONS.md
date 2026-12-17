@@ -27,7 +27,7 @@ The daily GitHub job also runs `app.refresh --once-daily` (T+7, five searches)
 so the ADR-046 overlap does not depend on a local computer. It runs after the index
 archive is saved and cannot fail the job. Its observations go to
 `data/live-archive-serpapi/`, so index archives stay single-source. The key is the
-repository secret `SERPAPI_API_KEY`, passed to that one step; without it the step
+repository secret `SERPAPI_API_KEY` (or `SERP_API_KEY`), passed to that one step; without it the step
 warns and skips. Both sources are now collected minutes apart, which makes the
 ADR-046 comparison fairer. Its limits are unchanged.
 
