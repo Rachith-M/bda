@@ -141,7 +141,7 @@ PySpark 4.2 is an optional analytics layer over the preserved daily archives. Af
 
 The job validates each canonical archive and writes `observations/` (partitioned by observation date and booking horizon), `daily_fares/` (quote, source, and airline counts with median INR fare), and `status_counts/` Parquet datasets. It refuses to overwrite an existing output directory; choose a new `--output-dir` for a later run. The output is derived analysis and is excluded from version control. It does not fill missed collection days or replace the dashboard's matched-cell index calculation.
 
-On Windows, Spark Parquet writing also requires a compatible Hadoop `winutils.exe`. The private [archive analytics workflow](.github/workflows/archive-analytics.yml) runs the same job on Linux each Sunday and can be started manually from GitHub Actions. It uploads a 14-day Parquet artifact; dated source archives remain in the private repository.
+On Windows, Spark Parquet writing also requires a compatible Hadoop `winutils.exe`. The [archive analytics workflow](.github/workflows/archive-analytics.yml) runs the same job on Linux each Sunday and can be started manually from GitHub Actions. It uploads a 14-day Parquet artifact; dated source archives remain in the private repository.
 
 To collect the complete configured set of five routes × five booking horizons on a day, run:
 
@@ -167,9 +167,9 @@ Open `http://localhost:5173`. The dashboard reads the API at `http://127.0.0.1:8
 
 The [daily GitHub Actions workflow](.github/workflows/daily-fares.yml) can run the
 25 configured searches at **08:47 IST** on a GitHub-hosted Linux runner. It writes
-one compressed, dated canonical observation archive to a **private** repository.
+one compressed, dated canonical observation archive to the repository, which is public since 17 December 2026 (ADR-049).
 Your PC can be off; the hosted runner and repository hold the new daily data.
-The workflow refuses to run in a public repository.
+The workflow runs only in `Rachith-M/bda`, never in a fork.
 Hosted collection enables `--retry-missing`: after a 60-second cooldown it
 retries only empty MISSING cells once, retaining four-second pacing and a
 two-attempt per-cell/day budget across restored reruns (at most 50 application

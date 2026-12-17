@@ -24,8 +24,8 @@ concurrency:
 
 jobs:
   collect:
-    # Only trusted main may collect or write private research archives.
-    if: github.event.repository.private == true && github.ref == 'refs/heads/main'
+    # Only main of the owner's repository may collect; forks never run it.
+    if: github.repository == 'Rachith-M/bda' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -62,7 +62,7 @@ jobs:
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         continue-on-error: true
         run: python -m app.archive export --date '${{ steps.day.outputs.date }}'
-      - name: Save dated archive to private repository
+      - name: Save dated archive to the repository
         id: save
         if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
         continue-on-error: true
@@ -101,7 +101,7 @@ jobs:
           python -m app.refresh --once-daily || status=$?
           echo "attempted=true" >> "$GITHUB_OUTPUT"
           exit $status
-      - name: Save SerpApi archive to private repository
+      - name: Save SerpApi archive to the repository
         id: serpapi_save
         if: ${{ !cancelled() && steps.serpapi.outputs.attempted == 'true' }}
         continue-on-error: true

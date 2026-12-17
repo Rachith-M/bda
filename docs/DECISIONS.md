@@ -1,5 +1,15 @@
 # Decisions
 
+## ADR-049 - Hosted jobs run in the public repository (17 December 2026)
+
+The owner made `Rachith-M/bda` public on purpose. The daily collection and
+weekly analytics jobs used to refuse any public repository; they now run only
+when the repository is `Rachith-M/bda`, so forks never collect. Daily canonical
+archives are therefore published openly. Secrets stay in GitHub's secret store
+and `.env` is never committed. The SerpApi step accepts the secret under
+`SERPAPI_API_KEY` or `SERP_API_KEY`. Collection limits and source policy are
+unchanged.
+
 ## ADR-048 - Insights page and read-only Query tab (16 December 2026)
 
 Add exploratory analytics (`app/insights.py`, `GET /api/insights`) and a SQL console
