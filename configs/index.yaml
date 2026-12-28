@@ -5,5 +5,8 @@ series:
   serpapi-google-flights:
     start: 2026-12-18                     # first day with every route
     base: [2026-12-18, 2026-12-24]        # one full week, set to 100
+    # First scheduled collection of the windows that are not daily. Earlier manual
+    # searches exist only in local stores and must not become a base.
+    window_starts: {1: 2026-12-28, 15: 2026-12-28, 30: 2026-12-28, 45: 2026-12-28}
     impute_routes: true
   google-flights: {}                      # original method: first observed day is 100

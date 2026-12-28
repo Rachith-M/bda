@@ -42,7 +42,9 @@ def test_base_is_a_full_week_not_its_first_day():
 
 def test_a_window_without_fares_in_the_base_week_starts_at_its_first_day():
     later = date(2027, 1, 1)
-    result = view(week() + [fare(later, 8000, p, horizon=1) for p in PAIRS] + [fare(later + timedelta(days=7), 8800, p, horizon=1) for p in PAIRS], horizon=1)
+    # A manual search before the scheduled start must not become the base.
+    manual = [fare(START, 20000, p, horizon=1) for p in PAIRS]
+    result = view(manual + week() + [fare(later, 8000, p, horizon=1) for p in PAIRS] + [fare(later + timedelta(days=7), 8800, p, horizon=1) for p in PAIRS], horizon=1)
     assert [p["index"] for p in result["trend"]] == [100, 110]
     assert result["base_start"] == result["base_end"] == later.isoformat()
     dates = {h["horizon"]: h["date"] for h in result["horizons"]}

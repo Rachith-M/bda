@@ -122,12 +122,18 @@ def _missing_airlines(observations: list[FlightObservation], horizon: int, route
                   if count >= MAJOR_AIRLINE_SHARE * recent.total() and not quotes[latest][code])
 
 
+def _in_series(item: FlightObservation, source: str) -> bool:
+    series = INDEX_SERIES.get(source, {})
+    start = series.get("window_starts", {}).get(item.horizon_days, series.get("start", date.min))
+    return item.source_id == source and not item.is_demo and item.observed_at.date() >= start
+
+
 def index_sources(observations: list[FlightObservation]) -> list[str]:
     """Configured index sources with live basket fares, the primary one first."""
     routes = {f"{r['origin']}-{r['destination']}" for r in ROUTES}
     seen = {item.source_id for item in observations
-            if not item.is_demo and item.status == ObservationStatus.LIVE and f"{item.origin}-{item.destination}" in routes
-            and item.observed_at.date() >= INDEX_SERIES.get(item.source_id, {}).get("start", date.min)}
+            if item.status == ObservationStatus.LIVE and f"{item.origin}-{item.destination}" in routes
+            and _in_series(item, item.source_id)}
     return sorted(seen & INDEX_SERIES.keys(), key=lambda source: (source != PRIMARY_SOURCE, source))
 
 
@@ -150,8 +156,7 @@ def build_dashboard(
         if source not in INDEX_SERIES:
             raise ValueError("unsupported index source")
         series = INDEX_SERIES[source]
-        observations = [item for item in observations if item.source_id == source and not item.is_demo
-                        and item.observed_at.date() >= series.get("start", date.min)]
+        observations = [item for item in observations if _in_series(item, source)]
     base = tuple(series["base"]) if "base" in series else None
     estimate = bool(series.get("impute_routes"))
     # Historical demo rows may coexist with future live rows in one store. Never combine them.

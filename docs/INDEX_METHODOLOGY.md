@@ -15,7 +15,9 @@ source and sets each series. Sources are never mixed inside a series.
 | Too few routes | no index below half of the routes | index on any route |
 
 - **Base week.** Each airline group's base price is the geometric mean of its daily
-  medians in the week. A window with no fares that week uses its first observed day.
+  medians in the week. T+1, T+15, T+30 and T+45 start on 28 December 2026, their first
+  scheduled collection, and that single day is their base. It falls in the holiday
+  season, so read these four as provisional and rebase them once a normal period exists.
 - **Estimated routes.** A missing route takes its last observed index from the past
   ten days, multiplied by the geometric mean change of the routes seen on both days.
   An estimate only enters the average. It is never stored or shown as a fare.
