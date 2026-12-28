@@ -308,5 +308,8 @@ def test_data_workflows_only_collect_on_main_and_discovery_requires_opt_in():
     assert "!cancelled()" in steps["archive"]["if"]
     report = job["steps"][-1]["run"]
     assert "--allow-missing" in report and "--summary-file" in report
+    # An outage of the earlier source warns; it must not hide a failure of the current one.
+    check, _, failures = report.partition("if [")
+    assert "|| echo \"::warning" in check and "exit 1" not in check and failures.count("exit 1") == 3
     for outcome in ("collect", "archive", "save", "serpapi", "serpapi_save"):
         assert f"steps.{outcome}.outcome" in report

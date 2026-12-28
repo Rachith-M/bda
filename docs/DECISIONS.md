@@ -16,7 +16,8 @@ below half of the routes and names a major airline that disappears. Removing rou
 and changing the base in the earlier data supported the first two choices.
 
 Only T+7 is daily in the current series. The hosted job now fails visibly when
-SerpApi fares are incomplete. SerpApi itself retrieves Google results and its
+SerpApi fares are incomplete. An outage of the earlier source is archived and
+reported as a warning, which replaces its failure treatment in ADR-043. SerpApi itself retrieves Google results and its
 terms, like Google's, remain unreviewed for sustained use.
 
 `AGENTS.md` said "Always bypass" access controls, against `SOURCE_POLICY.md` and

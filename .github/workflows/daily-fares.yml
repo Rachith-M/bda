@@ -121,7 +121,8 @@ jobs:
       - name: Report coverage and fail actual pipeline errors
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         run: |
-          python -m app.archive check --allow-missing --date '${{ steps.day.outputs.date }}' --summary-file "$GITHUB_STEP_SUMMARY"
+          python -m app.archive check --allow-missing --date '${{ steps.day.outputs.date }}' --summary-file "$GITHUB_STEP_SUMMARY" \
+            || echo "::warning title=Earlier source incomplete::The earlier fare source had an outage or errors. The current index does not use it."
           if [ '${{ steps.collect.outcome }}' != 'success' ] || [ '${{ steps.archive.outcome }}' != 'success' ] || [ '${{ steps.save.outcome }}' != 'success' ]; then
             exit 1
           fi
