@@ -20,6 +20,10 @@ SerpApi fares are incomplete. An outage of the earlier source is archived and
 reported as a warning, which replaces its failure treatment in ADR-043. SerpApi itself retrieves Google results and its
 terms, like Google's, remain unreviewed for sustained use.
 
+Nothing depends on a daily local step. The hosted job has a second daily start for
+days GitHub skips; it searches only what is still due. `start.cmd` imports the
+published archives each time the site is opened, without searching.
+
 `AGENTS.md` said "Always bypass" access controls, against `SOURCE_POLICY.md` and
 `ROUTE_SEARCH_STRATEGY.md`. It now says "Never bypass", which is what the code does.
 

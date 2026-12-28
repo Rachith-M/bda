@@ -24,8 +24,9 @@ Put `SERPAPI_API_KEY=...` in the ignored `.env` file, then run:
 .\refresh-fares.cmd --full   # every booking window: 25 searches
 ```
 
-For the daily routine, run `.\update-data.ps1`. It imports the archives from GitHub,
-fetches today's live fares if the hosted job has not, and compares the two sources.
+Nothing needs to be run daily. GitHub collects the fares, and `start.cmd` copies them
+to this computer each time it opens the site. `.\update-data.ps1` also fetches today's
+fares if the hosted job has not, and compares the two sources.
 The hosted job needs the repository secret `SERPAPI_API_KEY` (or `SERP_API_KEY`, the name used in `.env`); see ADR-047.
 
 The free plan has 250 searches a month. The hosted job uses up to 235: every route

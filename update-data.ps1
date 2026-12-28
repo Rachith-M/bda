@@ -1,5 +1,7 @@
 # Daily update: import hosted archives, refresh live fares once, compare the sources.
 # Safe to run again on the same day: archives and today's refresh are not repeated.
+# start.cmd runs this with -ImportOnly, which copies GitHub's fares and searches nothing.
+param([switch]$ImportOnly)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $python = @('.run/runtime-py312/Scripts/python.exe', '.venv/Scripts/python.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -23,6 +25,8 @@ if ($LASTEXITCODE -eq 0) {
     }
 }
 if ($LASTEXITCODE -ne 0) { Write-Output 'Hosted archives were not updated.'; $failed = $true }
+
+if ($ImportOnly) { if ($failed) { exit 1 }; exit 0 }
 
 & $python -m app.refresh --db $db --once-daily
 if ($LASTEXITCODE -ne 0) { $failed = $true }

@@ -4,6 +4,10 @@ rem Anything already running is reused. Close the two windows to stop them.
 setlocal
 cd /d "%~dp0"
 
+echo Copying the latest fares from GitHub...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0update-data.ps1" -ImportOnly
+if errorlevel 1 echo Could not update the fares. Showing the ones already saved.
+
 netstat -ano | findstr /r /c:"127.0.0.1:8000 .*LISTENING" >nul
 if errorlevel 1 (
     echo Starting the data service on port 8000...

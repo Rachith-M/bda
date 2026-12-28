@@ -299,6 +299,8 @@ def test_data_workflows_only_collect_on_main_and_discovery_requires_opt_in():
     workflow = yaml.safe_load((ROOT / ".github/workflows/daily-fares.yml").read_text())
     triggers = workflow.get("on", workflow.get(True))
     assert triggers["push"]["branches"] == ["main"]
+    # A backup start covers skipped days; one concurrency group keeps the runs apart.
+    assert len(triggers["schedule"]) == 2 and workflow["concurrency"]["cancel-in-progress"] is False
     assert triggers["workflow_dispatch"]["inputs"]["discover_domestic"]["default"] is False
     job = workflow["jobs"]["collect"]
     assert "refs/heads/main" in job["if"]

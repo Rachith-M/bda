@@ -8,6 +8,9 @@ on:
   schedule:
     # 08:47 IST. Avoid the busy start of an hour on GitHub Actions.
     - cron: '17 3 * * *'
+    # 13:11 IST. A backup for days GitHub skips or delays the first run. It searches
+    # only what is still due, so it costs nothing when the first run succeeded.
+    - cron: '41 7 * * *'
   workflow_dispatch:
     inputs:
       discover_domestic:
