@@ -1,5 +1,48 @@
 # Decisions
 
+## ADR-051 - SerpApi carries the current index as its own series (28 December 2026)
+
+The original source answers too few searches to publish a daily index (ADR-050).
+The dashboard now defaults to a separate series from SerpApi that starts on
+18 December 2026, its first day with every route. The earlier series stays
+available, with unchanged values, under `source=google-flights`.
+
+The two are not linked. ADR-046 still decides that: it needs ten shared days and
+its limits are not relaxed. Until then no chart joins them.
+
+A new series could adopt a better method without revising published values. It uses
+a full base week, estimates a missing route from the others, publishes nothing
+below half of the routes and names a major airline that disappears. Removing routes
+and changing the base in the earlier data supported the first two choices.
+
+Only T+7 is daily in the current series. The hosted job now fails visibly when
+SerpApi fares are incomplete. SerpApi itself retrieves Google results and its
+terms, like Google's, remain unreviewed for sustained use.
+
+`AGENTS.md` said "Always bypass" access controls, against `SOURCE_POLICY.md` and
+`ROUTE_SEARCH_STRATEGY.md`. It now says "Never bypass", which is what the code does.
+
+## ADR-050 - A SerpApi schedule that fits the free plan (28 December 2026)
+
+The Google Flights library has been failing since mid-November: 88% of searches
+found fares up to 12 November, 53% up to 16 December and 14% from 17 to
+27 December. Its maintainers' issue 276 shows refused requests being reported as
+"no flights". Newer releases clear cookies to get past a bot check, and their own
+live test has failed since 16 December, so the library is not upgraded here.
+
+SerpApi still answers, but the free plan allows 250 searches a month and the full
+grid needs about 750. The hosted job now runs `app.refresh --scheduled`:
+
+- T+7 for every route daily, always first (155 searches in a 31-day month);
+- T+1, T+15, T+30 and T+45 once from each of the 1st, 8th, 15th and 22nd (80);
+- a skipped day or failed search is made up on the next run, and an answered cell
+  is not searched again;
+- the other windows are dropped when they would use searches that T+7 needs before
+  the renewal date reported by the provider.
+
+The four other windows are therefore about weekly, not daily, from this source.
+ADR-051 describes how these fares are used. ADR-046 is unchanged.
+
 ## ADR-049 - Hosted jobs run in the public repository (17 December 2026)
 
 The owner made `Rachith-M/bda` public on purpose. The daily collection and

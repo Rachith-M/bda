@@ -5,7 +5,7 @@ import Sky from "./Sky";
 import Flight from "./Flight";
 import RouteWorkspace from "./DomesticExplorer";
 import { Quality, Methodology } from "./ResearchViews";
-import { airlineName, dateLabel, exportIndex, getJson, type MonthlyPoint } from "./lib";
+import { airlineName, dateLabel, exportIndex, getJson, seriesName, type MonthlyPoint } from "./lib";
 import type { DashboardData, RouteRow } from "./types";
 import type { World } from "./world/World";
 import { isMotionEnabled, setMotionPaused, useMotionEnabled } from "./motion";
@@ -34,6 +34,7 @@ export default function App() {
   const [view, setView] = useState<View>(() => knownView(window.location.hash.slice(1)));
   const [horizon, setHorizon] = useState([1, 7, 15, 30, 45].includes(initialHorizon) ? initialHorizon : 7);
   const [route, setRoute] = useState(params.get("route") || "ALL"), [airline, setAirline] = useState(params.get("airline") || "ALL");
+  const [source, setSource] = useState(params.get("source") || "PRIMARY");
   const [data, setData] = useState<DashboardData | null>(null), [config, setConfig] = useState<Config | null>(null), [history, setHistory] = useState<MonthlyPoint[]>([]);
   const [loading, setLoading] = useState(true), [error, setError] = useState(""), [refresh, setRefresh] = useState(0);
   const [world, setWorld] = useState<World | null>(null), [skyReady, setSkyReady] = useState(false), [entered, setEntered] = useState(false);
@@ -43,17 +44,17 @@ export default function App() {
   const settled = useCallback(() => setSkyReady(true), []);
   const current = views.find(v => v.id === view)!;
   // Filters never relabel old numbers: scoped views wait for matching data.
-  const scoped = data && data.route === route && data.airline === airline && data.horizon === horizon ? data : null;
+  const scoped = data && data.route === route && data.airline === airline && data.horizon === horizon && (source === "PRIMARY" || data.source === source) ? data : null;
   const routes = config?.routes || data?.routes || [], horizons = config?.horizons || [1, 7, 15, 30, 45];
 
   useEffect(() => { const c = new AbortController(); getJson<Config>("/api/config", c.signal).then(v => { if (!c.signal.aborted) setConfig(v); }).catch(() => {}); return () => c.abort(); }, [refresh]);
   useEffect(() => { const c = new AbortController(); getJson<{ points: MonthlyPoint[] }>("/api/benchmark/mospi-airfare", c.signal).then(v => { if (!c.signal.aborted) setHistory(v.points); }).catch(() => {}); return () => c.abort(); }, [refresh]);
   useEffect(() => {
-    const c = new AbortController(), q = new URLSearchParams({ horizon: String(horizon), route, airline }); setLoading(true); setError("");
+    const c = new AbortController(), q = new URLSearchParams({ horizon: String(horizon), route, airline, source }); setLoading(true); setError("");
     getJson<DashboardData>(`/api/dashboard?${q}`, c.signal).then(v => { if (!c.signal.aborted) setData(v); }).catch(e => { if (!c.signal.aborted) setError(e.message || "The data service could not be reached."); }).finally(() => { if (!c.signal.aborted) setLoading(false); });
     const url = new URL(window.location.href); q.forEach((value, key) => url.searchParams.set(key, value)); window.history.replaceState(null, "", url);
     return () => c.abort();
-  }, [horizon, route, airline, refresh]);
+  }, [horizon, route, airline, source, refresh]);
   // Enter when both the sky and the first response have settled; a stalled service never traps the visitor.
   useEffect(() => { if (skyReady && !loading) setEntered(true); }, [skyReady, loading]);
   useEffect(() => { const id = setTimeout(() => setEntered(true), 9000); return () => clearTimeout(id); }, []);
@@ -79,7 +80,8 @@ export default function App() {
   }
   const selectRoute = (value: string) => { setRoute(value); setAirline("ALL"); };
   const selectHorizon = (value: number) => { setHorizon(value); setAirline("ALL"); };
-  const reset = () => { setRoute("ALL"); setAirline("ALL"); setHorizon(7); };
+  const selectSource = (value: string) => { setSource(value); setAirline("ALL"); };
+  const reset = () => { setRoute("ALL"); setAirline("ALL"); setHorizon(7); setSource("PRIMARY"); };
   function openFinder() {
     const url = new URL(location.href); url.searchParams.set("network", "domestic"); url.searchParams.set("domestic_search", query);
     for (const key of ["from", "to", "budget", "savedOnly", "availability"]) url.searchParams.delete(`domestic_${key}`);
@@ -88,7 +90,7 @@ export default function App() {
   const needle = query.trim().toLowerCase(), foundViews = views.filter(v => `${v.label} ${v.title}`.toLowerCase().includes(needle)), foundRoutes = routes.filter(r => matchesRoute(r, query));
   const status = offline ? "Offline" : error ? "Data unavailable" : !data ? "Loading" : data.data_mode === "demo" ? "Simulated data" : data.data_mode === "empty" ? "No fares yet" : dateLabel(data.latest_date);
   const alert = offline ? <div className="alert" role="status"><Icon name="info"/><p><strong>You’re offline.</strong> Fares already loaded stay available.</p></div>
-    : error ? <div className="alert" role="alert"><Icon name="info"/><p><strong>The latest fares didn’t load.</strong> {error}{data ? " You’re seeing the last view that loaded." : ""}</p><button className="button button-line" onClick={() => setRefresh(v => v + 1)}>Retry</button>{(route !== "ALL" || airline !== "ALL" || horizon !== 7) && <button className="button button-line" onClick={reset}>Reset filters</button>}</div> : null;
+    : error ? <div className="alert" role="alert"><Icon name="info"/><p><strong>The latest fares didn’t load.</strong> {error}{data ? " You’re seeing the last view that loaded." : ""}</p><button className="button button-line" onClick={() => setRefresh(v => v + 1)}>Retry</button>{(route !== "ALL" || airline !== "ALL" || horizon !== 7 || source !== "PRIMARY") && <button className="button button-line" onClick={reset}>Reset filters</button>}</div> : null;
   const link = (v: typeof views[number]) => <a key={v.id} href={`#${v.id}`} aria-current={view === v.id ? "page" : undefined} onClick={e => { e.preventDefault(); navigate(v.id); }}>{v.label}</a>;
 
   return <>
@@ -107,7 +109,7 @@ export default function App() {
 
       <main id="main-content" tabIndex={-1}>
         {view === "overview" ? <>{alert && <div className="floating-alert">{alert}</div>}
-          <Flight data={data} history={history} world={world} loading={loading} entered={entered} routeOptions={routes} route={route} airline={airline} horizon={horizon} onRoute={selectRoute} onAirline={setAirline} onHorizon={selectHorizon} onNavigate={navigate} onNotice={setNotice}/></>
+          <Flight data={data} history={history} world={world} loading={loading} entered={entered} routeOptions={routes} route={route} airline={airline} horizon={horizon} onRoute={selectRoute} onAirline={setAirline} onHorizon={selectHorizon} onSource={selectSource} onNavigate={navigate} onNotice={setNotice}/></>
           : <div className="page" data-page={view} key={view}>
             <header className="page-head"><h1>{current.title}</h1><p>{current.text}</p></header>
             <div className="sheet" ref={sheet}><div className="sheet-inner">
@@ -116,11 +118,13 @@ export default function App() {
               {(view === "quality" || view === "routes") && <section className="filter-strip" aria-label="Filters">
                 <label><span>Route</span><select aria-label="Route" value={route} onChange={e => selectRoute(e.target.value)}><option value="ALL">All routes</option>{routes.map(r => <option key={`${r.origin}-${r.destination}`} value={`${r.origin}-${r.destination}`}>{r.origin_name} to {r.destination_name}</option>)}</select></label>
                 <label><span>Airline</span><select aria-label="Airline" value={airline} onChange={e => setAirline(e.target.value)}><option value="ALL">All airlines</option>{(data?.available_airlines || []).map(code => <option value={code} key={code}>{airlineName(code)}</option>)}</select></label>
+                {(data?.index_sources.length || 0) > 1 && <label><span>Index series</span><select aria-label="Index series" value={data?.source || ""} onChange={e => selectSource(e.target.value)}>{data!.index_sources.map(id => <option key={id} value={id}>{seriesName(id)}</option>)}</select></label>}
                 <div className="filter-window"><span>Days before departure</span><div className="segmented" role="group" aria-label="Booking window">{horizons.map(h => <button key={h} type="button" aria-label={`T+${h}`} aria-pressed={h === horizon} onClick={() => selectHorizon(h)}>{h}</button>)}</div></div>
                 {(route !== "ALL" || airline !== "ALL" || horizon !== 7) && <button className="text-button" onClick={reset}>Reset filters</button>}
                 <div className="filter-actions"><button className="button button-quiet" onClick={() => setRefresh(v => v + 1)} disabled={loading} aria-label="Refresh data"><Icon name="refresh" size={16}/>Refresh</button>{scoped && scoped.trend.length > 0 && <button className="button button-quiet" onClick={() => { exportIndex(scoped); setNotice("Index CSV downloaded with the active filters."); }}><Icon name="download" size={16}/>Export index</button>}</div>
               </section>}
               {view === "quality" && scoped?.latest_collection_has_no_index && <div className="alert"><Icon name="clock"/><p><strong>The latest collection produced no index.</strong> It ran on {dateLabel(scoped.collection_date)}; the index shown is from {dateLabel(scoped.latest_date)}.</p></div>}
+              {view === "quality" && !!scoped?.missing_airlines.length && <div className="alert" role="status"><Icon name="info"/><p><strong>{scoped.missing_airlines.map(airlineName).join(" and ")} had no fares on {dateLabel(scoped.latest_date)}.</strong> The airline was a regular part of the previous week, so treat the latest index as provisional.</p></div>}
               {(view === "quality" || view === "routes") && !scoped && loading && <div className="page-loading" role="status"><span className="skeleton"/><span className="skeleton"/><span className="sr-only">Loading recorded fares</span></div>}
               {view === "routes" && scoped && <RouteWorkspace data={scoped} onBrowseAll={() => selectRoute("ALL")} onPreview={code => world?.setHover(code)} onSelect={code => { selectRoute(code); navigate("overview"); }}/>}
               {view === "quality" && scoped && (scoped.data_mode === "empty" ? <div className="empty-state"><h3>No fares recorded yet</h3><p>Run a collection, then refresh. The official history is available in the meantime.</p><button className="button button-solid" onClick={() => navigate("history")}>Open the official history</button></div> : <Quality data={scoped}/>)}

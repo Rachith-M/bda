@@ -13,9 +13,9 @@ sources:
     enabled: true
     parser_version: serpapi-google-flights-1
     credentials: [SERPAPI_API_KEY]
-    collection: on_demand
+    collection: scheduled_and_on_demand
     daily_application_search_budget: 50
-    enters_index: false
+    enters_index: true          # primary index series since 18 December 2026, ADR-051
   google-flights:
     kind: public_web_search
     enabled: true

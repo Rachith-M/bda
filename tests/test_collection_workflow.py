@@ -286,8 +286,11 @@ def test_serpapi_step_cannot_endanger_the_index_archive_or_leak_its_key():
     assert ids.index("save") < ids.index("serpapi") < ids.index("serpapi_save")
     for name in ("serpapi", "serpapi_save"):
         assert steps[ids.index(name)]["continue-on-error"] is True
-    assert "--once-daily" in steps[ids.index("serpapi")]["run"]
-    assert text.count("secrets.") == 1 and "SERPAPI_API_KEY" in steps[ids.index("serpapi")]["env"]
+    assert "app.refresh --scheduled" in steps[ids.index("serpapi")]["run"]
+    # Two accepted names for one key, and no other step may read a secret.
+    env = steps[ids.index("serpapi")]["env"]
+    assert env == {"SERPAPI_API_KEY": "${{ secrets.SERPAPI_API_KEY || secrets.SERP_API_KEY }}"}
+    assert text.count("secrets.") == env["SERPAPI_API_KEY"].count("secrets.") == 2
 
 
 def test_data_workflows_only_collect_on_main_and_discovery_requires_opt_in():
@@ -305,5 +308,5 @@ def test_data_workflows_only_collect_on_main_and_discovery_requires_opt_in():
     assert "!cancelled()" in steps["archive"]["if"]
     report = job["steps"][-1]["run"]
     assert "--allow-missing" in report and "--summary-file" in report
-    for outcome in ("collect", "archive", "save"):
+    for outcome in ("collect", "archive", "save", "serpapi", "serpapi_save"):
         assert f"steps.{outcome}.outcome" in report

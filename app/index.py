@@ -1,12 +1,17 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from statistics import geometric_mean, median
 
-from app.config import HORIZONS, ROUTES
+from app.config import HORIZONS, INDEX_SERIES, PRIMARY_SOURCE, ROUTES
 from app.models import FlightObservation, ObservationStatus
+
+# A missing route is estimated from its last value for at most this long. Ten days
+# spans the gap between two collections of the windows searched four times a month.
+MAX_CARRY_DAYS = 10
+MAJOR_AIRLINE_SHARE = 0.10
 
 
 def _daily_offers(
@@ -35,7 +40,7 @@ def _representative_fares(
 
 
 def _matched_route_indices(
-    observations: list[FlightObservation], horizon: int
+    observations: list[FlightObservation], horizon: int, base: tuple[date, date] | None = None
 ) -> dict[tuple[date, str], float]:
     # Match source, carrier, cabin, and fare family. Flights can change numbers
     # while the comparable product category stays available.
@@ -66,11 +71,15 @@ def _matched_route_indices(
         route_days[route].add(day)
     indices: dict[tuple[date, str], float] = {}
     for route, day_set in route_days.items():
-        reference_day = min(day_set)
-        baseline = {
-            key[2:]: price for key, price in cell_medians.items()
-            if key[0] == reference_day and key[1] == route
-        }
+        # A base period uses each group's geometric mean over it. Without one, or
+        # before a window has fares in it, the first observed day is the base.
+        base_days = {day for day in day_set if base and base[0] <= day <= base[1]} or {min(day_set)}
+        base_prices: dict[tuple, list[Decimal]] = defaultdict(list)
+        for key, price in cell_medians.items():
+            if key[0] in base_days and key[1] == route:
+                base_prices[key[2:]].append(price)
+        baseline = {key: prices[0] if len(prices) == 1 else Decimal(geometric_mean(prices))
+                    for key, prices in base_prices.items()}
         for day in sorted(day_set):
             relatives = [
                 float(price / baseline[key[2:]])
@@ -82,19 +91,69 @@ def _matched_route_indices(
     return indices
 
 
+def _estimated_routes(route_indices: dict[tuple[date, str], float], routes: list[str], day: date) -> dict[str, float]:
+    """Move each missing route's last observed index by the change in the routes seen on both days."""
+    estimates = {}
+    for route in routes:
+        if (day, route) in route_indices:
+            continue
+        earlier = [d for d, r in route_indices if r == route and day - timedelta(days=MAX_CARRY_DAYS) <= d < day]
+        if not earlier:
+            continue
+        last = max(earlier)
+        moves = [route_indices[(day, r)] / route_indices[(last, r)] for r in routes
+                 if (day, r) in route_indices and (last, r) in route_indices]
+        if moves:
+            estimates[route] = route_indices[(last, route)] * geometric_mean(moves)
+    return estimates
+
+
+def _missing_airlines(observations: list[FlightObservation], horizon: int, routes: list[str]) -> list[str]:
+    """Airlines with a real share of recent quotes and none on the latest day with fares."""
+    quotes: dict[date, Counter] = defaultdict(Counter)
+    for item in observations:
+        if item.horizon_days == horizon and item.status == ObservationStatus.LIVE and f"{item.origin}-{item.destination}" in routes:
+            quotes[item.observed_at.date()][item.airline] += 1
+    if len(quotes) < 2:
+        return []
+    *earlier, latest = sorted(quotes)
+    recent = sum((quotes[day] for day in earlier[-7:]), Counter())
+    return sorted(code for code, count in recent.items()
+                  if count >= MAJOR_AIRLINE_SHARE * recent.total() and not quotes[latest][code])
+
+
+def index_sources(observations: list[FlightObservation]) -> list[str]:
+    """Configured index sources with live basket fares, the primary one first."""
+    routes = {f"{r['origin']}-{r['destination']}" for r in ROUTES}
+    seen = {item.source_id for item in observations
+            if not item.is_demo and item.status == ObservationStatus.LIVE and f"{item.origin}-{item.destination}" in routes
+            and item.observed_at.date() >= INDEX_SERIES.get(item.source_id, {}).get("start", date.min)}
+    return sorted(seen & INDEX_SERIES.keys(), key=lambda source: (source != PRIMARY_SOURCE, source))
+
+
 def _round(value: Decimal | float | int | None, digits: int = 1) -> float | None:
     return None if value is None else round(float(value), digits)
 
 
 def build_dashboard(
     observations: list[FlightObservation], horizon: int = 7,
-    route: str = "ALL", airline: str = "ALL",
+    route: str = "ALL", airline: str = "ALL", source: str | None = None,
 ) -> dict:
+    """Build one view. With a source, use only its fares and its configured method."""
     if horizon not in HORIZONS:
         raise ValueError("unsupported booking horizon")
     configured_routes = [f"{r['origin']}-{r['destination']}" for r in ROUTES]
     if route != "ALL" and route not in configured_routes:
         raise ValueError("unsupported route")
+    series = {}
+    if source is not None:
+        if source not in INDEX_SERIES:
+            raise ValueError("unsupported index source")
+        series = INDEX_SERIES[source]
+        observations = [item for item in observations if item.source_id == source and not item.is_demo
+                        and item.observed_at.date() >= series.get("start", date.min)]
+    base = tuple(series["base"]) if "base" in series else None
+    estimate = bool(series.get("impute_routes"))
     # Historical demo rows may coexist with future live rows in one store. Never combine them.
     if any(not item.is_demo for item in observations):
         observations = [item for item in observations if not item.is_demo]
@@ -123,6 +182,7 @@ def build_dashboard(
     })
     if airline != "ALL" and airline not in available_airlines:
         raise ValueError("airline has no quotes for this route and horizon")
+    missing_airlines = _missing_airlines(observations, horizon, selected_routes)
     if airline != "ALL":
         observations = [item for item in observations if item.airline == airline]
     source_ids = sorted({item.source_id for item in observations if item.status == ObservationStatus.LIVE})
@@ -132,8 +192,9 @@ def build_dashboard(
         if item.total_fare is not None:
             key = (item.observed_at.date(), f"{item.origin}-{item.destination}")
             lowest_fares[key] = min(lowest_fares.get(key, item.total_fare), item.total_fare)
-    route_indices = _matched_route_indices(observations, horizon)
+    route_indices = _matched_route_indices(observations, horizon, base)
     days = sorted({day for day, key_route in route_indices if key_route in selected_routes})
+    priced_routes = {key_route for _, key_route in route_indices if key_route in selected_routes}
     trend = []
     for day in days:
         relatives = [
@@ -141,13 +202,21 @@ def build_dashboard(
             for key_route in selected_routes
             if (day, key_route) in route_indices
         ]
+        observed = len(relatives)
+        if estimate:
+            if 2 * observed < len(priced_routes):
+                continue  # Too few routes to speak for the basket.
+            relatives += _estimated_routes(route_indices, selected_routes, day).values()
         if relatives:
             trend.append({
                 "date": day.isoformat(),
                 "index": _round(sum(relatives) / len(relatives)),
-                "coverage": len(relatives),
+                "coverage": observed,
+                "estimated": len(relatives) - observed,
                 "total_routes": len(selected_routes),
             })
+    if estimate:
+        days = [date.fromisoformat(point["date"]) for point in trend]
     latest_day = days[-1] if days else None
     previous_index = trend[-2]["index"] if len(trend) > 1 else None
     latest_index = trend[-1]["index"] if trend else None
@@ -177,12 +246,15 @@ def build_dashboard(
     horizon_rows = []
     for value in HORIZONS:
         value_fares = _representative_fares(observations, value)
-        if latest_day is None:
-            average = None
-        else:
-            present = [value_fares[(latest_day, r)] for r in selected_routes if (latest_day, r) in value_fares]
-            average = sum(present) / len(present) if present else None
-        horizon_rows.append({"horizon": value, "fare": _round(average, 0)})
+        # A series whose windows are collected on different days shows each window's latest day.
+        fare_day = latest_day
+        if estimate:
+            seen = Counter(day for day, key_route in value_fares if key_route in selected_routes)
+            fare_day = max((day for day, count in seen.items() if 2 * count >= max(seen.values())), default=None)
+        present = [value_fares[(fare_day, r)] for r in selected_routes if (fare_day, r) in value_fares]
+        average = sum(present) / len(present) if present else None
+        horizon_rows.append({"horizon": value, "fare": _round(average, 0),
+                             "date": fare_day.isoformat() if present else None})
     latest_observations = [
         item for item in observations
         if latest_day is not None and item.observed_at.date() == latest_day
@@ -192,8 +264,14 @@ def build_dashboard(
     statuses = Counter(item.status.value for item in latest_observations)
     data_modes = {item.is_demo for item in observations}
     mode = "demo" if data_modes == {True} else "live" if data_modes == {False} else "empty"
+    in_base = bool(base) and any(base[0] <= day <= base[1] for day in days)
+    base_start, base_end = base if in_base else (days[0], days[0]) if days else (None, None)
     return {
         "data_mode": mode,
+        "source": source,
+        "base_start": base_start.isoformat() if base_start else None,
+        "base_end": base_end.isoformat() if base_end else None,
+        "missing_airlines": missing_airlines,
         "reference_date": days[0].isoformat() if days else None,
         "latest_date": latest_day.isoformat() if latest_day else None,
         "collection_date": collection_day.isoformat() if collection_day else None,

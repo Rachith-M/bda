@@ -28,8 +28,11 @@ For the daily routine, run `.\update-data.ps1`. It imports the archives from Git
 fetches today's live fares if the hosted job has not, and compares the two sources.
 The hosted job needs the repository secret `SERPAPI_API_KEY` (or `SERP_API_KEY`, the name used in `.env`); see ADR-047.
 
-The free plan has 250 searches a month. These fares appear in the fare pages and
-stay out of the index; see ADR-045 in `docs/DECISIONS.md`.
+The free plan has 250 searches a month. The hosted job uses up to 235: every route
+7 days ahead daily, and the other booking windows on the 1st, 8th, 15th and 22nd
+(ADR-050). Each `--full` run costs 25, so use it rarely. These fares
+carry the current index series, which starts on 18 December 2026. The earlier
+series can still be chosen on the site. See ADR-051 in `docs/DECISIONS.md`.
 
 ## Components
 

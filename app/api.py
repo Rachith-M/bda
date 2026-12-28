@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.config import HORIZONS, ROUTES, db_path
 from app.benchmark import read_benchmark
-from app.index import build_dashboard
+from app.index import build_dashboard, index_sources
 from app.store import ObservationStore
 from app.domestic import catalog_config, known_route, search_domestic, export_csv
 from app.search import search_config, search_quotes
@@ -120,10 +120,17 @@ def domestic_routes(
 
 
 @app.get("/api/dashboard")
-def dashboard(horizon: int = Query(7), route: str = Query("ALL"), airline: str = Query("ALL")) -> dict:
+def dashboard(horizon: int = Query(7), route: str = Query("ALL"), airline: str = Query("ALL"),
+              source: str = Query("PRIMARY", max_length=100)) -> dict:
     try:
         observations = ObservationStore(db_path()).list_observations()
-        return build_dashboard(observations, horizon=horizon, route=route, airline=airline)
+        sources = index_sources(observations)
+        if source == "PRIMARY":  # Demo and uncatalogued stores have no index source and keep one pooled view.
+            source = sources[0] if sources else None
+        elif source not in sources:
+            raise ValueError("no fares from this index source")
+        return {**build_dashboard(observations, horizon=horizon, route=route, airline=airline, source=source),
+                "index_sources": sources}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

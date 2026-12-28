@@ -1,5 +1,30 @@
 # Airfare index methodology
 
+## Two series since 28 December 2026 (ADR-051)
+
+The dashboard shows one source at a time. `configs/index.yaml` names the primary
+source and sets each series. Sources are never mixed inside a series.
+
+| | Current series | Earlier series |
+|---|---|---|
+| Source | `serpapi-google-flights` | `google-flights` |
+| Starts | 18 December 2026 | 29 September 2026 |
+| Base (100) | geometric mean of 18 to 24 December | each route's first observed day |
+| Collected | T+7 daily; other windows about four times a month | five windows daily, with many gaps since mid-November |
+| Missing route | estimated, and counted as estimated | left out of the average |
+| Too few routes | no index below half of the routes | index on any route |
+
+- **Base week.** Each airline group's base price is the geometric mean of its daily
+  medians in the week. A window with no fares that week uses its first observed day.
+- **Estimated routes.** A missing route takes its last observed index from the past
+  ten days, multiplied by the geometric mean change of the routes seen on both days.
+  An estimate only enters the average. It is never stored or shown as a fare.
+- **Missing airline.** An airline with at least 10% of quotes over the previous
+  seven collected days and none on the latest one is named, and the index is
+  described as provisional. The formula does not correct for it.
+
+The text below describes the original method, which the earlier series keeps.
+
 Workflow success is not a certificate of complete coverage. Its optional
 operational `--allow-missing` policy can emit a PARTIAL warning for archived,
 fully-attempted quote gaps; the default strict check still requires the whole

@@ -3,7 +3,7 @@ import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
-import { dateLabel } from "./lib";
+import { dateLabel, routesRead } from "./lib";
 import type { DashboardData } from "./types";
 import { useMotionEnabled } from "./motion";
 import { traceMeasuredSeries } from "./chartTrace";
@@ -28,13 +28,13 @@ export default function TrendChart({ points, selectedDate=null }: { points: Dash
       animation: false,
       grid: { left: 42, right: 20, top: 32, bottom: 34 },
       tooltip: { trigger: "axis", renderMode: "richText", backgroundColor: "#101a28", borderWidth: 0, padding: 12, textStyle: { color: "#f3f1e9", fontFamily: "B612, Segoe UI, sans-serif", fontSize: 12 },
-        formatter: (items: unknown) => { const item = (items as { axisValue: string }[])[0]; const p = item && lookup.get(item.axisValue); return item ? `${dateLabel(item.axisValue)}\n${p ? `Index ${p.index.toFixed(1)} · ${p.coverage}/${p.total_routes} routes` : "No observation on this date"}` : ""; } },
+        formatter: (items: unknown) => { const item = (items as { axisValue: string }[])[0]; const p = item && lookup.get(item.axisValue); return item ? `${dateLabel(item.axisValue)}\n${p ? `Index ${p.index.toFixed(1)} · ${routesRead(p)}` : "No observation on this date"}` : ""; } },
       xAxis: { type: "category", boundaryGap: false, data: dates, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: text, fontFamily: "B612, Segoe UI, sans-serif", fontSize: 12, hideOverlap: true, margin: 18, formatter: (v: string) => new Date(`${v}T12:00:00Z`).toLocaleDateString("en-IN", { day:"2-digit",month:"short",timeZone:"UTC" }) } },
       yAxis: { type: "value", min: Math.floor(low-padding), max: Math.ceil(high+padding), splitNumber: 4, axisLabel: { color: text, fontFamily: "B612, Segoe UI, sans-serif", fontSize: 12 }, splitLine: { lineStyle: { color: "#cdd5dc", type:"dashed" } } },
       series: [{ type: "line", name: "Research airfare index", smooth: false, connectNulls: false, symbolSize: 8, showSymbol: points.length < 12,
         data: dates.map(d => lookup.get(d)?.index ?? null), lineStyle: { color: "#bd2f07", width: 2.5 }, itemStyle: { color:"#bd2f07",borderColor:"#fff",borderWidth:2 },
         areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:"rgba(255,68,19,.14)"},{offset:1,color:"rgba(255,68,19,0)"}]) },
-        markLine: { silent:true,symbol:"none",lineStyle:{color:"#8996a4",type:"dashed",width:1},label:{formatter:"First day, 100",position:"insideEndTop",fontFamily:"B612, Segoe UI, sans-serif",fontSize:12,color:text},data:[{yAxis:100}] },
+        markLine: { silent:true,symbol:"none",lineStyle:{color:"#8996a4",type:"dashed",width:1},label:{formatter:"Base, 100",position:"insideEndTop",fontFamily:"B612, Segoe UI, sans-serif",fontSize:12,color:text},data:[{yAxis:100}] },
       }],
     });
     const releaseTrace=traceMeasuredSeries(element.current,"#bd2f07",motionEnabled);

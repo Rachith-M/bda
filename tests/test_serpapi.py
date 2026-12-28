@@ -2,7 +2,7 @@
 import asyncio
 import copy
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -138,6 +138,78 @@ def test_refresh_respects_its_daily_limit(tmp_path, monkeypatch):
     run(Scripted([Status.LIVE] * 5), store)
     with pytest.raises(RuntimeError):
         run(Scripted([]), store)
+
+
+def due(store, day, left=250, renewal=None):
+    return refresh_module.scheduled_cells(store, "serpapi-google-flights", day, left, renewal or day + timedelta(days=30))
+
+
+def answer(store, cells, day, status=Status.LIVE):
+    store.insert_many([FlightObservation(source_id="serpapi-google-flights", parser_version="t", origin=r["origin"], destination=r["destination"],
+        observed_at=datetime(day.year, day.month, day.day, 9, tzinfo=IST), departure_date=day + timedelta(days=h), horizon_days=h,
+        airline="6E", flight_number="6E-1", total_fare=Decimal(5000) if status == Status.LIVE else None, status=status) for r, h in cells])
+
+
+def test_schedule_adds_other_windows_once_per_wide_date(tmp_path):
+    store = ObservationStore(tmp_path / "t.sqlite3")
+    first = date(2027, 1, 1)
+    cells = due(store, first)
+    assert len(cells) == 25 and [h for _, h in cells[:5]] == [7] * 5, "The daily window is searched first"
+    answer(store, cells, first)
+    assert due(store, first) == [], "A rerun on the same day spends nothing"
+    assert {h for _, h in due(store, date(2027, 1, 2))} == {7}
+    assert len(due(store, date(2027, 1, 8))) == 25
+
+
+def test_schedule_makes_up_a_skipped_or_failed_wide_date(tmp_path):
+    store = ObservationStore(tmp_path / "t.sqlite3")
+    assert len(due(store, date(2027, 1, 3))) == 25, "Nothing ran on 1 January"
+    cells = due(store, date(2027, 1, 3))
+    answer(store, cells[:10], date(2027, 1, 3))
+    answer(store, cells[10:11], date(2027, 1, 3), Status.SOURCE_UNAVAILABLE)
+    answer(store, cells[11:12], date(2027, 1, 3), Status.MISSING)
+    later = due(store, date(2027, 1, 4))
+    assert len(later) == 5 + 14, "A failure is owed again; an explicit no-result answer is not"
+
+
+@pytest.mark.parametrize("left,wide", [(75, False), (124, False), (125, True)])
+def test_schedule_keeps_enough_searches_for_the_daily_window(tmp_path, left, wide):
+    # 20 more daily runs before renewal need 100 searches, and today needs 25.
+    cells = due(ObservationStore(tmp_path / "t.sqlite3"), date(2027, 1, 1), left, date(2027, 1, 22))
+    assert len(cells) == (25 if wide else 5)
+
+
+def test_schedule_without_a_renewal_date_stays_daily(tmp_path):
+    store = ObservationStore(tmp_path / "t.sqlite3")
+    assert len(refresh_module.scheduled_cells(store, "serpapi-google-flights", date(2027, 1, 1), 250, None)) == 5
+
+
+@pytest.mark.parametrize("renewal_day", [1, 14, 22, 28])
+def test_schedule_fits_the_free_plan_all_year(renewal_day):
+    class Recent:  # The schedule reads at most one period back, so older days need not be kept.
+        rows = []
+        def insert_many(self, items): self.rows = [r for r in self.rows if (day - r.observed_at.date()).days < 12] + items
+        def list_observations(self): return self.rows
+    store, day, left, wide_runs = Recent(), date(2027, 1, renewal_day), 250, 0
+    while day < date(2028, 1, renewal_day):
+        if day.day == renewal_day:
+            left = 250
+        renewal = date(day.year + (day.month == 12), day.month % 12 + 1, renewal_day) if day.day >= renewal_day else day.replace(day=renewal_day)
+        cells = due(store, day, left, renewal)
+        assert 5 <= len(cells) <= left
+        answer(store, cells, day)
+        left, wide_runs, day = left - len(cells), wide_runs + (len(cells) == 25), day + timedelta(days=1)
+    assert wide_runs == 48 + (renewal_day in (14, 28)), "Every wide date runs, plus one owed when starting between them"
+
+
+@pytest.mark.parametrize("account,expected", [
+    ({"total_searches_left": 165, "plan_renewal_date": "2027-01-14"}, (165, date(2027, 1, 14))),
+    ({"total_searches_left": "many", "plan_renewal_date": "soon"}, (None, None)), ({}, (None, None)),
+])
+def test_quota_reads_only_valid_account_values(monkeypatch, account, expected):
+    scraper = SerpApiFlightsScraper("test-key")
+    monkeypatch.setattr(scraper, "_get", lambda path, params: (200, account))
+    assert scraper.quota() == expected and scraper.searches_left() == expected[0]
 
 
 def test_a_second_source_does_not_move_the_index():

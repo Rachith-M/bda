@@ -9,6 +9,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from app.config import ROOT
@@ -53,11 +54,18 @@ class SerpApiFlightsScraper(AirfareScraper):
         except (OSError, ValueError):
             return 0, {}
 
-    def searches_left(self) -> int | None:
-        """Remaining plan searches. This lookup does not consume one."""
+    def quota(self) -> tuple[int | None, date | None]:
+        """Remaining plan searches and the renewal date. This lookup does not consume one."""
         _, account = self._get("account.json", {})
         left = account.get("total_searches_left")
-        return left if isinstance(left, int) else None
+        try:
+            renewal = date.fromisoformat(account.get("plan_renewal_date"))
+        except (TypeError, ValueError):
+            renewal = None
+        return left if isinstance(left, int) else None, renewal
+
+    def searches_left(self) -> int | None:
+        return self.quota()[0]
 
     def _failure(self, request: SearchRequest, status: ObservationStatus) -> list[FlightObservation]:
         return [FlightObservation(

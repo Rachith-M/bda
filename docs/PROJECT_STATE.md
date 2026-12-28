@@ -8,6 +8,16 @@ candidate catalogue with bounded acquisition planning.
 
 ## Completed
 
+- 28 December 2026 SerpApi carries the current index as its own series from
+  18 December, based on the week of 18 to 24 December (ADR-051). The earlier series
+  is unchanged and selectable. The hosted job follows a schedule that fits the free
+  plan (ADR-050): T+7 daily, other windows four times a month. The original source
+  has been declining since mid-November. The Python suite passes 165 tests.
+- Known gaps in the earlier series: no archives for 1 and 10 December, and no IndiGo
+  fares from 8 to 21 October.
+- Next: decide on linking the two series when ADR-046 has ten shared days (six on
+  28 December), and consider a T+21 window, which needs searches the plan lacks.
+
 - 16 December 2026 Insights page (festival wave and premiums, fare runway, booking
   curve, week rhythm, fare clock, airline positions, fare corridor) and Query tab
   (ADR-048). Spark is not installed on the development laptop, so queries there run

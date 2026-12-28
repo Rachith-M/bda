@@ -1,5 +1,9 @@
 # Source policy
 
+Since 28 December 2026 SerpApi carries the current index series (ADR-051) on a
+schedule that fits its free plan (ADR-050). The library behind `google-flights` is
+not upgraded, because newer releases clear cookies to get past a bot check.
+
 SerpApi (14 December 2026, ADR-045) is a paid search API with a free plan of 250
 searches a month. It retrieves Google Flights results, so its terms, and Google's,
 should be reviewed before publishing this data or collecting at scale. Canonical

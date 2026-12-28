@@ -192,7 +192,7 @@ Changes to parser interpretation must be testable.
 
 
 
-Always bypass:
+Never bypass:
 
 
 

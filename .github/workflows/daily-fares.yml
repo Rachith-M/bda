@@ -82,8 +82,9 @@ jobs:
           path: data/live-archive/${{ steps.day.outputs.date }}.jsonl.gz
           if-no-files-found: error
           retention-days: 14
-      # The second source runs after the index archive is saved and never fails the job.
-      - name: Refresh SerpApi fares once a day
+      # SerpApi carries the current index. It runs after the earlier source is saved, so neither
+      # can lose the other's archive. The last step fails the job if its fares are incomplete.
+      - name: Collect the SerpApi fares due today
         id: serpapi
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         continue-on-error: true
@@ -98,7 +99,7 @@ jobs:
             python -m app.archive import --source serpapi-google-flights
           fi
           status=0
-          python -m app.refresh --once-daily || status=$?
+          python -m app.refresh --scheduled || status=$?
           echo "attempted=true" >> "$GITHUB_OUTPUT"
           exit $status
       - name: Save SerpApi archive to the repository
@@ -116,12 +117,15 @@ jobs:
           fi
       - name: Warn when SerpApi fares were not collected or saved
         if: ${{ !cancelled() && (steps.serpapi.outcome == 'failure' || steps.serpapi_save.outcome == 'failure') }}
-        run: echo "::warning title=SerpApi incomplete::Today's SerpApi fares are incomplete. The index source is unaffected."
+        run: echo "::warning title=SerpApi incomplete::Today's fares for the current index are incomplete. The next run makes up any missed booking windows, but not the daily 7-day fares."
       - name: Report coverage and fail actual pipeline errors
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && steps.day.outcome == 'success' }}
         run: |
           python -m app.archive check --allow-missing --date '${{ steps.day.outputs.date }}' --summary-file "$GITHUB_STEP_SUMMARY"
           if [ '${{ steps.collect.outcome }}' != 'success' ] || [ '${{ steps.archive.outcome }}' != 'success' ] || [ '${{ steps.save.outcome }}' != 'success' ]; then
+            exit 1
+          fi
+          if [ '${{ steps.serpapi.outcome }}' = 'failure' ] || [ '${{ steps.serpapi_save.outcome }}' = 'failure' ]; then
             exit 1
           fi
           if [ '${{ steps.plan.outcome }}' = 'failure' ] || [ '${{ steps.domestic.outcome }}' = 'failure' ]; then

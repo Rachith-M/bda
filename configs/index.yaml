@@ -1,0 +1,9 @@
+# Which source carries the published index, and how each series is based. See ADR-051.
+# Sources are never mixed inside one series.
+primary_source: serpapi-google-flights
+series:
+  serpapi-google-flights:
+    start: 2026-12-18                     # first day with every route
+    base: [2026-12-18, 2026-12-24]        # one full week, set to 100
+    impute_routes: true
+  google-flights: {}                      # original method: first observed day is 100

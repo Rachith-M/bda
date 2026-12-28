@@ -15,6 +15,11 @@ export type RouteRow = {
 
 export type DashboardData = {
   data_mode: "demo" | "live" | "mixed" | "empty";
+  source: string | null;
+  index_sources: string[];
+  base_start: string | null;
+  base_end: string | null;
+  missing_airlines: string[];
   reference_date: string | null;
   latest_date: string | null;
   collection_date: string | null;
@@ -33,8 +38,8 @@ export type DashboardData = {
     coverage: number;
     total_routes: number;
   };
-  trend: Array<{ date: string; index: number; coverage: number; total_routes: number }>;
+  trend: Array<{ date: string; index: number; coverage: number; estimated: number; total_routes: number }>;
   routes: RouteRow[];
-  horizons: Array<{ horizon: number; fare: number | null }>;
+  horizons: Array<{ horizon: number; fare: number | null; date: string | null }>;
   statuses: Record<string, number>;
 };
